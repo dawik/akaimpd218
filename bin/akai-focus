@@ -62,10 +62,35 @@ ring_close_selected() {
   echo $(( sel >= n ? n - 1 : sel )) > "$ring_dir/sel"
 }
 
+# Keep the pads that have an action lit (notes 46-51, pads 11-16). The pad light is red on/off only.
+# A pad goes dark while it is pressed, and lights again on release.
+lights_on() {
+  local port msg= n
+  port=$(amidi -l | awk '/MPD218/ {print $2; exit}')
+  [[ -n $port ]] || return
+  for n in 46 47 48 49 50 51; do msg+=$(printf '99 %02X 7F ' "$n"); done
+  amidi -p "$port" -S "$msg"
+}
+
+pad_dark() { amidi -p "$(amidi -l | awk '/MPD218/ {print $2; exit}')" -S "$(printf '89 %02X 00' "$1")"; }
+
+vol_pending=0 vol_last=0
+volume_flush() {
+  (( vol_pending == 0 )) && return
+  local d=$vol_pending; vol_pending=0; vol_last=${EPOCHREALTIME/./}
+  (( d > 0 )) && d="+$d"
+  omarchy-audio-output-volume "$d"
+}
+
 while true; do
-  aseqdump -p MPD218 2>/dev/null | while read -r _ ev kind _ _ cc _ val; do
+  lights_on
+  aseqdump -p MPD218 2>/dev/null | while true; do
+    read -r -t 0.05 _ ev kind _ _ cc _ val; rc=$?
+    (( rc == 1 )) && break # device gone
+    if (( rc > 128 )); then volume_flush; continue; fi # idle: apply pending volume
     # pad 12 (note 47) closes the window on a double tap; pads 13-16 (notes 48-51): terminal like Super+Return, browser, Discord, Spotify
     if [[ $ev == Note && $kind == on && $val != 0 ]]; then
+      case ${cc%,} in 46|47|48|49|50|51) pad_dark "${cc%,}" ;; esac # dark while pressed
       case ${cc%,} in
         46) ring_toggle ;;
         47) now=${EPOCHREALTIME/./} # microseconds; a second tap within 0.5 s closes
@@ -81,14 +106,15 @@ while true; do
       esac
       continue
     fi
+    if [[ $ev == Note && $kind == off ]]; then lights_on; continue; fi
     [[ $ev == Control ]] || continue
     cc=${cc%,}
     case $cc in 3|9|12|13|14|15) ;; *) continue ;; esac
     prev=${last[$cc]:-$val}; last[$cc]=$val
-    if [[ $cc == 15 ]]; then # knob 6: 1% volume per click, capped at 100%
-      d=$(( val - prev ))
-      (( d > 0 )) && omarchy-audio-output-volume "+$d"
-      (( d < 0 )) && omarchy-audio-output-volume "$d"
+    if [[ $cc == 15 ]]; then # knob 6: 1% volume per click
+      vol_pending=$(( vol_pending + val - prev ))
+      # Each call takes ~75 ms, so send the summed clicks instead of one call per click.
+      (( ${EPOCHREALTIME/./} - vol_last >= 100000 )) && volume_flush
       continue
     fi
     a=$(( ${acc[$cc]:-0} + val - prev ))
