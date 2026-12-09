@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# MPD218 knobs: 1 (CC3) focus up/down, 2 (CC9) focus left/right,
+# 3 (CC12) workspace on the left screen, 4 (CC13) workspace on the right screen,
+# 5 (CC14) and pad 11 the window ring.
+# Knobs send absolute values, so direction is the change from the last value.
+# shortcut: a knob at its end stop sends no events, so it stops there; turn back to reverse.
+STEP=10 # knob clicks per move
+declare -A last acc
+
+# workspace_step <left|right> <+1|-1>: stay inside the screen's own 10 workspaces
+workspace_step() {
+  local sel=min_by; [[ $1 == right ]] && sel=max_by
+  local mon id n
+  read -r mon id < <(hyprctl monitors -j | jq -r "$sel(.x)|\"\(.name) \(.activeWorkspace.id)\"") || return
+  n=$(( (id - 1) % 10 + 1 + $2 ))
+  (( n >= 1 && n <= 10 )) || return
+  # o.workspaces.focus keeps each screen inside its own block of ten
+  hyprctl dispatch "o.workspaces.focus($n, \"$mon\")" >/dev/null
+}
+
+focus_dir() {
+  hyprctl dispatch "hl.dsp.focus({ direction = \"$1\" })" >/dev/null
+}
+
+# Pad 11 opens a ring of windows (~/.config/akai-ring/shell.qml), knob 5 (CC14) picks, pad 11 again focuses.
+ring_dir=${XDG_RUNTIME_DIR:-/tmp}/akai-ring
+ring_pid=
+ring_open() {
+  mkdir -p "$ring_dir"
+  hyprctl clients -j | jq 'map(select(.mapped and .workspace.id > 0 and .class != "")) | sort_by(.focusHistoryID) | map({address, class, title})' > "$ring_dir/windows.json"
+  (( $(jq length "$ring_dir/windows.json") > 0 )) || return
+  echo 0 > "$ring_dir/sel"
+  quickshell -n -p ~/.config/akai-ring/shell.qml >/dev/null 2>&1 &
+  ring_pid=$!
+}
+ring_alive() { [[ -n $ring_pid ]] && kill -0 "$ring_pid" 2>/dev/null; }
+ring_toggle() {
+  if ring_alive; then
+    local addr
+    addr=$(jq -r ".[$(<"$ring_dir/sel")].address" "$ring_dir/windows.json")
+    kill "$ring_pid"; ring_pid=
+    hyprctl dispatch "hl.dsp.focus({ window = \"address:$addr\" })" >/dev/null
+  else
+    ring_open
+  fi
+}
+ring_step() {
+  ring_alive || return
+  local n; n=$(jq length "$ring_dir/windows.json")
+  echo $(( ($(<"$ring_dir/sel") + $1 + n) % n )) > "$ring_dir/sel"
+}
+
+# Double tap on pad 12 while the ring is open closes the selected window, not the focused one.
+ring_close_selected() {
+  local sel addr
+  sel=$(<"$ring_dir/sel")
+  addr=$(jq -r ".[$sel].address" "$ring_dir/windows.json")
+  hyprctl dispatch "hl.dsp.window.close({ window = \"address:$addr\" })" >/dev/null
+  jq "del(.[$sel])" "$ring_dir/windows.json" > "$ring_dir/windows.tmp" && mv "$ring_dir/windows.tmp" "$ring_dir/windows.json"
+  local n; n=$(jq length "$ring_dir/windows.json")
+  if (( n == 0 )); then kill "$ring_pid"; ring_pid=; return; fi
+  echo $(( sel >= n ? n - 1 : sel )) > "$ring_dir/sel"
+}
+
+while true; do
+  aseqdump -p MPD218 2>/dev/null | while read -r _ ev kind _ _ cc _ val; do
+    # pad 12 (note 47) closes the window on a double tap; pads 13-16 (notes 48-51): terminal like Super+Return, browser, Discord, Spotify
+    if [[ $ev == Note && $kind == on && $val != 0 ]]; then
+      case ${cc%,} in
+        46) ring_toggle ;;
+        47) now=${EPOCHREALTIME/./} # microseconds; a second tap within 0.5 s closes
+            if (( now - ${tap:-0} < 500000 )); then
+              tap=0
+              if ring_alive; then ring_close_selected; else hyprctl dispatch 'hl.dsp.window.close()' >/dev/null; fi
+            else tap=$now; fi ;;
+        48) pid=$(hyprctl activewindow -j | jq -r '.pid // empty')
+            rex-terminal ${pid:+--pid=$pid} >/dev/null 2>&1 & ;;
+        49) omarchy launch browser >/dev/null 2>&1 & ;;
+        50) omarchy-launch-or-focus discord "omarchy-launch-webapp https://discord.com/channels/@me" >/dev/null 2>&1 & ;;
+        51) omarchy-launch-or-focus spotify >/dev/null 2>&1 & ;;
+      esac
+      continue
+    fi
+    [[ $ev == Control ]] || continue
+    cc=${cc%,}
+    case $cc in 3|9|12|13|14) ;; *) continue ;; esac
+    prev=${last[$cc]:-$val}; last[$cc]=$val
+    a=$(( ${acc[$cc]:-0} + val - prev ))
+    # reversing direction drops the old partial count
+    (( (a > 0) != (val > prev) )) && a=$(( val - prev ))
+    if (( a >= STEP )); then s=1; elif (( a <= -STEP )); then s=-1; else acc[$cc]=$a; continue; fi
+    acc[$cc]=0
+    case $cc in
+      3) d=u; (( s > 0 )) && d=d; focus_dir $d ;;
+      9) d=l; (( s > 0 )) && d=r; focus_dir $d ;;
+      12) workspace_step left $s ;;
+      14) ring_step $s ;;
+      13) workspace_step right $s ;;
+    esac
+  done
+  sleep 2 # device unplugged: retry
+done

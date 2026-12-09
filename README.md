@@ -1,0 +1,125 @@
+# Akai MPD218 control for Hyprland
+
+This project lets the knobs and pads of an Akai MPD218 control the Hyprland desktop.
+A small bash script reads the MIDI events and sends commands to Hyprland.
+
+## Layout
+
+Pad numbers and knob numbers follow the labels on the MPD218.
+The pads send MIDI notes on channel 10 (note numbers 36 to 51).
+The knobs send controller values (CC) between 0 and 127.
+
+```
+ KNOBS (CC)                      PADS (note)
+                                 (bank A, pad 1 is bottom left)
+ +-----+  +-----+
+ | K1  |  | K2  |              +--------+--------+--------+--------+
+ | CC3 |  | CC9 |              | 13     | 14     | 15     | 16     |
+ +-----+  +-----+              | note48 | note49 | note50 | note51 |
+ focus    focus                | TERM   | BROWSER| DISCORD| SPOTIFY|
+ up/down  left/right           +--------+--------+--------+--------+
+                                | 9      | 10     | 11     | 12     |
+ +-----+  +-----+              | note44 | note45 | note46 | note47 |
+ | K3  |  | K4  |              |        |        | RING   | CLOSE  |
+ | CC12|  | CC13|              +--------+--------+--------+--------+
+ +-----+  +-----+              | 5      | 6      | 7      | 8      |
+ workspace workspace           | note40 | note41 | note42 | note43 |
+ left     right                |        |        |        |        |
+ screen   screen               +--------+--------+--------+--------+
+                                | 1      | 2      | 3      | 4      |
+ +-----+  +-----+              | note36 | note37 | note38 | note39 |
+ | K5  |  | K6  |              |        |        |        |        |
+ | CC14|  | CC15|              +--------+--------+--------+--------+
+ +-----+  +-----+
+ window   (not
+ ring     used)
+```
+
+| Control | Action |
+| --- | --- |
+| Knob 1 (CC3) | Clockwise: focus the window below. Counter-clockwise: focus the window above. |
+| Knob 2 (CC9) | Clockwise: focus the window on the right. Counter-clockwise: focus the window on the left. |
+| Knob 3 (CC12) | Next or previous workspace on the left screen. |
+| Knob 4 (CC13) | Next or previous workspace on the right screen. |
+| Knob 5 (CC14) | Select a window in the ring (see below). |
+| Pad 11 (note 46) | Open the window ring. Press it again to focus the selected window. |
+| Pad 12 (note 47) | Double tap (within 0.5 s) to close the focused window. When the ring is open, it closes the selected window. |
+| Pad 13 (note 48) | Open a terminal in the directory of the focused window. This is the same as Super+Return. |
+| Pad 14 (note 49) | Open the browser (`omarchy launch browser`). |
+| Pad 15 (note 50) | Focus Discord, or start it if it is not open. |
+| Pad 16 (note 51) | Focus Spotify, or start it if it is not open. |
+
+## Knob behavior
+
+The knobs send absolute values, not relative steps.
+The script treats a rising value as clockwise and a falling value as counter-clockwise.
+One move needs `STEP` clicks (10 by default). Change `STEP` at the top of `bin/akai-focus`.
+When a knob reaches an end stop, it sends no more events. Turn it back to go the other way.
+
+Knob 1 and knob 2 use Hyprland focus by direction.
+At the last window, Hyprland can jump to the other screen or wrap to the far side.
+Each screen owns a block of 10 workspaces. Knob 3 and knob 4 stay inside that block.
+
+## The window ring
+
+```
+              +----------+
+              | Window A |   A = the focused window
+              +----------+
+   +--------+              +--------+
+   | Win. D |    title     | Win. B |   The title of the
+   +--------+              +--------+   selected window shows
+              +----------+              in the middle.
+              | Window C |
+              +----------+
+```
+
+1. Press pad 11. A ring of all open windows appears on the focused screen.
+2. Turn knob 5 to select a window. The selected tile is larger and has a blue border.
+3. Press pad 11 again to focus the selected window.
+4. Double tap pad 12 to close the selected window. The ring stays open.
+
+The ring shows windows, not applications.
+The overlay is a separate Quickshell window (`akai-ring/shell.qml`).
+It does not take mouse input or keyboard focus. There is no cancel action.
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `bin/akai-focus` | Main script. It reads MIDI events with `aseqdump` and runs the actions. |
+| `akai-ring/shell.qml` | Quickshell overlay for the window ring. |
+| `install.sh` | Copies the files to their run locations. |
+
+## Setup
+
+Requirements: Hyprland (Lua config), Quickshell, `aseqdump` (alsa-utils), `jq`, `omarchy`, and `rex-terminal`.
+The MPD218 must use its default controller and note numbers (preset 1).
+
+1. Run `./install.sh`. It copies the script to `~/.local/bin/akai-focus` and the overlay to `~/.config/akai-ring/shell.qml`.
+2. Add this line to `~/.config/hypr/autostart.lua`:
+   ```lua
+   o.launch_on_start("/home/davve/.local/bin/akai-focus")
+   ```
+3. Run `hyprctl reload`, or log out and in again.
+
+To restart the script by hand, use these commands:
+
+```bash
+pkill -f akai-focus; pkill aseqdump
+setsid ~/.local/bin/akai-focus >/dev/null 2>&1 &
+```
+
+After you change a file in this repository, run `./install.sh` again and restart the script.
+
+## Find the numbers for other controls
+
+Run `aseqdump -p MPD218` and press a pad or turn a knob.
+The output shows the note number or the controller number.
+Add the number to the `case` statements in `bin/akai-focus`.
+
+## Known limits
+
+- The script waits for the MPD218. If it is not connected, the script tries again every 2 seconds.
+- The ring does not follow the Omarchy theme.
+- Knob 6 and pads 1 to 10 are not used.
