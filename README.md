@@ -45,6 +45,10 @@ The knobs send controller values (CC) between 0 and 127.
 | Knob 6 (CC15) | Select a window in the ring (see below). |
 | Pad 1 (note 36) | Push to talk. Hold it to dictate with Superwhisper, release it to stop and paste the text. |
 | Pad 2 (note 37) | Switch between Swedish and English. It runs `keyboard-layout-next`, the same as Alt+Right Shift. |
+| Bank B, pad 1 (note 52) | Previous track (`omarchy-shell media previous`). |
+| Bank B, pad 2 (note 53) | Play or pause (`omarchy-shell media playPause`). |
+| Bank B, pad 3 (note 54) | Next track (`omarchy-shell media next`). |
+| Bank B, pad 4 (note 55) | Mute or unmute the output, with the volume OSD. |
 | Pad 11 (note 46) | Open the window ring. Press it again to focus the selected window. |
 | Pad 12 (note 47) | Double tap (within 0.5 s) to close the focused window. When the ring is open, it closes the selected window. |
 | Pad 13 (note 48) | Open a terminal in the directory of the focused window. This is the same as Super+Return. |
@@ -125,6 +129,22 @@ setsid ~/.local/bin/akai-focus >/dev/null 2>&1 &
 
 After you change a file in this repository, run `./install.sh` again and restart the script.
 
+## Pad bank B
+
+The MPD218 has three pad banks. Bank A sends notes 36 to 51, bank B sends notes 52 to 67 and bank C sends notes 68 to 83.
+Press PAD BANK on the device to change bank.
+Bank B uses its bottom row for media control:
+
+```
+ BANK B, bottom row
+ +----------+----------+----------+----------+
+ | 1        | 2        | 3        | 4        |
+ | note52   | note53   | note54   | note55   |
+ | PREVIOUS | PLAY/    | NEXT     | MUTE     |
+ |          | PAUSE    |          |          |
+ +----------+----------+----------+----------+
+```
+
 ## Pad lights
 
 The pads have red backlights. You can switch them on and off from the computer.
@@ -146,7 +166,7 @@ amidi -p hw:5,0,0 -S '99 30 7F'   # pad 13 on
 amidi -p hw:5,0,0 -S '89 30 00'   # pad 13 off
 ```
 
-The script keeps pads 1, 2 and 11 to 16 lit, because those pads have an action.
+The script keeps pads 1, 2 and 11 to 16 of bank A, and pads 1 to 4 of bank B, lit, because those pads have an action.
 A pad goes dark while you press it and lights again when you release it.
 The script lights the pads again each time it starts or the MPD218 reconnects.
 
@@ -160,5 +180,5 @@ Add the number to the `case` statements in `bin/akai-focus`.
 
 - The script waits for the MPD218. If it is not connected, the script tries again every 2 seconds.
 - The ring does not follow the Omarchy theme.
-- Pads 3 to 10 are not used and are not lit.
+- Pads 3 to 10 of bank A, the rest of bank B and bank C are not used and are not lit.
 - The pad lights are red only, with no brightness control.

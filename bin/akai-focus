@@ -74,6 +74,24 @@ lights_on() {
 
 pad_dark() { amidi -p "$(amidi -l | awk '/MPD218/ {print $2; exit}')" -S "$(printf '89 %02X 00' "$1")"; }
 
+# Pad 1 release: stop dictation, then press Enter after the paste when the bar's "enter" flag is on
+# (the same flag klim-dictate and the Omarchy bar toggle).
+dictation_stop() {
+  local sid last i
+  sid=$(superwhisper stop 2>/dev/null | jq -r '.session_id // empty')
+  [[ -n $sid ]] || return
+  for i in $(seq 300); do # up to 30 s
+    last=$(superwhisper status | jq -c '.last // {}')
+    if [[ $(jq -r '.session_id' <<<"$last") == "$sid" && $(jq 'has("delivery")' <<<"$last") == true ]]; then
+      if [[ $(jq -r '.delivery' <<<"$last") == pasted ]] && klim-dictate status | jq -e .enter >/dev/null; then
+        wtype -k Return
+      fi
+      return
+    fi
+    sleep 0.1
+  done
+}
+
 vol_pending=0 vol_last=0
 volume_flush() {
   (( vol_pending == 0 )) && return
@@ -113,7 +131,7 @@ while true; do
       continue
     fi
     if [[ $ev == Note && $kind == off ]]; then
-      [[ ${cc%,} == 36 ]] && { superwhisper stop >/dev/null 2>&1 & }
+      [[ ${cc%,} == 36 ]] && { dictation_stop & }
       lights_on; continue
     fi
     [[ $ev == Control ]] || continue
