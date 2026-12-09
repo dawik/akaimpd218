@@ -50,6 +50,7 @@ The knobs send controller values (CC) between 0 and 127.
 | Bank B, pad 3 (note 54) | Next track (`omarchy-shell media next`). |
 | Bank B, pad 4 (note 55) | Mute or unmute the output, with the volume OSD. |
 | Pad 3 (note 38) | Turn "enter after dictation" on or off. This is the same setting as the toggle in the Omarchy bar. The pad is lit while it is on. |
+| Bank B, pad 16 (note 67) | Start the Omarchy screensaver (`omarchy-launch-screensaver force`), also when the screensaver idle setting is off. |
 | Pad 11 (note 46) | Hold it to open the window ring, turn knob 6, and release to focus the selected window. A short tap keeps the ring open; tap again to focus. |
 | Pad 12 (note 47) | Double tap (within 0.5 s) to close the focused window. When the ring is open, it closes the selected window. |
 | Pad 13 (note 48) | Open a terminal in the directory of the focused window. This is the same as Super+Return. |
@@ -182,7 +183,7 @@ The pad lights show state (`lights_sync` in `bin/akai-focus`). Pads that have no
 | Bank A pad 14, 15, 16 | A browser, Discord or Spotify window is open |
 | Bank B pad 2 | A media player is playing |
 | Bank B pad 4 | The output is muted |
-| Bank A pads 11, 12, 13 and bank B pads 1, 3 | Always |
+| Bank A pads 11, 12, 13 and bank B pads 1, 3, 16 | Always |
 
 A background loop checks the state every 2 seconds. Pad presses update the lights at once.
 The script sets the lights again each time it starts or the MPD218 reconnects.

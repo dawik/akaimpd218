@@ -73,7 +73,7 @@ ring_close_selected() {
 # lights_sync sets all of them. A pad with no state goes dark while pressed (pad_set).
 rt=${XDG_RUNTIME_DIR:-/tmp}
 lights_sync() {
-  local port clients on=" 46 47 48 52 54 " msg= n
+  local port clients on=" 46 47 48 52 54 67 " msg= n
   port=$(amidi -l | awk '/MPD218/ {print $2; exit}')
   [[ -n $port ]] || return
   [[ -e $rt/akai-dictating ]] && on+="36 "
@@ -87,7 +87,7 @@ lights_sync() {
     while read -r name; do busctl --user get-property "$name" /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player PlaybackStatus; done |
     grep -q Playing && on+="53 "
   [[ $(LC_ALL=C pactl get-sink-mute "$(omarchy-audio-output-sink)" 2>/dev/null) == *yes ]] && on+="55 "
-  for n in 36 37 38 46 47 48 49 50 51 52 53 54 55; do
+  for n in 36 37 38 46 47 48 49 50 51 52 53 54 55 67; do
     if [[ $on == *" $n "* || $on == *" $n" || $on == "$n "* ]]; then msg+=$(printf '99 %02X 7F ' "$n"); else msg+=$(printf '89 %02X 00 ' "$n"); fi
   done
   amidi -p "$port" -S "$msg"
@@ -138,7 +138,7 @@ while true; do
     if (( rc > 128 )); then volume_flush; continue; fi # idle: apply pending volume
     # pad 12 (note 47) closes the window on a double tap; pads 13-16 (notes 48-51): terminal like Super+Return, browser, Discord, Spotify
     if [[ $ev == Note && $kind == on && $val != 0 ]]; then
-      case ${cc%,} in 46|47|48|52|54) pad_set "${cc%,}" off ;; esac # dark while pressed
+      case ${cc%,} in 46|47|48|52|54|67) pad_set "${cc%,}" off ;; esac # dark while pressed
       case ${cc%,} in
         36) touch "$rt/akai-dictating"; pad_set 36 on # push to talk: stop on release
             superwhisper start >/dev/null 2>&1 & ;;
@@ -148,6 +148,7 @@ while true; do
         53) omarchy-shell media playPause >/dev/null 2>&1 & ;;
         54) omarchy-shell media next >/dev/null 2>&1 & ;;
         55) omarchy-audio-output-volume mute-toggle >/dev/null 2>&1 & ;;
+        67) omarchy-launch-screensaver force >/dev/null 2>&1 & ;; # bank B, top right
         46) ring_press ;;
         47) now=${EPOCHREALTIME/./} # microseconds; a second tap within 0.5 s closes
             if (( now - ${tap:-0} < 500000 )); then
