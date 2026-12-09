@@ -62,13 +62,13 @@ ring_close_selected() {
   echo $(( sel >= n ? n - 1 : sel )) > "$ring_dir/sel"
 }
 
-# Keep the pads that have an action lit (notes 46-51, pads 11-16). The pad light is red on/off only.
+# Keep the pads that have an action lit (notes 36-37, 46-51 and 52-55: pads 1-2 and 11-16 of bank A, pads 1-4 of bank B). The pad light is red on/off only.
 # A pad goes dark while it is pressed, and lights again on release.
 lights_on() {
   local port msg= n
   port=$(amidi -l | awk '/MPD218/ {print $2; exit}')
   [[ -n $port ]] || return
-  for n in 46 47 48 49 50 51; do msg+=$(printf '99 %02X 7F ' "$n"); done
+  for n in 36 37 46 47 48 49 50 51 52 53 54 55; do msg+=$(printf '99 %02X 7F ' "$n"); done
   amidi -p "$port" -S "$msg"
 }
 
@@ -90,8 +90,14 @@ while true; do
     if (( rc > 128 )); then volume_flush; continue; fi # idle: apply pending volume
     # pad 12 (note 47) closes the window on a double tap; pads 13-16 (notes 48-51): terminal like Super+Return, browser, Discord, Spotify
     if [[ $ev == Note && $kind == on && $val != 0 ]]; then
-      case ${cc%,} in 46|47|48|49|50|51) pad_dark "${cc%,}" ;; esac # dark while pressed
+      case ${cc%,} in 36|37|46|47|48|49|50|51|52|53|54|55) pad_dark "${cc%,}" ;; esac # dark while pressed
       case ${cc%,} in
+        36) superwhisper start >/dev/null 2>&1 & ;; # push to talk: stop on release
+        37) keyboard-layout-next >/dev/null 2>&1 & ;; # same as Alt+Right Shift: sv <-> en
+        52) omarchy-shell media previous >/dev/null 2>&1 & ;; # bank B, bottom row
+        53) omarchy-shell media playPause >/dev/null 2>&1 & ;;
+        54) omarchy-shell media next >/dev/null 2>&1 & ;;
+        55) omarchy-audio-output-volume mute-toggle >/dev/null 2>&1 & ;;
         46) ring_toggle ;;
         47) now=${EPOCHREALTIME/./} # microseconds; a second tap within 0.5 s closes
             if (( now - ${tap:-0} < 500000 )); then
@@ -106,7 +112,10 @@ while true; do
       esac
       continue
     fi
-    if [[ $ev == Note && $kind == off ]]; then lights_on; continue; fi
+    if [[ $ev == Note && $kind == off ]]; then
+      [[ ${cc%,} == 36 ]] && { superwhisper stop >/dev/null 2>&1 & }
+      lights_on; continue
+    fi
     [[ $ev == Control ]] || continue
     cc=${cc%,}
     case $cc in 3|9|12|13|14|15) ;; *) continue ;; esac

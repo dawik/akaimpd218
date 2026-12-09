@@ -28,7 +28,7 @@ The knobs send controller values (CC) between 0 and 127.
  screen   screen               +--------+--------+--------+--------+
                                 | 1      | 2      | 3      | 4      |
  +-----+  +-----+              | note36 | note37 | note38 | note39 |
- | K5  |  | K6  |              |        |        |        |        |
+ | K5  |  | K6  |              | TALK   | LANG   |        |        |
  | CC14|  | CC15|              +--------+--------+--------+--------+
  +-----+  +-----+
  volume   window
@@ -43,12 +43,21 @@ The knobs send controller values (CC) between 0 and 127.
 | Knob 4 (CC13) | Next or previous workspace on the right screen. |
 | Knob 5 (CC14) | Change the output volume by 1% per click (maximum 100%). It shows the Omarchy volume OSD, like the volume keys. |
 | Knob 6 (CC15) | Select a window in the ring (see below). |
+| Pad 1 (note 36) | Push to talk. Hold it to dictate with Superwhisper, release it to stop and paste the text. |
+| Pad 2 (note 37) | Switch between Swedish and English. It runs `keyboard-layout-next`, the same as Alt+Right Shift. |
 | Pad 11 (note 46) | Open the window ring. Press it again to focus the selected window. |
 | Pad 12 (note 47) | Double tap (within 0.5 s) to close the focused window. When the ring is open, it closes the selected window. |
 | Pad 13 (note 48) | Open a terminal in the directory of the focused window. This is the same as Super+Return. |
 | Pad 14 (note 49) | Open the browser (`omarchy launch browser`). |
 | Pad 15 (note 50) | Focus Discord, or start it if it is not open. |
 | Pad 16 (note 51) | Focus Spotify, or start it if it is not open. |
+
+## Dictation and language
+
+Pad 1 starts Superwhisper (`superwhisper start`) on press and stops it (`superwhisper stop`) on release.
+The pad is dark while you hold it.
+Pad 2 changes the keyboard layout. The scripts `superwhisper-follow-layout` and `superwhisper-kb-sync` then set the Superwhisper language and mode to match.
+If Superwhisper is still loading, a press can fail with "Not ready: warming". Press again after a moment.
 
 ## Knob behavior
 
@@ -137,7 +146,7 @@ amidi -p hw:5,0,0 -S '99 30 7F'   # pad 13 on
 amidi -p hw:5,0,0 -S '89 30 00'   # pad 13 off
 ```
 
-The script keeps pads 11 to 16 lit, because those pads have an action.
+The script keeps pads 1, 2 and 11 to 16 lit, because those pads have an action.
 A pad goes dark while you press it and lights again when you release it.
 The script lights the pads again each time it starts or the MPD218 reconnects.
 
@@ -151,5 +160,5 @@ Add the number to the `case` statements in `bin/akai-focus`.
 
 - The script waits for the MPD218. If it is not connected, the script tries again every 2 seconds.
 - The ring does not follow the Omarchy theme.
-- Pads 1 to 10 are not used and are not lit.
+- Pads 3 to 10 are not used and are not lit.
 - The pad lights are red only, with no brightness control.
