@@ -31,8 +31,8 @@ The knobs send controller values (CC) between 0 and 127.
  | K5  |  | K6  |              |        |        |        |        |
  | CC14|  | CC15|              +--------+--------+--------+--------+
  +-----+  +-----+
- window   volume
- ring
+ volume   window
+          ring
 ```
 
 | Control | Action |
@@ -41,8 +41,8 @@ The knobs send controller values (CC) between 0 and 127.
 | Knob 2 (CC9) | Clockwise: focus the window on the right. Counter-clockwise: focus the window on the left. |
 | Knob 3 (CC12) | Next or previous workspace on the left screen. |
 | Knob 4 (CC13) | Next or previous workspace on the right screen. |
-| Knob 5 (CC14) | Select a window in the ring (see below). |
-| Knob 6 (CC15) | Change the output volume by 1% per click (maximum 100%). It shows the Omarchy volume OSD, like the volume keys. |
+| Knob 5 (CC14) | Change the output volume by 1% per click (maximum 100%). It shows the Omarchy volume OSD, like the volume keys. |
+| Knob 6 (CC15) | Select a window in the ring (see below). |
 | Pad 11 (note 46) | Open the window ring. Press it again to focus the selected window. |
 | Pad 12 (note 47) | Double tap (within 0.5 s) to close the focused window. When the ring is open, it closes the selected window. |
 | Pad 13 (note 48) | Open a terminal in the directory of the focused window. This is the same as Super+Return. |
@@ -57,7 +57,8 @@ The script treats a rising value as clockwise and a falling value as counter-clo
 One move needs `STEP` clicks (10 by default). Change `STEP` at the top of `bin/akai-focus`.
 When a knob reaches an end stop, it sends no more events. Turn it back to go the other way.
 
-Knob 6 changes the volume relative to its last position, so it does not make the volume jump.
+Knob 5 changes the volume relative to its last position, so it does not make the volume jump.
+The script sums the clicks and sends them about every 100 ms, so a fast turn does not queue many slow volume commands.
 
 Knob 1 and knob 2 use Hyprland focus by direction.
 At the last window, Hyprland can jump to the other screen or wrap to the far side.
@@ -78,7 +79,7 @@ Each screen owns a block of 10 workspaces. Knob 3 and knob 4 stay inside that bl
 ```
 
 1. Press pad 11. A ring of all open windows appears on the focused screen.
-2. Turn knob 5 to select a window. The selected tile is larger and has a blue border.
+2. Turn knob 6 to select a window. The selected tile is larger and has a blue border.
 3. Press pad 11 again to focus the selected window.
 4. Double tap pad 12 to close the selected window. The ring stays open.
 
@@ -136,7 +137,9 @@ amidi -p hw:5,0,0 -S '99 30 7F'   # pad 13 on
 amidi -p hw:5,0,0 -S '89 30 00'   # pad 13 off
 ```
 
-The script does not use the lights yet.
+The script keeps pads 11 to 16 lit, because those pads have an action.
+A pad goes dark while you press it and lights again when you release it.
+The script lights the pads again each time it starts or the MPD218 reconnects.
 
 ## Find the numbers for other controls
 
@@ -148,5 +151,5 @@ Add the number to the `case` statements in `bin/akai-focus`.
 
 - The script waits for the MPD218. If it is not connected, the script tries again every 2 seconds.
 - The ring does not follow the Omarchy theme.
-- Pads 1 to 10 are not used.
+- Pads 1 to 10 are not used and are not lit.
 - The pad lights are red only, with no brightness control.

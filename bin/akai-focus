@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # MPD218 knobs: 1 (CC3) focus up/down, 2 (CC9) focus left/right,
 # 3 (CC12) workspace on the left screen, 4 (CC13) workspace on the right screen,
-# 5 (CC14) and pad 11 the window ring, 6 (CC15) volume.
+# 5 (CC14) volume, 6 (CC15) and pad 11 the window ring.
 # Knobs send absolute values, so direction is the change from the last value.
 # shortcut: a knob at its end stop sends no events, so it stops there; turn back to reverse.
 STEP=10 # knob clicks per move
@@ -22,7 +22,7 @@ focus_dir() {
   hyprctl dispatch "hl.dsp.focus({ direction = \"$1\" })" >/dev/null
 }
 
-# Pad 11 opens a ring of windows (~/.config/akai-ring/shell.qml), knob 5 (CC14) picks, pad 11 again focuses.
+# Pad 11 opens a ring of windows (~/.config/akai-ring/shell.qml), knob 6 (CC15) picks, pad 11 again focuses.
 ring_dir=${XDG_RUNTIME_DIR:-/tmp}/akai-ring
 ring_pid=
 ring_open() {
@@ -111,7 +111,7 @@ while true; do
     cc=${cc%,}
     case $cc in 3|9|12|13|14|15) ;; *) continue ;; esac
     prev=${last[$cc]:-$val}; last[$cc]=$val
-    if [[ $cc == 15 ]]; then # knob 6: 1% volume per click
+    if [[ $cc == 14 ]]; then # knob 5: 1% volume per click
       vol_pending=$(( vol_pending + val - prev ))
       # Each call takes ~75 ms, so send the summed clicks instead of one call per click.
       (( ${EPOCHREALTIME/./} - vol_last >= 100000 )) && volume_flush
@@ -126,7 +126,7 @@ while true; do
       3) d=u; (( s > 0 )) && d=d; focus_dir $d ;;
       9) d=l; (( s > 0 )) && d=r; focus_dir $d ;;
       12) workspace_step left $s ;;
-      14) ring_step $s ;;
+      15) ring_step $s ;;
       13) workspace_step right $s ;;
     esac
   done
