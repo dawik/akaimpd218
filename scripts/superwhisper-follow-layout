@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# Keep all keyboards on one layout, and set the Superwhisper language to match it.
+# superwhisper-kb-sync then sets the mode: sv uses KB-Whisper, en uses Cohere.
+# keyboard-layout-next writes the wanted layout index (0 us, 1 se) to $state.
+# A keyboard that connects again (for example after sleep) starts on us.
+# Hyprland then sends an activelayout event, and this script moves that keyboard to the wanted layout.
+# The fcitx5 virtual keyboard does not follow the user. Ignore it.
+set -u
+
+sock="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock"
+state="$XDG_RUNTIME_DIR/keyboard-layout-index"
+langs=(en sv)
+current=""
+
+ignored() {
+  case "$1" in
+    *virtual-keyboard*) return 0 ;;
+  esac
+  return 1
+}
+
+index_of() {
+  case "$1" in
+    *English*) echo 0 ;;
+    *Swedish*) echo 1 ;;
+    *) return 1 ;;
+  esac
+}
+
+wanted() {
+  cat "$state" 2>/dev/null || echo 0
+}
+
+set_language() {
+  local lang=${langs[$1]}
+  [ "$lang" = "$current" ] && return
+  superwhisper general set language "\"$lang\"" >/dev/null && current=$lang
+}
+
+# If no state exists, use Swedish when a real keyboard uses it.
+if [ ! -s "$state" ]; then
+  initial=0
+  while IFS=$'\t' read -r name keymap; do
+    ignored "$name" && continue
+    [ "$keymap" = Swedish ] && initial=1
+  done < <(hyprctl devices -j | jq -r '.keyboards[] | [.name, .active_keymap] | @tsv')
+  echo "$initial" >"$state"
+fi
+hyprctl switchxkblayout all "$(wanted)" >/dev/null
+set_language "$(wanted)"
+
+# Event format: activelayout>>KEYBOARD,LAYOUT_NAME
+socat -u "UNIX-CONNECT:$sock" - | while IFS= read -r line; do
+  case "$line" in
+    activelayout\>\>*)
+      rest=${line#activelayout>>}
+      name=${rest%%,*}
+      keymap=${rest#*,}
+      ignored "$name" && continue
+      index=$(index_of "$keymap") || continue
+      want=$(wanted)
+      if [ "$index" != "$want" ]; then
+        hyprctl switchxkblayout "$name" "$want" >/dev/null
+      fi
+      set_language "$want"
+      ;;
+  esac
+done

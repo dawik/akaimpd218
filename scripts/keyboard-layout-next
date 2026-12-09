@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Set all keyboards to the next layout (us, se).
+# "hyprctl switchxkblayout all next" moves each keyboard one step from its own layout.
+# A keyboard that connects again (for example after sleep) starts on us,
+# so "next" keeps the keyboards on different layouts. This script sets one index for all.
+# superwhisper-follow-layout reads the same state file.
+set -u
+
+state="$XDG_RUNTIME_DIR/keyboard-layout-index"
+count=2
+
+current=$(cat "$state" 2>/dev/null || echo 0)
+next=$(( (current + 1) % count ))
+echo "$next" >"$state"
+hyprctl switchxkblayout all "$next" >/dev/null

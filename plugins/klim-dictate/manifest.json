@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "davve.klim-dictate",
+  "name": "KLIM dictation",
+  "version": "1.0.0",
+  "author": "davve",
+  "description": "Shows and toggles KLIM mic dictation and its auto-Enter.",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "Panel.qml" },
+  "barWidget": {
+    "displayName": "KLIM dictation",
+    "description": "Toggles for KLIM mic dictation and auto-Enter.",
+    "category": "Status",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

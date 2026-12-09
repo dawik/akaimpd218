@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Start Superwhisper dictation when the KLIM Talk mic goes live, send it with Enter when the mic goes off.
+
+The KLIM mute button sends no key event and does not change the ALSA switch.
+When the mic is muted, the device sends digital zeros. When the mic is live,
+the noise floor is never exactly zero. This script reads the mic and uses that
+difference as the mute state.
+
+Two global flags live in $XDG_STATE_HOME/klim-dictate/ (default: on):
+  enabled  start dictation when the mic goes live
+  enter    press Enter after the dictation is inserted
+
+Usage:
+  klim-dictate                          run the daemon
+  klim-dictate status                   print the flags as JSON
+  klim-dictate set enabled|enter on|off
+  klim-dictate toggle enabled|enter
+"""
+
+import array
+import json
+import os
+import subprocess
+import sys
+import time
+
+SOURCE = "alsa_input.usb-0c76_KLIM_Talk-00.mono-fallback"
+RATE = 16000
+CHUNK_MS = 50
+CHUNK_BYTES = RATE * 2 * CHUNK_MS // 1000
+OFF_AFTER_MS = 250  # zeros for this long means the mic is off
+DELIVERY_TIMEOUT_S = 30
+STATE_DIR = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "klim-dictate")
+FLAGS = ("enabled", "enter")
+
+
+def log(msg):
+    print(msg, file=sys.stderr, flush=True)
+
+
+def get_flag(name):
+    try:
+        with open(os.path.join(STATE_DIR, name)) as f:
+            return f.read().strip() != "off"
+    except FileNotFoundError:
+        return True
+
+
+def set_flag(name, on):
+    os.makedirs(STATE_DIR, exist_ok=True)
+    path = os.path.join(STATE_DIR, name)
+    with open(path + ".tmp", "w") as f:
+        f.write("on\n" if on else "off\n")
+    os.replace(path + ".tmp", path)
+
+
+def superwhisper(*args):
+    out = subprocess.run(["superwhisper", *args], capture_output=True, text=True, timeout=10)
+    try:
+        return json.loads(out.stdout)
+    except json.JSONDecodeError:
+        return {}
+
+
+def input_focused():
+    """True when fcitx5 has a focused input context, i.e. a text field has focus."""
+    out = subprocess.run(
+        ["busctl", "--user", "call", "org.fcitx.Fcitx5", "/controller",
+         "org.fcitx.Fcitx.Controller1", "DebugInfo"],
+        capture_output=True, text=True, timeout=5,
+    )
+    return "focus:1" in out.stdout
+
+
+def last_session(status):
+    return (status.get("last") or {}).get("session_id")
+
+
+def on_live():
+    """Start dictation if a text field has focus. Return the previous session id, or False if skipped."""
+    if not get_flag("enabled"):
+        log("mic live: disabled, skip")
+        return False
+    status = superwhisper("status")
+    if status.get("phase") != "idle":
+        log(f"mic live: superwhisper is {status.get('phase')}, skip")
+        return False
+    if not input_focused():
+        log("mic live: no input field has focus, skip")
+        return False
+    superwhisper("start")
+    log("mic live: dictation started")
+    return last_session(status)
+
+
+def on_off(prev_session):
+    superwhisper("stop")
+    deadline = time.monotonic() + DELIVERY_TIMEOUT_S
+    while time.monotonic() < deadline:
+        time.sleep(0.1)
+        status = superwhisper("status")
+        if status.get("phase") == "idle" and last_session(status) != prev_session:
+            last = status["last"]
+            if last.get("delivery") != "pasted" or not last.get("inserted_text", "").strip():
+                log(f"mic off: no text was inserted ({last.get('delivery')}), no Enter")
+            elif not get_flag("enter"):
+                log("mic off: dictation inserted, auto-Enter is off")
+            else:
+                time.sleep(0.1)
+                subprocess.run(["wtype", "-k", "Return"])
+                log("mic off: dictation sent with Enter")
+            return
+    log("mic off: dictation did not finish in time, no Enter")
+
+
+def watch():
+    proc = subprocess.Popen(
+        ["parec", "-d", SOURCE, "--format=s16le", f"--rate={RATE}", "--channels=1",
+         "--raw", f"--latency-msec={CHUNK_MS}"],
+        stdout=subprocess.PIPE,
+    )
+    live = None  # unknown until the first chunk
+    zero_ms = 0
+    session = False  # the previous session id while we own a dictation, else False
+    try:
+        while True:
+            data = proc.stdout.read(CHUNK_BYTES)
+            if len(data) < CHUNK_BYTES:
+                return
+            if any(array.array("h", data)):
+                zero_ms = 0
+                if live is False:
+                    session = on_live()
+                live = True
+            else:
+                zero_ms += CHUNK_MS
+                if zero_ms >= OFF_AFTER_MS and live is not False:
+                    if live and session is not False:
+                        on_off(session)
+                    session = False
+                    live = False
+    finally:
+        proc.kill()
+
+
+def cli(args):
+    if args[0] == "set" and len(args) == 3 and args[1] in FLAGS and args[2] in ("on", "off"):
+        set_flag(args[1], args[2] == "on")
+    elif args[0] == "toggle" and len(args) == 2 and args[1] in FLAGS:
+        set_flag(args[1], not get_flag(args[1]))
+    elif args != ["status"]:
+        sys.exit(__doc__.split("Usage:")[1].rstrip())
+    print(json.dumps({name: get_flag(name) for name in FLAGS}))
+
+
+def main():
+    if sys.argv[1:]:
+        cli(sys.argv[1:])
+        return
+    while True:
+        try:
+            watch()
+        except Exception as e:  # keep the daemon alive across device or service errors
+            log(f"error: {e}")
+        time.sleep(2)
+
+
+if __name__ == "__main__":
+    main()

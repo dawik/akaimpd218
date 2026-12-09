@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # MPD218 knobs: 1 (CC3) focus up/down, 2 (CC9) focus left/right,
 # 3 (CC12) workspace on the left screen, 4 (CC13) workspace on the right screen,
-# 5 (CC14) volume, 6 (CC15) and pad 11 the window ring.
+# 5 (CC14) volume, 6 (CC15) and pad 11 the window ring. Pad lights follow state (lights_sync).
 # Knobs send absolute values, so direction is the change from the last value.
 # shortcut: a knob at its end stop sends no events, so it stops there; turn back to reverse.
 STEP=10 # knob clicks per move
@@ -22,7 +22,7 @@ focus_dir() {
   hyprctl dispatch "hl.dsp.focus({ direction = \"$1\" })" >/dev/null
 }
 
-# Pad 11 opens a ring of windows (~/.config/akai-ring/shell.qml), knob 6 (CC15) picks, pad 11 again focuses.
+# Pad 11 opens a ring of windows (~/.config/akai-ring/shell.qml), knob 6 (CC15) picks.
 ring_dir=${XDG_RUNTIME_DIR:-/tmp}/akai-ring
 ring_pid=
 ring_open() {
@@ -34,15 +34,21 @@ ring_open() {
   ring_pid=$!
 }
 ring_alive() { [[ -n $ring_pid ]] && kill -0 "$ring_pid" 2>/dev/null; }
-ring_toggle() {
-  if ring_alive; then
-    local addr
-    addr=$(jq -r ".[$(<"$ring_dir/sel")].address" "$ring_dir/windows.json")
-    kill "$ring_pid"; ring_pid=
-    hyprctl dispatch "hl.dsp.focus({ window = \"address:$addr\" })" >/dev/null
-  else
-    ring_open
-  fi
+# Focus the selected window and close the ring.
+ring_focus() {
+  local addr
+  addr=$(jq -r ".[$(<"$ring_dir/sel")].address" "$ring_dir/windows.json")
+  kill "$ring_pid"; ring_pid=
+  hyprctl dispatch "hl.dsp.focus({ window = \"address:$addr\" })" >/dev/null
+}
+# Pad 11: hold it, turn knob 6, release to focus. A short tap keeps the ring open; tap again to focus.
+ring_tap=1 ring_t0=0
+ring_press() {
+  if ring_alive; then ring_focus; ring_tap=1 # this press closed the ring: ignore its release
+  else ring_open; ring_tap=0; ring_t0=${EPOCHREALTIME/./}; fi
+}
+ring_release() {
+  ring_alive && (( ring_tap == 0 && ${EPOCHREALTIME/./} - ring_t0 >= 300000 )) && ring_focus
 }
 ring_step() {
   ring_alive || return
@@ -62,17 +68,39 @@ ring_close_selected() {
   echo $(( sel >= n ? n - 1 : sel )) > "$ring_dir/sel"
 }
 
-# Keep the pads that have an action lit (notes 36-37, 46-51 and 52-55: pads 1-2 and 11-16 of bank A, pads 1-4 of bank B). The pad light is red on/off only.
-# A pad goes dark while it is pressed, and lights again on release.
-lights_on() {
-  local port msg= n
+# Live pad lights (red, on/off only). Pads with no state are always lit; the others are lit while active:
+#   pad 1 dictating, pad 2 Swedish, pad 3 enter after dictation on, pads 14-16 browser/Discord/Spotify open, bank B pad 2 playing, pad 4 muted.
+# lights_sync sets all of them. A pad with no state goes dark while pressed (pad_set).
+rt=${XDG_RUNTIME_DIR:-/tmp}
+lights_sync() {
+  local port clients on=" 46 47 48 52 54 " msg= n
   port=$(amidi -l | awk '/MPD218/ {print $2; exit}')
   [[ -n $port ]] || return
-  for n in 36 37 46 47 48 49 50 51 52 53 54 55; do msg+=$(printf '99 %02X 7F ' "$n"); done
+  [[ -e $rt/akai-dictating ]] && on+="36 "
+  [[ $(cat "$rt/keyboard-layout-index" 2>/dev/null) == 1 ]] && on+="37 "
+  klim-dictate status | jq -e .enter >/dev/null && on+="38 "
+  clients=$(hyprctl clients -j | jq -r '[.[].class] | join(" ")')
+  [[ $clients == *chromium* ]] && on+="49 "
+  [[ $clients == *discord* ]] && on+="50 "
+  [[ $clients == *Spotify* ]] && on+="51 "
+  busctl --user list --no-legend | awk '/org.mpris.MediaPlayer2/ {print $1}' |
+    while read -r name; do busctl --user get-property "$name" /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player PlaybackStatus; done |
+    grep -q Playing && on+="53 "
+  [[ $(LC_ALL=C pactl get-sink-mute "$(omarchy-audio-output-sink)" 2>/dev/null) == *yes ]] && on+="55 "
+  for n in 36 37 38 46 47 48 49 50 51 52 53 54 55; do
+    if [[ $on == *" $n "* || $on == *" $n" || $on == "$n "* ]]; then msg+=$(printf '99 %02X 7F ' "$n"); else msg+=$(printf '89 %02X 00 ' "$n"); fi
+  done
   amidi -p "$port" -S "$msg"
 }
 
-pad_dark() { amidi -p "$(amidi -l | awk '/MPD218/ {print $2; exit}')" -S "$(printf '89 %02X 00' "$1")"; }
+pad_set() { # pad_set <note> <on|off>
+  local port; port=$(amidi -l | awk '/MPD218/ {print $2; exit}')
+  [[ -n $port ]] && amidi -p "$port" -S "$(printf '%s %02X 7F' "$([[ $2 == on ]] && echo 99 || echo 89)" "$1")"
+}
+
+# Poll for changes that do not come from a pad, such as a window opening.
+# shortcut: polling every 2 s costs a few percent of one core; use event streams if that matters.
+lights_poll() { while sleep 2; do lights_sync; done; }
 
 # Pad 1 release: stop dictation, then press Enter after the paste when the bar's "enter" flag is on
 # (the same flag klim-dictate and the Omarchy bar toggle).
@@ -100,23 +128,27 @@ volume_flush() {
   omarchy-audio-output-volume "$d"
 }
 
+lights_poll &
+trap 'kill $! 2>/dev/null' EXIT
 while true; do
-  lights_on
+  lights_sync
   aseqdump -p MPD218 2>/dev/null | while true; do
     read -r -t 0.05 _ ev kind _ _ cc _ val; rc=$?
     (( rc == 1 )) && break # device gone
     if (( rc > 128 )); then volume_flush; continue; fi # idle: apply pending volume
     # pad 12 (note 47) closes the window on a double tap; pads 13-16 (notes 48-51): terminal like Super+Return, browser, Discord, Spotify
     if [[ $ev == Note && $kind == on && $val != 0 ]]; then
-      case ${cc%,} in 36|37|46|47|48|49|50|51|52|53|54|55) pad_dark "${cc%,}" ;; esac # dark while pressed
+      case ${cc%,} in 46|47|48|52|54) pad_set "${cc%,}" off ;; esac # dark while pressed
       case ${cc%,} in
-        36) superwhisper start >/dev/null 2>&1 & ;; # push to talk: stop on release
+        36) touch "$rt/akai-dictating"; pad_set 36 on # push to talk: stop on release
+            superwhisper start >/dev/null 2>&1 & ;;
+        38) klim-dictate toggle enter >/dev/null 2>&1 & ;; # the bar's "enter after dictation" setting
         37) keyboard-layout-next >/dev/null 2>&1 & ;; # same as Alt+Right Shift: sv <-> en
         52) omarchy-shell media previous >/dev/null 2>&1 & ;; # bank B, bottom row
         53) omarchy-shell media playPause >/dev/null 2>&1 & ;;
         54) omarchy-shell media next >/dev/null 2>&1 & ;;
         55) omarchy-audio-output-volume mute-toggle >/dev/null 2>&1 & ;;
-        46) ring_toggle ;;
+        46) ring_press ;;
         47) now=${EPOCHREALTIME/./} # microseconds; a second tap within 0.5 s closes
             if (( now - ${tap:-0} < 500000 )); then
               tap=0
@@ -131,8 +163,12 @@ while true; do
       continue
     fi
     if [[ $ev == Note && $kind == off ]]; then
-      [[ ${cc%,} == 36 ]] && { dictation_stop & }
-      lights_on; continue
+      case ${cc%,} in
+        36) rm -f "$rt/akai-dictating"; pad_set 36 off; dictation_stop & ;;
+        46) ring_release ;;
+      esac
+      (sleep 0.3; lights_sync) & # let the action change its state first
+      continue
     fi
     [[ $ev == Control ]] || continue
     cc=${cc%,}

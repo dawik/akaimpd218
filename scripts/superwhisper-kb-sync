@@ -1,0 +1,111 @@
+#!/bin/bash
+# Set the Superwhisper processing mode from the dictation language.
+#   sv                          -> Offline Lite (superwhisper-asr-worker loads KB-Whisper)
+#   a language that Offline has -> Offline (Cohere Transcribe + S1 Mini)
+# Cloud mode and other languages stay as they are.
+# When the language changes, the Omarchy OSD shows a spinner until
+# Superwhisper is ready, then the new language and its model.
+set -u
+prefs=${XDG_CONFIG_HOME:-$HOME/.config}/superwhisper/preferences.json
+state=${XDG_RUNTIME_DIR:-/tmp}/superwhisper-kb-sync.lang
+offline_langs=" auto en en-GB fr de it es pt el nl pl zh ja ko vi ar "
+
+osd() { omarchy-osd -i "$1" -m "$2" -d "$3" >/dev/null 2>&1 || true; }
+
+# Draw spinner frames while the flag file exists. The caller removes the
+# flag and waits, so no late frame can replace the final card.
+spin() {
+  local frames=(⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏) i=0
+  while [[ -e $flag ]]; do
+    osd "${frames[i++ % ${#frames[@]}]}" "$1" 1000
+    sleep 0.08
+  done
+}
+
+language_label() {
+  case $1 in
+    sv) echo Svenska ;;
+    en) echo English ;;
+    en-GB) echo "English (UK)" ;;
+    auto) echo Automatic ;;
+    *) echo "$1" ;;
+  esac
+}
+
+model_label() {
+  case $1 in
+    offline) echo Cohere ;;
+    offline_lite) [[ $lang == sv ]] && echo KB-Whisper || echo Parakeet ;;
+    cloud) echo Cloud ;;
+  esac
+}
+
+sync_mode() {
+  [[ $mode == offline || $mode == offline_lite ]] || return 0
+
+  if [[ $lang == sv ]]; then
+    want=offline_lite
+  elif [[ $offline_langs == *" $lang "* ]]; then
+    want=offline
+  else
+    want=$mode
+  fi
+
+  if [[ $want != "$mode" ]]; then
+    superwhisper models select "$want" >/dev/null
+    echo "language $lang: processing mode $mode -> $want"
+    return 0
+  fi
+
+  # Same mode, but an Offline Lite worker can hold the wrong model after a
+  # language change (for example sv -> da). Reload it.
+  if [[ $mode == offline_lite ]]; then
+    if pgrep -f 'asr-worker .*kb-whisper' >/dev/null; then kb_loaded=1; else kb_loaded=0; fi
+    if pgrep -f 'asr-worker .*parakeet' >/dev/null; then lite_loaded=1; else lite_loaded=0; fi
+    if [[ $lang == sv && $lite_loaded == 1 ]] || [[ $lang != sv && $kb_loaded == 1 ]]; then
+      superwhisper models unload >/dev/null && superwhisper models load >/dev/null
+      echo "language $lang: reloaded the Offline Lite worker"
+    fi
+  fi
+}
+
+lang=$(jq -r '.language // empty' "$prefs") || exit 0
+mode=$(superwhisper models show | jq -r '.processing // empty') || exit 1
+
+# systemd does not start this service again while it runs. If the language
+# changed during this run, run again for the new language.
+rerun_if_changed() {
+  [[ $(jq -r '.language // empty' "$prefs") != "$lang" ]] && exec "$0"
+  return 0
+}
+
+# The first run after login only records the language. The path unit also
+# fires for other settings; those keep the language and show nothing.
+last=$(cat "$state" 2>/dev/null)
+printf '%s\n' "$lang" >"$state"
+if [[ -z $last || $last == "$lang" ]]; then
+  sync_mode
+  rerun_if_changed
+  exit 0
+fi
+
+label=$(language_label "$lang")
+flag=$(mktemp)
+trap 'rm -f "$flag"' EXIT
+spin "$label" &
+spinner=$!
+
+sync_mode
+# Keep the spinner up for a short time at minimum, and up to 30 s while
+# Superwhisper loads the model.
+sleep 0.6
+for _ in {1..60}; do
+  superwhisper status | jq -e '.ready' >/dev/null 2>&1 && break
+  sleep 0.5
+done
+
+rm -f "$flag"
+wait "$spinner"
+model=$(model_label "$(superwhisper models show | jq -r '.processing // empty')")
+osd mic "$label${model:+ · $model}" 1800
+rerun_if_changed

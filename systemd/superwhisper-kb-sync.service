@@ -1,0 +1,6 @@
+[Unit]
+Description=Set the Superwhisper mode from the dictation language
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/superwhisper-kb-sync

@@ -1,0 +1,8 @@
+[Unit]
+Description=Set the Superwhisper mode when the dictation language changes
+
+[Path]
+PathChanged=%h/.config/superwhisper/preferences.json
+
+[Install]
+WantedBy=default.target

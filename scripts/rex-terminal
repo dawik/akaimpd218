@@ -1,0 +1,47 @@
+#!/bin/bash
+# Open the Rex Rune terminal on a Rex session for the current directory.
+#   rex-terminal [--pid=<pid>]   pid of the focused window, as omarchy-launch-terminal uses
+# From inside Rex Rune: open a new window (tab) in the current session.
+# From any other window: attach to (or create) the session named after that window's directory.
+
+class=dev.shuv.rex-rune
+active_class=$(hyprctl activewindow -j | jq -r '.class // empty')
+
+focus_rune() {
+  hyprctl dispatch "hl.dsp.focus({ window = 'class:$class' })" >/dev/null
+}
+
+rune_client() {
+  rex client ls --json | jq -r '[.clients[] | select(.info.kind == "app")][0].client_id // empty'
+}
+
+if [[ $active_class == "$class" ]]; then
+  # The window title ends with "<session> · <host>".
+  title=$(hyprctl activewindow -j | jq -r '.title')
+  session=${title##* - }
+  session=${session%% · *}
+  exec rex window new -s "$session"
+fi
+
+pid=""
+[[ ${1:-} == --pid=* ]] && pid=${1#--pid=}
+cwd=$(omarchy-cmd-terminal-cwd "$pid")
+cwd=${cwd:-$HOME}
+label=$(basename "$cwd")
+[[ $cwd == "$HOME" ]] && label=home
+
+id=$(rex ls --json | jq -r --arg l "$label" '[.sessions[] | select(.label == $l)][0].session_id // empty')
+[[ -z $id ]] && id=$(rex new "$label" -c "$cwd" --json | jq -r '.session_id // .session.session_id')
+
+# A Rex client can outlive its window, so also require a live window.
+client=""
+if hyprctl clients -j | jq -e --arg c "$class" 'any(.[]; .class == $c)' >/dev/null; then
+  client=$(rune_client)
+fi
+if [[ -n $client ]]; then
+  # Needs "Remote control" enabled for this host in Rex Rune settings; else only focus.
+  rex -C "$client" do session.select session_id="$id" 2>/dev/null || true
+  focus_rune
+else
+  exec setsid uwsm-app -- rex-rune --session "$id"
+fi
