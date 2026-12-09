@@ -112,6 +112,29 @@ setsid ~/.local/bin/akai-focus >/dev/null 2>&1 &
 
 After you change a file in this repository, run `./install.sh` again and restart the script.
 
+## Pad lights
+
+The pads have red backlights. You can switch them on and off from the computer.
+You cannot change the color or the brightness. The knobs have no lights.
+
+| Action | MIDI message (channel 10) |
+| --- | --- |
+| Pad on | Note on, note 36 to 51, any velocity above 0 |
+| Pad off | Note off, same note |
+
+Test results for pads 13 to 16 (pads 1 to 12 were not tested):
+- All four pads lit red.
+- Velocities 127, 96, 64 and 1 gave the same brightness.
+
+Example for pad 13 (note 48, hex 30). The port name comes from `amidi -l`:
+
+```bash
+amidi -p hw:5,0,0 -S '99 30 7F'   # pad 13 on
+amidi -p hw:5,0,0 -S '89 30 00'   # pad 13 off
+```
+
+The script does not use the lights yet.
+
 ## Find the numbers for other controls
 
 Run `aseqdump -p MPD218` and press a pad or turn a knob.
@@ -123,3 +146,4 @@ Add the number to the `case` statements in `bin/akai-focus`.
 - The script waits for the MPD218. If it is not connected, the script tries again every 2 seconds.
 - The ring does not follow the Omarchy theme.
 - Knob 6 and pads 1 to 10 are not used.
+- The pad lights are red only, with no brightness control.
