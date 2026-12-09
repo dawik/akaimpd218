@@ -87,8 +87,8 @@ while true; do
     prev=${last[$cc]:-$val}; last[$cc]=$val
     if [[ $cc == 15 ]]; then # knob 6: 1% volume per click, capped at 100%
       d=$(( val - prev ))
-      (( d > 0 )) && wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ "$d%+"
-      (( d < 0 )) && wpctl set-volume @DEFAULT_AUDIO_SINK@ "$(( -d ))%-"
+      (( d > 0 )) && omarchy-audio-output-volume "+$d"
+      (( d < 0 )) && omarchy-audio-output-volume "$d"
       continue
     fi
     a=$(( ${acc[$cc]:-0} + val - prev ))

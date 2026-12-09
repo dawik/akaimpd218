@@ -42,7 +42,7 @@ The knobs send controller values (CC) between 0 and 127.
 | Knob 3 (CC12) | Next or previous workspace on the left screen. |
 | Knob 4 (CC13) | Next or previous workspace on the right screen. |
 | Knob 5 (CC14) | Select a window in the ring (see below). |
-| Knob 6 (CC15) | Change the volume of the default audio output by 1% per click (maximum 100%). |
+| Knob 6 (CC15) | Change the output volume by 1% per click (maximum 100%). It shows the Omarchy volume OSD, like the volume keys. |
 | Pad 11 (note 46) | Open the window ring. Press it again to focus the selected window. |
 | Pad 12 (note 47) | Double tap (within 0.5 s) to close the focused window. When the ring is open, it closes the selected window. |
 | Pad 13 (note 48) | Open a terminal in the directory of the focused window. This is the same as Super+Return. |
@@ -96,7 +96,7 @@ It does not take mouse input or keyboard focus. There is no cancel action.
 
 ## Setup
 
-Requirements: Hyprland (Lua config), Quickshell, `aseqdump` (alsa-utils), `jq`, `omarchy`, and `rex-terminal`.
+Requirements: Hyprland (Lua config), Quickshell, `aseqdump` (alsa-utils), `jq`, `pactl`, `omarchy`, and `rex-terminal`.
 The MPD218 must use its default controller and note numbers (preset 1).
 
 1. Run `./install.sh`. It copies the script to `~/.local/bin/akai-focus` and the overlay to `~/.config/akai-ring/shell.qml`.
