@@ -31,8 +31,8 @@ The knobs send controller values (CC) between 0 and 127.
  | K5  |  | K6  |              |        |        |        |        |
  | CC14|  | CC15|              +--------+--------+--------+--------+
  +-----+  +-----+
- window   (not
- ring     used)
+ window   volume
+ ring
 ```
 
 | Control | Action |
@@ -42,6 +42,7 @@ The knobs send controller values (CC) between 0 and 127.
 | Knob 3 (CC12) | Next or previous workspace on the left screen. |
 | Knob 4 (CC13) | Next or previous workspace on the right screen. |
 | Knob 5 (CC14) | Select a window in the ring (see below). |
+| Knob 6 (CC15) | Change the volume of the default audio output by 1% per click (maximum 100%). |
 | Pad 11 (note 46) | Open the window ring. Press it again to focus the selected window. |
 | Pad 12 (note 47) | Double tap (within 0.5 s) to close the focused window. When the ring is open, it closes the selected window. |
 | Pad 13 (note 48) | Open a terminal in the directory of the focused window. This is the same as Super+Return. |
@@ -55,6 +56,8 @@ The knobs send absolute values, not relative steps.
 The script treats a rising value as clockwise and a falling value as counter-clockwise.
 One move needs `STEP` clicks (10 by default). Change `STEP` at the top of `bin/akai-focus`.
 When a knob reaches an end stop, it sends no more events. Turn it back to go the other way.
+
+Knob 6 changes the volume relative to its last position, so it does not make the volume jump.
 
 Knob 1 and knob 2 use Hyprland focus by direction.
 At the last window, Hyprland can jump to the other screen or wrap to the far side.
@@ -145,5 +148,5 @@ Add the number to the `case` statements in `bin/akai-focus`.
 
 - The script waits for the MPD218. If it is not connected, the script tries again every 2 seconds.
 - The ring does not follow the Omarchy theme.
-- Knob 6 and pads 1 to 10 are not used.
+- Pads 1 to 10 are not used.
 - The pad lights are red only, with no brightness control.

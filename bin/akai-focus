@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # MPD218 knobs: 1 (CC3) focus up/down, 2 (CC9) focus left/right,
 # 3 (CC12) workspace on the left screen, 4 (CC13) workspace on the right screen,
-# 5 (CC14) and pad 11 the window ring.
+# 5 (CC14) and pad 11 the window ring, 6 (CC15) volume.
 # Knobs send absolute values, so direction is the change from the last value.
 # shortcut: a knob at its end stop sends no events, so it stops there; turn back to reverse.
 STEP=10 # knob clicks per move
@@ -83,8 +83,14 @@ while true; do
     fi
     [[ $ev == Control ]] || continue
     cc=${cc%,}
-    case $cc in 3|9|12|13|14) ;; *) continue ;; esac
+    case $cc in 3|9|12|13|14|15) ;; *) continue ;; esac
     prev=${last[$cc]:-$val}; last[$cc]=$val
+    if [[ $cc == 15 ]]; then # knob 6: 1% volume per click, capped at 100%
+      d=$(( val - prev ))
+      (( d > 0 )) && wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ "$d%+"
+      (( d < 0 )) && wpctl set-volume @DEFAULT_AUDIO_SINK@ "$(( -d ))%-"
+      continue
+    fi
     a=$(( ${acc[$cc]:-0} + val - prev ))
     # reversing direction drops the old partial count
     (( (a > 0) != (val > prev) )) && a=$(( val - prev ))
