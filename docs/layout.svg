@@ -223,7 +223,7 @@
 <text x="282" y="850" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">Not used</text>
 <text x="30" y="896" font-size="12" fill="#bbb" text-anchor="start" font-weight="normal">Pad lights: red, on or off only. Lit pads show state:</text>
 <text x="30" y="914" font-size="12" fill="#bbb" text-anchor="start" font-weight="normal">TALK recording, LANG Swedish, ENTER on, app pads open, PLAY/PAUSE playing, MUTE muted.</text>
-<text x="30" y="936" font-size="12" fill="#bbb" text-anchor="start" font-weight="normal">HELP (pad 4 of each bank): hold it to show this picture. The pad bank and knob bank in use are framed.</text>
+<text x="30" y="936" font-size="12" fill="#bbb" text-anchor="start" font-weight="normal">HELP (pad 4 of each bank): hold it to show only the pad bank and knob bank in use.</text>
 <text x="30" y="958" font-size="12" fill="#bbb" text-anchor="start" font-weight="normal">The knob bank is known after you turn a knob. RING (A11): hold it, turn knob 6, release to focus.</text>
 <text x="30" y="979" font-size="12" fill="#bbb" text-anchor="start" font-weight="normal">CLOSE (A12): double tap within 0.5 s.</text>
 <text x="30" y="1000" font-size="12" fill="#bbb" text-anchor="start" font-weight="normal">Knob 6 in bank A is the volume. While the ring is open it picks a window instead. Bank B knob 5 is also the volume.</text>

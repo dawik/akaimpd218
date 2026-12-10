@@ -32,7 +32,7 @@ Ergonomics:
 | 1 (36) | Push to talk. Hold it to dictate with Superwhisper, release it to stop and paste. It presses Enter after the paste when the "enter" setting is on. |
 | 2 (37) | Switch between Swedish and English (`keyboard-layout-next`). |
 | 3 (38) | Turn "enter after dictation" on or off. Lit while on. |
-| 4 (39) | Hold it to show this layout picture over the screen (`akai-ring/help.qml`) with the pad bank and the knob bank in use framed. Release it to hide the picture. Pad 4 of bank B (note 55) and of bank C (note 71) do the same. |
+| 4 (39) | Hold it to show the pad bank and the knob bank in use over the screen (`akai-ring/help.qml`), cut out of the layout picture. Release it to hide the picture. Pad 4 of bank B (note 55) and of bank C (note 71) do the same. |
 | 5 (40) | Toggle the window split. |
 | 6 (41) | Cycle the workspace layout (`hypr-layout-cycle`). |
 | 7, 8 (42, 43) | Move the focused window to the left or right screen. |
@@ -124,7 +124,7 @@ It does not take mouse input or keyboard focus. There is no cancel action.
 | --- | --- |
 | `bin/akai-focus` | Main script. It reads MIDI events with `aseqdump`, runs the actions and sets the pad lights. |
 | `akai-ring/shell.qml` | Quickshell overlay for the window ring. |
-| `akai-ring/help.qml` | Quickshell overlay that shows `docs/layout.svg` while pad 4 is held. |
+| `akai-ring/help.qml` | Quickshell overlay that shows the pad bank and the knob bank in use while pad 4 is held. `install.sh` cuts the pictures of the banks out of `docs/layout.svg`. |
 | `scripts/rex-terminal` | Opens the Rex Rune terminal for a window's directory (pad 13). |
 | `scripts/keyboard-layout-next` | Switches the keyboard layout, Swedish and English (pad 2). |
 | `scripts/superwhisper-follow-layout` | Sets the Superwhisper language to match the keyboard layout. |
