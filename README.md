@@ -70,7 +70,7 @@ Pad 4 (note 71) shows the banks in use (hold, or tap to keep them shown). The ot
 | 3 | Previous or next workspace on the active screen (CC12) | | |
 | 4 | | Previous or next track (CC19) | |
 | 5 | | Volume (CC20) | |
-| 6 | Volume, or the window ring while it is open (CC15) | Microphone volume (CC21) | Window ring (CC27) |
+| 6 | Volume, or the window ring while it is open (CC15) | Microphone volume, with the volume OSD (CC21) | Window ring (CC27) |
 
 ## Dictation and language
 
