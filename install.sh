@@ -6,7 +6,14 @@ here=$(cd "$(dirname "$0")" && pwd)
 install -Dm755 "$here/bin/akai-focus" ~/.local/bin/akai-focus
 for f in "$here"/scripts/*; do install -Dm755 "$f" ~/.local/bin/"$(basename "$f")"; done
 for f in "$here"/akai-ring/*.qml; do install -Dm644 "$f" ~/.config/akai-ring/"$(basename "$f")"; done
-install -Dm644 "$here/docs/layout.svg" ~/.config/akai-ring/layout.svg
+# Cut the pictures of the single banks out of the layout picture: crop <name> <x y width height>
+crop() {
+  sed -e "s|viewBox=\"[^\"]*\" width=\"[^\"]*\" height=\"[^\"]*\"|viewBox=\"$2 $3 $4 $5\" width=\"$4\" height=\"$5\"|" \
+      -e 's|<rect width="[0-9]*" height="[0-9]*" fill="#161616"|<rect x="-9999" y="-9999" width="99999" height="99999" fill="#161616"|' \
+      "$here/docs/layout.svg" | install -Dm644 /dev/stdin ~/.config/akai-ring/"$1".svg
+}
+crop pads-A 24 88 470 330;  crop pads-B 504 88 470 330;  crop pads-C 24 418 470 60
+crop knobs-A 504 466 146 328;  crop knobs-B 656 466 146 328;  crop knobs-C 808 466 156 328
 for f in "$here"/plugins/klim-dictate/*; do install -Dm644 "$f" ~/.config/omarchy/plugins/klim-dictate/"$(basename "$f")"; done
 for f in "$here"/systemd/*; do install -Dm644 "$f" ~/.config/systemd/user/"$(basename "$f")"; done
 systemctl --user daemon-reload

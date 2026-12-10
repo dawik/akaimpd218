@@ -1,5 +1,6 @@
-// Fullscreen picture of the MPD218 layout for akai-focus. It shows while pad 4 is held.
-// $XDG_RUNTIME_DIR/akai-bank holds "<pad bank> <knob bank>" (1 to 3, knob bank 0 = not known); a frame marks them.
+// Fullscreen picture of the pad bank and the knob bank in use, for akai-focus. It shows while pad 4 is held.
+// $XDG_RUNTIME_DIR/akai-bank holds "<pad bank> <knob bank>" (1 to 3; knob bank 0 = not known).
+// install.sh cuts pads-A/B/C.svg and knobs-A/B/C.svg out of docs/layout.svg.
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -12,9 +13,9 @@ ShellRoot {
   PanelWindow {
     id: win
     readonly property var banks: (bankFile.text() || "1 0").trim().split(" ").map(Number)
-    // frames in the picture's own units (the SVG is 980 x 1010): pad banks A, B, C and knob banks A, B, C
-    readonly property var padFrames: [[24, 88, 470, 330], [504, 88, 470, 330], [24, 418, 470, 60]]
-    readonly property var knobFrames: [[504, 466, 146, 328], [656, 466, 146, 328], [808, 466, 156, 328]]
+    readonly property string dir: "file://" + Quickshell.env("HOME") + "/.config/akai-ring/"
+    // the pictures are 470 x 330 (pads, bank C 470 x 60) and 156 x 328 (knobs) units, with a gap of 40
+    readonly property real k: Math.min((width - 96) / (470 + 40 + 156), (height - 96) / 330)
 
     screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
     anchors { top: true; bottom: true; left: true; right: true }
@@ -26,29 +27,28 @@ ShellRoot {
 
     Rectangle { anchors.fill: parent; color: "#ee000000" }
 
-    Image {
-      id: pic
-      anchors.fill: parent
-      anchors.margins: 24
-      fillMode: Image.PreserveAspectFit
-      sourceSize.height: win.height
-      source: "file://" + Quickshell.env("HOME") + "/.config/akai-ring/layout.svg"
+    Item {
+      anchors.centerIn: parent
+      width: (470 + 40 + 156) * win.k
+      height: 330 * win.k
 
-      Repeater {
-        model: [win.padFrames[win.banks[0] - 1], win.banks[1] > 0 ? win.knobFrames[win.banks[1] - 1] : null]
-        delegate: Rectangle {
-          required property var modelData
-          readonly property real k: pic.paintedWidth / 980
-          visible: modelData !== null
-          x: (pic.width - pic.paintedWidth) / 2 + (modelData ? modelData[0] : 0) * k
-          y: (pic.height - pic.paintedHeight) / 2 + (modelData ? modelData[1] : 0) * k
-          width: (modelData ? modelData[2] : 0) * k
-          height: (modelData ? modelData[3] : 0) * k
-          radius: 12 * k
-          color: "transparent"
-          border.width: 4
-          border.color: "#ffd43b"
-        }
+      Image {
+        width: 470 * win.k; height: (win.banks[0] === 3 ? 60 : 330) * win.k
+        sourceSize: Qt.size(width, height)
+        source: win.dir + "pads-" + "ABC".charAt(win.banks[0] - 1) + ".svg"
+      }
+      Image {
+        x: (470 + 40) * win.k
+        width: (win.banks[1] === 3 ? 156 : 146) * win.k; height: 328 * win.k
+        sourceSize: Qt.size(width, height)
+        visible: win.banks[1] > 0
+        source: visible ? win.dir + "knobs-" + "ABC".charAt(win.banks[1] - 1) + ".svg" : ""
+      }
+      Text {
+        x: (470 + 40) * win.k
+        visible: win.banks[1] === 0
+        text: "Turn a knob to show\nits knob bank"
+        color: "#aaa"; font.pixelSize: 14 * win.k
       }
     }
   }
