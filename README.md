@@ -54,7 +54,7 @@ The knobs send controller values (CC) between 0 and 127.
 | Pad 11 (note 46) | Hold it to open the window ring, turn knob 6, and release to focus the selected window. A short tap keeps the ring open; tap again to focus. |
 | Pad 12 (note 47) | Double tap (within 0.5 s) to close the focused window. When the ring is open, it closes the selected window. |
 | Pad 13 (note 48) | Open a terminal in the directory of the focused window. This is the same as Super+Return. |
-| Pad 14 (note 49) | Open the browser (`omarchy launch browser`). |
+| Pad 14 (note 49) | Focus the browser, or start it if it is not open. |
 | Pad 15 (note 50) | Focus Discord, or start it if it is not open. |
 | Pad 16 (note 51) | Focus Spotify, or start it if it is not open. |
 
