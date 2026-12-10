@@ -35,7 +35,7 @@ Ergonomics:
 | 4 (39) | Hold it to show the two knob banks and the pads over the screen (`akai-ring/help.qml`), cut out of the layout picture. The MPD218 sends no knob bank message, so the bank of the last turned knob is bright and the other is dim. Release it to hide the picture. A short tap (under 0.3 s) keeps the picture shown; tap again to hide it. |
 | 5 (40) | Show or hide the Quake console terminal. |
 | 6 (41) | Cycle the workspace layout (`hypr-layout-cycle`). |
-| 7 (42) | Show the next background. The OSD shows its file name. |
+| 7 (42) | Show the next background. The OSD shows its file name. If the background has an intro video (`intros/<name>.mp4` in the theme), the intro plays (not when background intros are off). |
 | 8 (43) | Hold it to open the window ring, turn knob 6, and release to focus the selected window. A short tap keeps the ring open; tap again to focus. |
 | 9 (44) | Previous track. |
 | 10 (45) | Play or pause. Lit while a media player plays. |
