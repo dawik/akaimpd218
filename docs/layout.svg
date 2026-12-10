@@ -47,9 +47,8 @@
 <rect x="634" y="214" width="96" height="96" rx="8" fill="#3e63dd"/>
 <text x="682" y="267" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">CLOSE x2</text>
 <rect x="310" y="322" width="96" height="96" rx="8" fill="#3e63dd"/>
-<text x="358" y="375" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">SPLIT</text>
-<rect x="418" y="322" width="96" height="96" rx="8" fill="#3e63dd"/>
-<text x="466" y="375" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">LAYOUT</text>
+<text x="358" y="375" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">LAYOUT</text>
+<rect x="418" y="322" width="96" height="96" rx="8" fill="#222"/>
 <rect x="526" y="322" width="96" height="96" rx="8" fill="#222"/>
 <rect x="634" y="322" width="96" height="96" rx="8" fill="#222"/>
 <rect x="310" y="430" width="96" height="96" rx="8" fill="#e5484d"/>
