@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# MPD218 layout (see README). Pad banks: A work, B media and system, C workspaces. Knob banks: A navigate, B audio and display, C windows.
+# MPD218 layout (see README). Pad banks: A work, B media and system (C is free). Knob banks: A navigate, B audio and display, C windows.
 # Knob bank A CC 3 9 12 13 14 15, bank B CC 16-21, bank C CC 22-27 (the same knob position keeps the same job type).
 # Pad lights follow state (lights_sync).
 STEP=10 # knob clicks per move
@@ -14,12 +14,6 @@ workspace_step() {
   (( n >= 1 && n <= 10 )) || return
   # o.workspaces.focus keeps each screen inside its own block of ten
   hyprctl dispatch "o.workspaces.focus($n, \"$mon\")" >/dev/null
-}
-
-# workspace_goto <left|right> <n>: show workspace n of that screen's own block of ten
-workspace_goto() {
-  local sel=min_by; [[ $1 == right ]] && sel=max_by
-  hyprctl dispatch "o.workspaces.focus($2, \"$(hyprctl monitors -j | jq -r "$sel(.x).name")\")" >/dev/null
 }
 
 focus_dir() {
@@ -78,12 +72,12 @@ ring_close_selected() {
 
 # Live pad lights (red, on/off only). Pads in $stateless are always lit and go dark while pressed. The others are lit while active:
 #   A1 dictating, A2 Swedish, A3 enter after dictation on, A4 mic muted, A14-16 browser/Discord/Spotify open,
-#   B2 playing, B4 muted, C pads: the workspace that is shown on its screen.
+#   B2 playing, B4 muted.
 # lights_sync sets all of them.
 rt=${XDG_RUNTIME_DIR:-/tmp}
 stateless=" 40 41 42 43 44 45 46 47 48 52 54 56 57 58 60 61 62 67 "
 lights_sync() {
-  local port clients on=$stateless msg= n l r
+  local port clients on=$stateless msg= n
   port=$(amidi -l | awk '/MPD218/ {print $2; exit}')
   [[ -n $port ]] || return
   [[ -e $rt/akai-dictating ]] && on+="36 "
@@ -98,13 +92,7 @@ lights_sync() {
     while read -r name; do busctl --user get-property "$name" /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player PlaybackStatus; done |
     grep -q Playing && on+="53 "
   [[ $(LC_ALL=C pactl get-sink-mute "$(omarchy-audio-output-sink)" 2>/dev/null) == *yes ]] && on+="55 "
-  # bank C: left half of the pads is the left screen, right half the right screen; pad p shows workspace (p-1)/4*2 + (p-1)%4%2 + 1
-  read -r l r < <(hyprctl monitors -j | jq -r 'sort_by(.x) | "\((.[0].activeWorkspace.id - 1) % 10 + 1) \((.[-1].activeWorkspace.id - 1) % 10 + 1)"')
-  for n in {1..16}; do
-    c=$(( (n - 1) % 4 ))
-    (( (n - 1) / 4 * 2 + c % 2 + 1 == (c < 2 ? l : r) )) && on+="$((67 + n)) "
-  done
-  for n in {36..83}; do
+  for n in {36..67}; do
     if [[ $on == *" $n "* || $on == "$n "* || $on == *" $n" ]]; then msg+=$(printf '99 %02X 7F ' "$n"); else msg+=$(printf '89 %02X 00 ' "$n"); fi
   done
   amidi -p "$port" -S "$msg"
@@ -180,8 +168,6 @@ while true; do
         61) omarchy-brightness-display +5% >/dev/null 2>&1 & ;;
         62) omarchy-theme-bg-next >/dev/null 2>&1 & ;;
         67) omarchy-launch-screensaver force >/dev/null 2>&1 & ;; # bank B, top right
-        6[89]|7[0-9]|8[0-3]) p=$(( n - 67 )) c=$(( (p - 1) % 4 )) # bank C: workspaces
-            workspace_goto "$([[ $c -lt 2 ]] && echo left || echo right)" $(( (p - 1) / 4 * 2 + c % 2 + 1 )) ;;
         46) ring_press ;;
         47) now=${EPOCHREALTIME/./} # microseconds; a second tap within 0.5 s closes
             if (( now - ${tap:-0} < 500000 )); then

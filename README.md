@@ -56,19 +56,9 @@ Pad 9 and pad 10 (notes 60, 61) change the display brightness by 5%. Pad 11 (not
 Pad 7 (note 58) switches the audio output. Pad 16 (note 67) starts the screensaver.
 Pad 2 is lit while a media player plays. Pad 4 is lit while the output is muted.
 
-### Pad bank C: workspaces
+### Pad bank C
 
-The left half of the pads is the left screen and the right half is the right screen.
-Each half shows workspaces 1 to 8 of that screen, 2 per row, from the bottom row up.
-
-```
-|  left 7 | left 8  | right 7 | right 8 |
-|  left 5 | left 6  | right 5 | right 6 |
-|  left 3 | left 4  | right 3 | right 4 |
-|  left 1 | left 2  | right 1 | right 2 |
-```
-
-The pad of the workspace that you see on a screen is lit.
+Not used yet. Notes 68-83 are free for new pads.
 
 ### Knobs
 
@@ -194,7 +184,6 @@ The pad lights show state (`lights_sync` in `bin/akai-focus`). Pads that have no
 | Bank A pad 14, 15, 16 | A browser, Discord or Spotify window is open |
 | Bank B pad 2 | A media player is playing |
 | Bank B pad 4 | The output is muted |
-| Bank C pads | The workspace that a screen shows (the other pads are dark) |
 | Bank A pad 4 | The microphone is muted |
 | All other used pads | Always |
 
