@@ -45,12 +45,12 @@ Ergonomics:
 ```
 | 13          | 14          | 15          | 16 SCREENSAVER |
 | 9 -        | 10 -        | 11 BACKGROUND | 12           |
-| 5 -        | 6 -         | 7 OUTPUT    | 8 -           |
+| 5 -        | 6 -         | 7 -         | 8 -           |
 | 1 PREVIOUS  | 2 PLAY/PAUSE| 3 NEXT      | 4 HELP         |
 ```
 
 Pad 11 (note 62) shows the next background.
-Pad 7 (note 58) switches the audio output. Pad 16 (note 67) starts the screensaver.
+Pad 16 (note 67) starts the screensaver.
 Pad 4 (note 55) shows the banks in use (hold, or tap to keep them shown).
 Pad 2 is lit while a media player plays.
 

@@ -101,8 +101,7 @@
 <rect x="634" y="714" width="96" height="96" rx="8" fill="#222"/>
 <rect x="310" y="822" width="96" height="96" rx="8" fill="#222"/>
 <rect x="418" y="822" width="96" height="96" rx="8" fill="#222"/>
-<rect x="526" y="822" width="96" height="96" rx="8" fill="#f5a524"/>
-<text x="574" y="875" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">OUTPUT</text>
+<rect x="526" y="822" width="96" height="96" rx="8" fill="#222"/>
 <rect x="634" y="822" width="96" height="96" rx="8" fill="#222"/>
 <rect x="310" y="930" width="96" height="96" rx="8" fill="#f5a524"/>
 <text x="358" y="983" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">PREVIOUS</text>

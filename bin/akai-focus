@@ -240,7 +240,6 @@ while true; do
         52) omarchy-shell media previous >/dev/null 2>&1 & ;; # bank B
         53) omarchy-shell media playPause >/dev/null 2>&1 & ;;
         54) omarchy-shell media next >/dev/null 2>&1 & ;;
-        58) omarchy-audio-output-switch >/dev/null 2>&1 & ;;
         62) omarchy-theme-bg-next >/dev/null 2>&1 & ;;
         67) omarchy-launch-screensaver force >/dev/null 2>&1 & ;; # bank B, top right
         46) ring_press ;;
