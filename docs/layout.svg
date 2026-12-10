@@ -9,7 +9,7 @@
 <rect x="262" y="346" width="108" height="64" rx="8" fill="#e5484d" opacity="1"/>
 <text x="316.0" y="383" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">ENTER</text>
 <rect x="378" y="346" width="108" height="64" rx="8" fill="#8e4ec6" opacity="1"/>
-<text x="432.0" y="383" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">HELP (HOLD)</text>
+<text x="432.0" y="383" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">HELP</text>
 <rect x="30" y="274" width="108" height="64" rx="8" fill="#3e63dd" opacity="1"/>
 <text x="84.0" y="311" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">SPLIT</text>
 <rect x="146" y="274" width="108" height="64" rx="8" fill="#3e63dd" opacity="1"/>
@@ -42,7 +42,7 @@
 <rect x="742" y="346" width="108" height="64" rx="8" fill="#f5a524" opacity="1"/>
 <text x="796.0" y="383" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">NEXT</text>
 <rect x="858" y="346" width="108" height="64" rx="8" fill="#8e4ec6" opacity="1"/>
-<text x="912.0" y="383" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">HELP (HOLD)</text>
+<text x="912.0" y="383" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">HELP</text>
 <rect x="510" y="274" width="108" height="64" rx="8" fill="#f5a524" opacity="1"/>
 <text x="564.0" y="311" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">VOL DOWN</text>
 <rect x="626" y="274" width="108" height="64" rx="8" fill="#f5a524" opacity="1"/>
