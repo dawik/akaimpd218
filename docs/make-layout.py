@@ -11,7 +11,7 @@ NAMES = dict(voice="Voice", win="Windows", app="Apps", media="Media and audio", 
 PADS = {
     "A": [[("TERM", "app"), ("BROWSER", "app"), ("DISCORD", "app"), ("SPOTIFY", "app")],
           [None, None, ("RING", "win"), ("CLOSE x2", "win")],
-          [("SPLIT", "win"), ("LAYOUT", "win"), None, None],
+          [("LAYOUT", "win"), None, None, None],
           [("TALK", "voice"), ("LANG", "voice"), ("ENTER", "voice"), ("HELP", "sys")]],
     "B": [[None, None, None, ("SCREENSAVER", "sys")],
           [("BRIGHT -", "sys"), ("BRIGHT +", "sys"), ("BACKGROUND", "sys"), None],
