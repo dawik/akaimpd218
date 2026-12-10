@@ -171,31 +171,52 @@ dictation_stop() {
   done
 }
 
-vol_pending=0 vol_last=0
+# Knob levels (volume, mic, brightness) are tracked here: the OSD shows at once and the hardware call needs no read.
+# A knob flushes at each click. Clicks that arrive during a flush add up in *_pending for the next one.
+declare -A lvl lvl_at
+vol_pending=0 mic_pending=0 bright_pending=0 vol_sink= mic_icon=microphone
+
+# knob_level <vol|mic|bright> <clicks>: sets the new level (0-100, brightness 1-100) in lvl[]. It reads the system again
+# after 2 s without a click, because the level may have changed elsewhere.
+knob_level() {
+  local k=$1 min=0 v
+  if (( ${EPOCHREALTIME/./} - ${lvl_at[$k]:-0} > 2000000 )); then
+    case $k in
+      vol) vol_sink=$(omarchy-audio-output-sink)
+           lvl[vol]=$(LC_ALL=C pactl get-sink-volume "$vol_sink" | awk '{for (i = 1; i <= NF; i++) if ($i ~ /%$/) {sub("%", "", $i); print $i; exit}}') ;;
+      mic) v=$(wpctl get-volume @DEFAULT_AUDIO_SOURCE@)
+           mic_icon=microphone; [[ $v == *MUTED* ]] && mic_icon=microphone-muted
+           lvl[mic]=$(awk '{printf "%d", $2 * 100 + 0.5}' <<<"$v") ;;
+      bright) lvl[bright]=$(omarchy-brightness-display) ;;
+    esac
+  fi
+  [[ $k == bright ]] && min=1
+  v=$(( ${lvl[$k]:-0} + $2 ))
+  (( v < min )) && v=$min
+  (( v > 100 )) && v=100
+  lvl[$k]=$v lvl_at[$k]=${EPOCHREALTIME/./}
+}
+
 volume_flush() {
   (( vol_pending == 0 )) && return
-  local d=$vol_pending; vol_pending=0; vol_last=${EPOCHREALTIME/./}
-  (( d > 0 )) && d="+$d"
-  omarchy-audio-output-volume "$d"
+  knob_level vol $vol_pending; vol_pending=0
+  omarchy-osd -i "$([[ ${lvl[vol]} -eq 0 ]] && echo volume-muted || echo volume-high)" -p "${lvl[vol]}" &
+  pactl set-sink-mute "$vol_sink" 0
+  pactl set-sink-volume "$vol_sink" "${lvl[vol]}%"
 }
 
-# Microphone volume like volume_flush, with the Omarchy OSD (the output volume script shows its own)
-mic_pending=0 mic_last=0
 mic_flush() {
   (( mic_pending == 0 )) && return
-  local d=$mic_pending v icon=microphone; mic_pending=0; mic_last=${EPOCHREALTIME/./}
-  wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SOURCE@ "${d#-}%$([[ $d -gt 0 ]] && echo + || echo -)"
-  v=$(wpctl get-volume @DEFAULT_AUDIO_SOURCE@)
-  [[ $v == *MUTED* ]] && icon=microphone-muted
-  omarchy-osd -i "$icon" -p "$(awk '{printf "%d", $2 * 100 + 0.5}' <<<"$v")"
+  knob_level mic $mic_pending; mic_pending=0
+  omarchy-osd -i "$mic_icon" -p "${lvl[mic]}" &
+  wpctl set-volume @DEFAULT_AUDIO_SOURCE@ "${lvl[mic]}%"
 }
 
-# Display brightness like volume_flush: 1% per click, the clicks summed.
-bright_pending=0 bright_last=0
 bright_flush() {
   (( bright_pending == 0 )) && return
-  local d=$bright_pending; bright_pending=0; bright_last=${EPOCHREALTIME/./}
-  omarchy-brightness-display "$([[ $d -gt 0 ]] && echo "+$d%" || echo "${d#-}%-")" >/dev/null 2>&1
+  knob_level bright $bright_pending; bright_pending=0
+  omarchy-osd -i brightness -p "${lvl[bright]}" &
+  omarchy-brightness-display --no-osd "${lvl[bright]}%" >/dev/null 2>&1
 }
 
 lights_poll &
@@ -205,7 +226,7 @@ while true; do
   aseqdump -p MPD218 2>/dev/null | while true; do
     read -r -t 0.05 _ ev kind _ _ cc _ val; rc=$?
     (( rc == 1 )) && break # device gone
-    if (( rc > 128 )); then volume_flush; mic_flush; bright_flush; continue; fi # idle: apply pending volume
+    if (( rc > 128 )); then continue; fi # idle
     # pad 12 (note 47) closes the window on a double tap
     if [[ $ev == Note && $kind == on && $val != 0 ]]; then
       n=${cc%,}
@@ -262,18 +283,18 @@ while true; do
     # knob 6 in bank A (CC15) is the volume, but it picks a window while the ring is open; knob 5 in bank B (CC20) is the volume
     if [[ $cc == 20 ]] || { [[ $cc == 15 ]] && ! ring_alive; }; then # 1% volume per click
       vol_pending=$(( vol_pending + val - prev ))
-      # Each call takes ~75 ms, so send the summed clicks instead of one call per click.
-      (( ${EPOCHREALTIME/./} - vol_last >= 100000 )) && volume_flush
+      # Flush at once; clicks that arrive during the flush add up.
+      volume_flush
       continue
     fi
     if [[ $cc == 16 ]]; then # knob 1, bank B: display brightness
       bright_pending=$(( bright_pending + val - prev ))
-      (( ${EPOCHREALTIME/./} - bright_last >= 100000 )) && bright_flush
+      bright_flush
       continue
     fi
     if [[ $cc == 21 ]]; then # knob 6, bank B: microphone volume, 1% per click, maximum 100%
       mic_pending=$(( mic_pending + val - prev ))
-      (( ${EPOCHREALTIME/./} - mic_last >= 100000 )) && mic_flush
+      mic_flush
       continue
     fi
     a=$(( ${acc[$cc]:-0} + val - prev ))
