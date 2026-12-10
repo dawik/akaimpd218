@@ -57,6 +57,7 @@ ring_open() {
   hyprctl clients -j | jq 'map(select(.mapped and .workspace.id > 0 and .class != "")) | sort_by(.focusHistoryID) | map({address, class, title})' > "$ring_dir/windows.json"
   (( $(jq length "$ring_dir/windows.json") > 0 )) || return
   echo 0 > "$ring_dir/sel"
+  acc[15]=0 # start the ring with a fresh knob 6 count
   quickshell -n -p ~/.config/akai-ring/shell.qml >/dev/null 2>&1 &
   ring_pid=$!
 }
