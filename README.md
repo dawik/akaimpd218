@@ -66,8 +66,8 @@ Not used yet. Notes 68-83 are free for new pads.
 | --- | --- | --- | --- |
 | 1 | Focus the previous or next window (CC3) | Display brightness (CC16) | Move the window up or down (CC22) |
 | 2 | Move the window to the previous or next place (CC9) | | Move the window left or right (CC23) |
-| 3 | Workspace, left screen (CC12) | | |
-| 4 | Workspace, right screen (CC13) | Previous or next track (CC19) | |
+| 3 | Previous or next workspace on the active screen (CC12) | | |
+| 4 | | Previous or next track (CC19) | |
 | 5 | | Volume (CC20) | |
 | 6 | Volume, or the window ring while it is open (CC15) | Microphone volume (CC21) | Window ring (CC27) |
 
@@ -92,7 +92,7 @@ The script sums the clicks and sends them about every 100 ms, so a fast turn doe
 Knob 1 goes through the visible windows in a fixed order: screen by screen from left to right, then window by window from left to right and top to bottom. Clockwise goes to the next window and counter-clockwise to the previous one. It continues on the next screen and stops at the first and the last window.
 Knob 2 uses the same order. It swaps the focused window with the previous or next window, also across screens. Hyprland does not swap a fullscreen window.
 
-Each screen owns a block of 10 workspaces. Knob 3 and knob 4 stay inside that block.
+Each screen owns a block of 10 workspaces. Knob 3 stays inside the block of the active screen (the screen with the focused window).
 
 ## The window ring
 

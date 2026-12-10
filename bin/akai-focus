@@ -5,12 +5,11 @@
 STEP=7 # knob clicks per move
 declare -A last acc
 
-# workspace_step <left|right> <+1|-1>: stay inside the screen's own 10 workspaces
+# workspace_step <+1|-1>: previous or next workspace on the active screen, inside its own 10 workspaces
 workspace_step() {
-  local sel=min_by; [[ $1 == right ]] && sel=max_by
   local mon id n
-  read -r mon id < <(hyprctl monitors -j | jq -r "$sel(.x)|\"\(.name) \(.activeWorkspace.id)\"") || return
-  n=$(( (id - 1) % 10 + 1 + $2 ))
+  read -r mon id < <(hyprctl monitors -j | jq -r 'map(select(.focused))[0] | "\(.name) \(.activeWorkspace.id)"') || return
+  n=$(( (id - 1) % 10 + 1 + $1 ))
   (( n >= 1 && n <= 10 )) || return
   # o.workspaces.focus keeps each screen inside its own block of ten
   hyprctl dispatch "o.workspaces.focus($n, \"$mon\")" >/dev/null
@@ -216,7 +215,7 @@ while true; do
     fi
     [[ $ev == Control ]] || continue
     cc=${cc%,}
-    case $cc in 3|9|12|13|15|1[6-9]|2[0-7]) ;; *) continue ;; esac
+    case $cc in 3|9|12|15|1[6-9]|2[0-7]) ;; *) continue ;; esac
     prev=${last[$cc]:-$val}; last[$cc]=$val
     # knob 6 in bank A (CC15) is the volume, but it picks a window while the ring is open; knob 5 in bank B (CC20) is the volume
     if [[ $cc == 20 ]] || { [[ $cc == 15 ]] && ! ring_alive; }; then # 1% volume per click
@@ -237,8 +236,7 @@ while true; do
     case $cc in
       3) focus_step $s ;;
       9) move_step $s ;;
-      12) workspace_step left $s ;;
-      13) workspace_step right $s ;;
+      12) workspace_step $s ;;
       15|27) ring_step $s ;;
       16) omarchy-brightness-display "$([[ $s -gt 0 ]] && echo +5% || echo 5%-)" >/dev/null 2>&1 & ;; # bank B knob 1
       19) omarchy-shell media "$([[ $s -gt 0 ]] && echo next || echo previous)" >/dev/null 2>&1 & ;; # bank B knob 4
