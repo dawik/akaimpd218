@@ -42,7 +42,8 @@ Ergonomics:
 | 11 (46) | Next track. |
 | 12 (47) | Double tap (within 0.5 s) to close the focused window. When the ring is open, it closes the selected window. |
 | 13 (48) | Open a terminal in the directory of the focused window. |
-| 14, 15, 16 (49-51) | Focus the browser, Discord or Spotify, or start it. |
+| 14, 16 (49, 51) | Focus the browser or Spotify, or start it. |
+| 15 (50) | Focus Discord, or start it. If Discord is already focused, focus irssi (the window with class `irssi-nas`). Press it again from irssi to go back to Discord. |
 
 ### Knobs
 

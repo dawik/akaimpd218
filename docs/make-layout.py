@@ -11,7 +11,7 @@ COLORS = dict(voice="#e5484d", win="#3e63dd", app="#30a46c", media="#f5a524", sy
 NAMES = dict(voice="Voice", win="Windows", app="Apps", media="Media and audio", sys="System", off="Not used")
 
 # Pads from the top row (pads 13-16) to the bottom row (pads 1-4); None = not used.
-PADS = [[("TERM", "app"), ("BROWSER", "app"), ("DISCORD", "app"), ("SPOTIFY", "app")],
+PADS = [[("TERM", "app"), ("BROWSER", "app"), ("DISCORD|IRSSI", "app"), ("SPOTIFY", "app")],
         [("PREVIOUS", "media"), ("PLAY/PAUSE", "media"), ("NEXT", "media"), ("CLOSE x2", "win")],
         [("QUAKE", "win"), ("LAYOUT", "win"), ("BACKGROUND", "sys"), ("RING", "win")],
         [("TALK", "voice"), ("LANG", "voice"), ("ENTER", "voice"), ("HELP", "sys")]]
@@ -60,8 +60,8 @@ for row, pads in enumerate(PADS):
         x, y = PADS_X + 16 + col * 108, TOP + 16 + row * 108
         fill = COLORS[pad[1]] if pad else "#222"
         out.append(f'<rect x="{x}" y="{y}" width="96" height="96" rx="8" fill="{fill}"/>')
-        if pad:
-            text(x + 48, y + 53, pad[0], 12 if len(pad[0]) <= 9 else 11)
+        for i, line in enumerate(pad[0].split("|") if pad else []):
+            text(x + 48, y + 53 + (i - (pad[0].count("|")) / 2) * 16, line, 12 if len(line) <= 9 else 11)
 ly = TOP + SIZE + 20
 for i, (k, v) in enumerate(NAMES.items()):
     x, y = 30 + i % 3 * 200, ly + i // 3 * 30

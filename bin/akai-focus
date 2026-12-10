@@ -229,7 +229,9 @@ theme_step() {
     mapfile -t t < <(omarchy-theme-list)
     cur=$(omarchy-theme-current)
     for i in "${!t[@]}"; do [[ ${t[i]} == "$cur" ]] && break; done
-    omarchy-theme-set "${t[(i + $1 + ${#t[@]}) % ${#t[@]}]}" >/dev/null 2>&1
+    cur=${t[(i + $1 + ${#t[@]}) % ${#t[@]}]}
+    omarchy-osd -i "󰏘" -m "$cur" &
+    omarchy-theme-set "$cur" >/dev/null 2>&1
   ) 9>"${XDG_RUNTIME_DIR:-/tmp}/akai-theme.lock" &
 }
 
@@ -267,7 +269,9 @@ while true; do
         48) pid=$(hyprctl activewindow -j | jq -r '.pid // empty')
             rex-terminal ${pid:+--pid=$pid} >/dev/null 2>&1 & ;;
         49) omarchy-launch-or-focus chromium "omarchy launch browser" >/dev/null 2>&1 & ;;
-        50) omarchy-launch-or-focus discord "omarchy-launch-webapp https://discord.com/channels/@me" >/dev/null 2>&1 & ;;
+        50) if [[ $(hyprctl activewindow -j | jq -r '.class') == *[Dd]iscord* ]]; then # Discord is focused: go to irssi; else go to Discord
+              omarchy-launch-or-focus irssi true >/dev/null 2>&1 &
+            else omarchy-launch-or-focus discord "omarchy-launch-webapp https://discord.com/channels/@me" >/dev/null 2>&1 & fi ;;
         51) omarchy-launch-or-focus spotify >/dev/null 2>&1 & ;;
       esac
       continue
