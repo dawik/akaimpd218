@@ -49,9 +49,9 @@ Ergonomics:
 | Knob | Bank A: navigate | Bank B: audio and display |
 | --- | --- | --- |
 | 1 | Focus the previous or next window (CC3) | Display brightness (CC16) |
-| 2 | Move the window to the previous or next place (CC9) | |
-| 3 | Previous or next workspace on the active screen (CC12) | |
-| 4 | | Previous or next track (CC19) |
+| 2 | Move the window to the previous or next place (CC9) | Night light, 3000 K to 6500 K; the top is off (CC17) |
+| 3 | Previous or next workspace on the active screen (CC12) | Previous or next theme (CC18) |
+| 4 | Opacity of the focused window, 30% to 100% (CC13) | Previous or next track (CC19) |
 | 5 | | Volume (CC20) |
 | 6 | Volume, or the window ring while it is open (CC15) | Microphone volume, with the volume OSD (CC21) |
 

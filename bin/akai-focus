@@ -221,6 +221,18 @@ bright_flush() {
   omarchy-brightness-display --no-osd "${lvl[bright]}%" >/dev/null 2>&1
 }
 
+# theme_step <+1|-1>: apply the next or previous theme. A click that comes while a theme is being applied is skipped.
+theme_step() {
+  (
+    flock -n 9 || exit
+    local t cur i
+    mapfile -t t < <(omarchy-theme-list)
+    cur=$(omarchy-theme-current)
+    for i in "${!t[@]}"; do [[ ${t[i]} == "$cur" ]] && break; done
+    omarchy-theme-set "${t[(i + $1 + ${#t[@]}) % ${#t[@]}]}" >/dev/null 2>&1
+  ) 9>"${XDG_RUNTIME_DIR:-/tmp}/akai-theme.lock" &
+}
+
 help_start
 lights_poll &
 trap 'kill $! 2>/dev/null; pkill -f akai-ring/help.qml' EXIT
@@ -271,7 +283,7 @@ while true; do
     fi
     [[ $ev == Control ]] || continue
     cc=${cc%,}
-    case $cc in 3|9|12|15|1[6-9]|2[01]) ;; *) continue ;; esac
+    case $cc in 3|9|12|13|15|1[6-9]|2[01]) ;; *) continue ;; esac
     knob_bank=$(( cc >= 16 ? 2 : 1 )) # knob bank of the last turned knob (the MPD218 sends no bank message)
     prev=${last[$cc]:-$val}; last[$cc]=$val
     # knob 6 in bank A (CC15) is the volume, but it picks a window while the ring is open; knob 5 in bank B (CC20) is the volume
@@ -279,6 +291,15 @@ while true; do
       vol_pending=$(( vol_pending + val - prev ))
       # Flush at once; clicks that arrive during the flush add up.
       volume_flush
+      continue
+    fi
+    if [[ $cc == 13 ]]; then # knob 4, bank A: opacity of the focused window, 30% to 100% (the knob position is the level)
+      hyprctl dispatch "hl.dsp.window.set_prop({ prop = \"opacity\", value = \"$(awk -v v="$val" 'BEGIN {printf "%.2f", 0.3 + v * 0.7 / 127}')\" })" >/dev/null
+      continue
+    fi
+    if [[ $cc == 17 ]]; then # knob 2, bank B: night light, 3000 K to 6500 K (the knob position is the temperature); the top is off
+      pgrep -x hyprsunset >/dev/null || { setsid uwsm-app -- hyprsunset >/dev/null 2>&1 & sleep 1; }
+      if (( val == 127 )); then hyprctl hyprsunset identity >/dev/null 2>&1; else hyprctl hyprsunset temperature $(( 3000 + val * 3500 / 127 )) >/dev/null 2>&1; fi
       continue
     fi
     if [[ $cc == 16 ]]; then # knob 1, bank B: display brightness
@@ -301,6 +322,7 @@ while true; do
       9) move_step $s ;;
       12) workspace_step $s ;;
       15) ring_step $s ;;
+      18) theme_step $s ;; # bank B knob 3
       19) omarchy-shell media "$([[ $s -gt 0 ]] && echo next || echo previous)" >/dev/null 2>&1 & ;; # bank B knob 4
     esac
   done

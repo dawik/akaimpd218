@@ -23,8 +23,8 @@ if handled != shown:
     sys.exit(f"bin/akai-focus and PADS differ. Only in akai-focus: {sorted(handled - shown)}. Only in PADS: {sorted(shown - handled)}.")
 # Knobs by the number printed on the MPD218: 1 and 2 are at the top, 5 and 6 at the bottom.
 KNOBS = {
-    "A": {1: "Focus window|prev/next", 2: "Move window|prev/next", 3: "Workspace|active screen", 6: "Volume|ring: pick"},
-    "B": {1: "Brightness", 4: "Prev / next|track", 5: "Volume", 6: "Mic volume"},
+    "A": {1: "Focus window|prev/next", 2: "Move window|prev/next", 3: "Workspace|active screen", 4: "Opacity|focused window", 6: "Volume|ring: pick"},
+    "B": {1: "Brightness", 2: "Night light", 3: "Theme|prev/next", 4: "Prev / next|track", 5: "Volume", 6: "Mic volume"},
 }
 
 TOP, SIZE = 90, 452  # first row y, panel size
