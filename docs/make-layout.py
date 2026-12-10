@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Writes docs/layout.svg: for each bank, the knobs (left) and the pads (right) like the MPD218 front panel.
 Run it from the repository root: python3 docs/make-layout.py
-install.sh cuts the single banks out of the picture with the fixed positions below (ROW, KNOBS, PADS)."""
+docs/make-images.sh cuts the single banks out of the picture with the fixed positions below (ROW, KNOBS, PADS).
+It fails when the pads below differ from the pads that bin/akai-focus handles."""
+import re
+import sys
 from html import escape
 
 COLORS = dict(voice="#e5484d", win="#3e63dd", app="#30a46c", media="#f5a524", sys="#8e4ec6", off="#222")
@@ -19,6 +22,12 @@ PADS = {
           [("PREVIOUS", "media"), ("PLAY/PAUSE", "media"), ("NEXT", "media"), ("HELP", "sys")]],
     "C": [[None] * 4, [None] * 4, [None] * 4, [None, None, None, ("HELP", "sys")]],
 }
+# Compare the pads above with the notes in the pad-press case of bin/akai-focus.
+press = open("bin/akai-focus").read().split("$kind == on", 1)[1].split("esac", 1)[0]
+handled = {int(n) for arm in re.findall(r"^\s+([0-9|]+)\)", press, re.M) for n in arm.split("|")}
+shown = {base + (3 - r) * 4 + c for bank, base in zip("ABC", (36, 52, 68)) for r, row in enumerate(PADS[bank]) for c, p in enumerate(row) if p}
+if handled != shown:
+    sys.exit(f"bin/akai-focus and PADS differ. Only in akai-focus: {sorted(handled - shown)}. Only in PADS: {sorted(shown - handled)}.")
 # Knobs by the number printed on the MPD218: 1 and 2 are at the top, 5 and 6 at the bottom.
 KNOBS = {
     "A": {1: "Focus window|prev/next", 2: "Move window|prev/next", 3: "Workspace|active screen", 6: "Volume|ring: pick"},
