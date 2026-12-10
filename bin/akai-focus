@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
-# MPD218 knobs: 1 (CC3) focus up/down, 2 (CC9) focus left/right,
-# 3 (CC12) workspace on the left screen, 4 (CC13) workspace on the right screen,
-# 5 (CC14) volume, 6 (CC15) and pad 11 the window ring. Pad lights follow state (lights_sync).
-# Knobs send absolute values, so direction is the change from the last value.
-# shortcut: a knob at its end stop sends no events, so it stops there; turn back to reverse.
+# MPD218 layout (see README). Pad banks: A work, B media and system, C workspaces. Knob banks: A navigate, B audio and display, C windows.
+# Knob bank A CC 3 9 12 13 14 15, bank B CC 16-21, bank C CC 22-27 (the same knob position keeps the same job type).
+# Pad lights follow state (lights_sync).
 STEP=10 # knob clicks per move
 declare -A last acc
 
@@ -18,8 +16,18 @@ workspace_step() {
   hyprctl dispatch "o.workspaces.focus($n, \"$mon\")" >/dev/null
 }
 
+# workspace_goto <left|right> <n>: show workspace n of that screen's own block of ten
+workspace_goto() {
+  local sel=min_by; [[ $1 == right ]] && sel=max_by
+  hyprctl dispatch "o.workspaces.focus($2, \"$(hyprctl monitors -j | jq -r "$sel(.x).name")\")" >/dev/null
+}
+
 focus_dir() {
   hyprctl dispatch "hl.dsp.focus({ direction = \"$1\" })" >/dev/null
+}
+
+swap_dir() {
+  hyprctl dispatch "hl.dsp.window.swap({ direction = \"$1\" })" >/dev/null
 }
 
 # Pad 11 opens a ring of windows (~/.config/akai-ring/shell.qml), knob 6 (CC15) picks.
@@ -68,17 +76,20 @@ ring_close_selected() {
   echo $(( sel >= n ? n - 1 : sel )) > "$ring_dir/sel"
 }
 
-# Live pad lights (red, on/off only). Pads with no state are always lit; the others are lit while active:
-#   pad 1 dictating, pad 2 Swedish, pad 3 enter after dictation on, pads 14-16 browser/Discord/Spotify open, bank B pad 2 playing, pad 4 muted.
-# lights_sync sets all of them. A pad with no state goes dark while pressed (pad_set).
+# Live pad lights (red, on/off only). Pads in $stateless are always lit and go dark while pressed. The others are lit while active:
+#   A1 dictating, A2 Swedish, A3 enter after dictation on, A4 mic muted, A14-16 browser/Discord/Spotify open,
+#   B2 playing, B4 muted, C pads: the workspace that is shown on its screen.
+# lights_sync sets all of them.
 rt=${XDG_RUNTIME_DIR:-/tmp}
+stateless=" 40 41 42 43 44 45 46 47 48 52 54 56 57 58 60 61 62 67 "
 lights_sync() {
-  local port clients on=" 46 47 48 52 54 67 " msg= n
+  local port clients on=$stateless msg= n l r
   port=$(amidi -l | awk '/MPD218/ {print $2; exit}')
   [[ -n $port ]] || return
   [[ -e $rt/akai-dictating ]] && on+="36 "
   [[ $(cat "$rt/keyboard-layout-index" 2>/dev/null) == 1 ]] && on+="37 "
   klim-dictate status | jq -e .enter >/dev/null && on+="38 "
+  [[ $(wpctl get-volume @DEFAULT_AUDIO_SOURCE@ 2>/dev/null) == *MUTED* ]] && on+="39 "
   clients=$(hyprctl clients -j | jq -r '[.[].class] | join(" ")')
   [[ $clients == *chromium* ]] && on+="49 "
   [[ $clients == *discord* ]] && on+="50 "
@@ -87,8 +98,14 @@ lights_sync() {
     while read -r name; do busctl --user get-property "$name" /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player PlaybackStatus; done |
     grep -q Playing && on+="53 "
   [[ $(LC_ALL=C pactl get-sink-mute "$(omarchy-audio-output-sink)" 2>/dev/null) == *yes ]] && on+="55 "
-  for n in 36 37 38 46 47 48 49 50 51 52 53 54 55 67; do
-    if [[ $on == *" $n "* || $on == *" $n" || $on == "$n "* ]]; then msg+=$(printf '99 %02X 7F ' "$n"); else msg+=$(printf '89 %02X 00 ' "$n"); fi
+  # bank C: left half of the pads is the left screen, right half the right screen; pad p shows workspace (p-1)/4*2 + (p-1)%4%2 + 1
+  read -r l r < <(hyprctl monitors -j | jq -r 'sort_by(.x) | "\((.[0].activeWorkspace.id - 1) % 10 + 1) \((.[-1].activeWorkspace.id - 1) % 10 + 1)"')
+  for n in {1..16}; do
+    c=$(( (n - 1) % 4 ))
+    (( (n - 1) / 4 * 2 + c % 2 + 1 == (c < 2 ? l : r) )) && on+="$((67 + n)) "
+  done
+  for n in {36..83}; do
+    if [[ $on == *" $n "* || $on == "$n "* || $on == *" $n" ]]; then msg+=$(printf '99 %02X 7F ' "$n"); else msg+=$(printf '89 %02X 00 ' "$n"); fi
   done
   amidi -p "$port" -S "$msg"
 }
@@ -136,19 +153,35 @@ while true; do
     read -r -t 0.05 _ ev kind _ _ cc _ val; rc=$?
     (( rc == 1 )) && break # device gone
     if (( rc > 128 )); then volume_flush; continue; fi # idle: apply pending volume
-    # pad 12 (note 47) closes the window on a double tap; pads 13-16 (notes 48-51): terminal like Super+Return, browser, Discord, Spotify
+    # pad 12 (note 47) closes the window on a double tap
     if [[ $ev == Note && $kind == on && $val != 0 ]]; then
-      case ${cc%,} in 46|47|48|52|54|67) pad_set "${cc%,}" off ;; esac # dark while pressed
-      case ${cc%,} in
+      n=${cc%,}
+      [[ $stateless == *" $n "* ]] && pad_set "$n" off # dark while pressed
+      case $n in
         36) touch "$rt/akai-dictating"; pad_set 36 on # push to talk: stop on release
             superwhisper start >/dev/null 2>&1 & ;;
         38) klim-dictate toggle enter >/dev/null 2>&1 & ;; # the bar's "enter after dictation" setting
         37) keyboard-layout-next >/dev/null 2>&1 & ;; # same as Alt+Right Shift: sv <-> en
-        52) omarchy-shell media previous >/dev/null 2>&1 & ;; # bank B, bottom row
+        39) omarchy-audio-input-mute >/dev/null 2>&1 & ;;
+        40) hyprctl dispatch 'hl.dsp.layout("togglesplit")' >/dev/null & ;;
+        41) hypr-layout-cycle >/dev/null 2>&1 & ;;
+        42) hyprctl dispatch 'o.workspaces.move_window_to_monitor("l")' >/dev/null & ;;
+        43) hyprctl dispatch 'o.workspaces.move_window_to_monitor("r")' >/dev/null & ;;
+        44) omarchy-capture-screenshot >/dev/null 2>&1 & ;;
+        45) omarchy-shell shell toggle omarchy.menu '{"menu":"root"}' >/dev/null 2>&1 & ;;
+        52) omarchy-shell media previous >/dev/null 2>&1 & ;; # bank B
         53) omarchy-shell media playPause >/dev/null 2>&1 & ;;
         54) omarchy-shell media next >/dev/null 2>&1 & ;;
         55) omarchy-audio-output-volume mute-toggle >/dev/null 2>&1 & ;;
+        56) omarchy-audio-output-volume lower >/dev/null 2>&1 & ;;
+        57) omarchy-audio-output-volume raise >/dev/null 2>&1 & ;;
+        58) omarchy-audio-output-switch >/dev/null 2>&1 & ;;
+        60) omarchy-brightness-display 5%- >/dev/null 2>&1 & ;;
+        61) omarchy-brightness-display +5% >/dev/null 2>&1 & ;;
+        62) omarchy-theme-bg-next >/dev/null 2>&1 & ;;
         67) omarchy-launch-screensaver force >/dev/null 2>&1 & ;; # bank B, top right
+        6[89]|7[0-9]|8[0-3]) p=$(( n - 67 )) c=$(( (p - 1) % 4 )) # bank C: workspaces
+            workspace_goto "$([[ $c -lt 2 ]] && echo left || echo right)" $(( (p - 1) / 4 * 2 + c % 2 + 1 )) ;;
         46) ring_press ;;
         47) now=${EPOCHREALTIME/./} # microseconds; a second tap within 0.5 s closes
             if (( now - ${tap:-0} < 500000 )); then
@@ -173,12 +206,16 @@ while true; do
     fi
     [[ $ev == Control ]] || continue
     cc=${cc%,}
-    case $cc in 3|9|12|13|14|15) ;; *) continue ;; esac
+    case $cc in 3|9|12|13|14|15|1[6-9]|2[0-7]) ;; *) continue ;; esac
     prev=${last[$cc]:-$val}; last[$cc]=$val
-    if [[ $cc == 14 ]]; then # knob 5: 1% volume per click
+    if [[ $cc == 14 || $cc == 20 ]]; then # knob 5 (banks A and B): 1% volume per click
       vol_pending=$(( vol_pending + val - prev ))
       # Each call takes ~75 ms, so send the summed clicks instead of one call per click.
       (( ${EPOCHREALTIME/./} - vol_last >= 100000 )) && volume_flush
+      continue
+    fi
+    if [[ $cc == 21 ]]; then # knob 6, bank B: microphone volume, 1% per click, maximum 100%
+      d=$(( val - prev )); (( d != 0 )) && wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SOURCE@ "${d#-}%$([[ $d -gt 0 ]] && echo + || echo -)" &
       continue
     fi
     a=$(( ${acc[$cc]:-0} + val - prev ))
@@ -190,8 +227,12 @@ while true; do
       3) d=u; (( s > 0 )) && d=d; focus_dir $d ;;
       9) d=l; (( s > 0 )) && d=r; focus_dir $d ;;
       12) workspace_step left $s ;;
-      15) ring_step $s ;;
       13) workspace_step right $s ;;
+      15|27) ring_step $s ;;
+      16) omarchy-brightness-display "$([[ $s -gt 0 ]] && echo +5% || echo 5%-)" >/dev/null 2>&1 & ;; # bank B knob 1
+      19) omarchy-shell media "$([[ $s -gt 0 ]] && echo next || echo previous)" >/dev/null 2>&1 & ;; # bank B knob 4
+      22) d=u; (( s > 0 )) && d=d; swap_dir $d ;; # bank C knob 1: move the window up/down
+      23) d=l; (( s > 0 )) && d=r; swap_dir $d ;; # bank C knob 2: move the window left/right
     esac
   done
   sleep 2 # device unplugged: retry

@@ -5,58 +5,79 @@ A small bash script reads the MIDI events and sends commands to Hyprland.
 
 ## Layout
 
-Pad numbers and knob numbers follow the labels on the MPD218.
-The pads send MIDI notes on channel 10 (note numbers 36 to 51).
-The knobs send controller values (CC) between 0 and 127.
+The MPD218 has 3 pad banks (PAD BANK button) and 3 knob banks (KNOB BANK button).
+Pad notes (channel 10): bank A 36-51, bank B 52-67, bank C 68-83. Pad 1 is at the bottom left.
+Knob controllers (CC): bank A 3, 9, 12, 13, 14, 15. Bank B 16-21. Bank C 22-27. The CC numbers of bank B and C are [INFERENCE] from the MPD218 default preset: check them with `aseqdump -p MPD218`.
+
+Ergonomics:
+- The keys that you use most are in bank A and in the bottom row. Push to talk is pad 1, in the corner.
+- Pairs sit next to each other (volume down and up, previous and next track, move window to the left and right screen).
+- Hold the ring pad (pad 11) with your right hand and turn knob 6 with your left hand.
+- Bank A pads that cannot be undone (close window, pad 12) need a double tap. Screensaver is in the far corner of bank B.
+- Knob bank B and C keep the job of the same knob position: knob 5 is volume in A and B, knob 6 is the ring in A and C.
+
+### Pad bank A: work
 
 ```
- KNOBS (CC)                      PADS (note)
-                                 (bank A, pad 1 is bottom left)
- +-----+  +-----+
- | K1  |  | K2  |              +--------+--------+--------+--------+
- | CC3 |  | CC9 |              | 13     | 14     | 15     | 16     |
- +-----+  +-----+              | note48 | note49 | note50 | note51 |
- focus    focus                | TERM   | BROWSER| DISCORD| SPOTIFY|
- up/down  left/right           +--------+--------+--------+--------+
-                                | 9      | 10     | 11     | 12     |
- +-----+  +-----+              | note44 | note45 | note46 | note47 |
- | K3  |  | K4  |              |        |        | RING   | CLOSE  |
- | CC12|  | CC13|              +--------+--------+--------+--------+
- +-----+  +-----+              | 5      | 6      | 7      | 8      |
- workspace workspace           | note40 | note41 | note42 | note43 |
- left     right                |        |        |        |        |
- screen   screen               +--------+--------+--------+--------+
-                                | 1      | 2      | 3      | 4      |
- +-----+  +-----+              | note36 | note37 | note38 | note39 |
- | K5  |  | K6  |              | TALK   | LANG   | ENTER  |        |
- | CC14|  | CC15|              +--------+--------+--------+--------+
- +-----+  +-----+
- volume   window
-          ring
+| 13 TERM      | 14 BROWSER   | 15 DISCORD   | 16 SPOTIFY   |
+| 9 SCREENSHOT | 10 MENU      | 11 RING      | 12 CLOSE     |
+| 5 SPLIT      | 6 LAYOUT     | 7 WIN>LEFT   | 8 WIN>RIGHT  |
+| 1 TALK       | 2 LANG       | 3 ENTER      | 4 MIC MUTE   |
 ```
 
-| Control | Action |
+| Pad (note) | Action |
 | --- | --- |
-| Knob 1 (CC3) | Clockwise: focus the window below. Counter-clockwise: focus the window above. |
-| Knob 2 (CC9) | Clockwise: focus the window on the right. Counter-clockwise: focus the window on the left. |
-| Knob 3 (CC12) | Next or previous workspace on the left screen. |
-| Knob 4 (CC13) | Next or previous workspace on the right screen. |
-| Knob 5 (CC14) | Change the output volume by 1% per click (maximum 100%). It shows the Omarchy volume OSD, like the volume keys. |
-| Knob 6 (CC15) | Select a window in the ring (see below). |
-| Pad 1 (note 36) | Push to talk. Hold it to dictate with Superwhisper, release it to stop and paste the text. It presses Enter after the paste when the "enter" setting is on. |
-| Pad 2 (note 37) | Switch between Swedish and English. It runs `keyboard-layout-next`, the same as Alt+Right Shift. |
-| Bank B, pad 1 (note 52) | Previous track (`omarchy-shell media previous`). |
-| Bank B, pad 2 (note 53) | Play or pause (`omarchy-shell media playPause`). |
-| Bank B, pad 3 (note 54) | Next track (`omarchy-shell media next`). |
-| Bank B, pad 4 (note 55) | Mute or unmute the output, with the volume OSD. |
-| Pad 3 (note 38) | Turn "enter after dictation" on or off. This is the same setting as the toggle in the Omarchy bar. The pad is lit while it is on. |
-| Bank B, pad 16 (note 67) | Start the Omarchy screensaver (`omarchy-launch-screensaver force`), also when the screensaver idle setting is off. |
-| Pad 11 (note 46) | Hold it to open the window ring, turn knob 6, and release to focus the selected window. A short tap keeps the ring open; tap again to focus. |
-| Pad 12 (note 47) | Double tap (within 0.5 s) to close the focused window. When the ring is open, it closes the selected window. |
-| Pad 13 (note 48) | Open a terminal in the directory of the focused window. This is the same as Super+Return. |
-| Pad 14 (note 49) | Focus the browser, or start it if it is not open. |
-| Pad 15 (note 50) | Focus Discord, or start it if it is not open. |
-| Pad 16 (note 51) | Focus Spotify, or start it if it is not open. |
+| 1 (36) | Push to talk. Hold it to dictate with Superwhisper, release it to stop and paste. It presses Enter after the paste when the "enter" setting is on. |
+| 2 (37) | Switch between Swedish and English (`keyboard-layout-next`). |
+| 3 (38) | Turn "enter after dictation" on or off. Lit while on. |
+| 4 (39) | Mute or unmute the microphone. Lit while muted. |
+| 5 (40) | Toggle the window split. |
+| 6 (41) | Cycle the workspace layout (`hypr-layout-cycle`). |
+| 7, 8 (42, 43) | Move the focused window to the left or right screen. |
+| 9 (44) | Screenshot (`omarchy-capture-screenshot`). |
+| 10 (45) | Open the Omarchy menu. |
+| 11 (46) | Hold it to open the window ring, turn knob 6, and release to focus the selected window. A short tap keeps the ring open; tap again to focus. |
+| 12 (47) | Double tap (within 0.5 s) to close the focused window. When the ring is open, it closes the selected window. |
+| 13 (48) | Open a terminal in the directory of the focused window. |
+| 14, 15, 16 (49-51) | Focus the browser, Discord or Spotify, or start it. |
+
+### Pad bank B: media and system
+
+```
+| 13          | 14          | 15          | 16 SCREENSAVER |
+| 9 BRIGHT -  | 10 BRIGHT + | 11 BACKGROUND | 12           |
+| 5 VOL DOWN  | 6 VOL UP    | 7 OUTPUT    | 8              |
+| 1 PREVIOUS  | 2 PLAY/PAUSE| 3 NEXT      | 4 MUTE         |
+```
+
+Pad 9 and pad 10 (notes 60, 61) change the display brightness by 5%. Pad 11 (note 62) shows the next background.
+Pad 7 (note 58) switches the audio output. Pad 16 (note 67) starts the screensaver.
+Pad 2 is lit while a media player plays. Pad 4 is lit while the output is muted.
+
+### Pad bank C: workspaces
+
+The left half of the pads is the left screen and the right half is the right screen.
+Each half shows workspaces 1 to 8 of that screen, 2 per row, from the bottom row up.
+
+```
+|  left 7 | left 8  | right 7 | right 8 |
+|  left 5 | left 6  | right 5 | right 6 |
+|  left 3 | left 4  | right 3 | right 4 |
+|  left 1 | left 2  | right 1 | right 2 |
+```
+
+The pad of the workspace that you see on a screen is lit.
+
+### Knobs
+
+| Knob | Bank A: navigate | Bank B: audio and display | Bank C: windows |
+| --- | --- | --- | --- |
+| 1 | Focus up or down (CC3) | Display brightness (CC16) | Move the window up or down (CC22) |
+| 2 | Focus left or right (CC9) | | Move the window left or right (CC23) |
+| 3 | Workspace, left screen (CC12) | | |
+| 4 | Workspace, right screen (CC13) | Previous or next track (CC19) | |
+| 5 | Volume (CC14) | Volume (CC20) | |
+| 6 | Window ring (CC15) | Microphone volume (CC21) | Window ring (CC27) |
 
 ## Dictation and language
 
@@ -136,21 +157,9 @@ setsid ~/.local/bin/akai-focus >/dev/null 2>&1 &
 
 After you change a file in this repository, run `./install.sh` again and restart the script.
 
-## Pad bank B
+## Pad banks
 
-The MPD218 has three pad banks. Bank A sends notes 36 to 51, bank B sends notes 52 to 67 and bank C sends notes 68 to 83.
-Press PAD BANK on the device to change bank.
-Bank B uses its bottom row for media control:
-
-```
- BANK B, bottom row
- +----------+----------+----------+----------+
- | 1        | 2        | 3        | 4        |
- | note52   | note53   | note54   | note55   |
- | PREVIOUS | PLAY/    | NEXT     | MUTE     |
- |          | PAUSE    |          |          |
- +----------+----------+----------+----------+
-```
+Press PAD BANK on the device to change bank. See Layout above.
 
 ## Pad lights
 
@@ -183,7 +192,9 @@ The pad lights show state (`lights_sync` in `bin/akai-focus`). Pads that have no
 | Bank A pad 14, 15, 16 | A browser, Discord or Spotify window is open |
 | Bank B pad 2 | A media player is playing |
 | Bank B pad 4 | The output is muted |
-| Bank A pads 11, 12, 13 and bank B pads 1, 3, 16 | Always |
+| Bank C pads | The workspace that a screen shows (the other pads are dark) |
+| Bank A pad 4 | The microphone is muted |
+| All other used pads | Always |
 
 A background loop checks the state every 2 seconds. Pad presses update the lights at once.
 The script sets the lights again each time it starts or the MPD218 reconnects.
@@ -198,5 +209,5 @@ Add the number to the `case` statements in `bin/akai-focus`.
 
 - The script waits for the MPD218. If it is not connected, the script tries again every 2 seconds.
 - The ring does not follow the Omarchy theme.
-- Pads 4 to 10 of bank A, the rest of bank B and bank C are not used and are not lit.
+- Bank B pads 8 and 12 to 15, and the knobs 2 and 3 of bank B, 3 to 6 of bank C (except 6), are not used.
 - The pad lights are red only, with no brightness control.
