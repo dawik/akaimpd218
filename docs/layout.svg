@@ -1,0 +1,296 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 1010" width="980" height="1010" font-family="sans-serif">
+<rect width="980" height="1010" fill="#161616"/>
+<text x="30" y="40" font-size="26" fill="#eee" text-anchor="start" font-weight="bold">Akai MPD218 layout</text>
+<text x="30" y="62" font-size="13" fill="#aaa" text-anchor="start" font-weight="normal">Pad 1 is bottom left. Small number = MIDI note. Pad banks and knob banks are separate (PAD BANK and KNOB BANK buttons).</text>
+<text x="30" y="108" font-size="18" fill="#eee" text-anchor="start" font-weight="bold">Pad bank A: work</text>
+<text x="30" y="124" font-size="12" fill="#aaa" text-anchor="start" font-weight="normal">notes 36-51</text>
+<rect x="30" y="346" width="108" height="64" rx="8" fill="#e5484d" opacity="1"/>
+<text x="38" y="362" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">1</text>
+<text x="130" y="362" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">36</text>
+<text x="84.0" y="388" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">TALK</text>
+<rect x="146" y="346" width="108" height="64" rx="8" fill="#e5484d" opacity="1"/>
+<text x="154" y="362" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">2</text>
+<text x="246" y="362" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">37</text>
+<text x="200.0" y="388" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">LANG</text>
+<rect x="262" y="346" width="108" height="64" rx="8" fill="#e5484d" opacity="1"/>
+<text x="270" y="362" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">3</text>
+<text x="362" y="362" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">38</text>
+<text x="316.0" y="388" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">ENTER</text>
+<rect x="378" y="346" width="108" height="64" rx="8" fill="#e5484d" opacity="1"/>
+<text x="386" y="362" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">4</text>
+<text x="478" y="362" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">39</text>
+<text x="432.0" y="388" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">MIC MUTE</text>
+<rect x="30" y="274" width="108" height="64" rx="8" fill="#3e63dd" opacity="1"/>
+<text x="38" y="290" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">5</text>
+<text x="130" y="290" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">40</text>
+<text x="84.0" y="316" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">SPLIT</text>
+<rect x="146" y="274" width="108" height="64" rx="8" fill="#3e63dd" opacity="1"/>
+<text x="154" y="290" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">6</text>
+<text x="246" y="290" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">41</text>
+<text x="200.0" y="316" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">LAYOUT</text>
+<rect x="262" y="274" width="108" height="64" rx="8" fill="#3e63dd" opacity="1"/>
+<text x="270" y="290" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">7</text>
+<text x="362" y="290" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">42</text>
+<text x="316.0" y="316" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">WIN &gt; LEFT</text>
+<rect x="378" y="274" width="108" height="64" rx="8" fill="#3e63dd" opacity="1"/>
+<text x="386" y="290" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">8</text>
+<text x="478" y="290" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">43</text>
+<text x="432.0" y="316" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">WIN &gt; RIGHT</text>
+<rect x="30" y="202" width="108" height="64" rx="8" fill="#8e4ec6" opacity="1"/>
+<text x="38" y="218" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">9</text>
+<text x="130" y="218" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">44</text>
+<text x="84.0" y="244" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">SCREENSHOT</text>
+<rect x="146" y="202" width="108" height="64" rx="8" fill="#8e4ec6" opacity="1"/>
+<text x="154" y="218" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">10</text>
+<text x="246" y="218" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">45</text>
+<text x="200.0" y="244" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">MENU</text>
+<rect x="262" y="202" width="108" height="64" rx="8" fill="#3e63dd" opacity="1"/>
+<text x="270" y="218" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">11</text>
+<text x="362" y="218" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">46</text>
+<text x="316.0" y="244" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">RING</text>
+<rect x="378" y="202" width="108" height="64" rx="8" fill="#3e63dd" opacity="1"/>
+<text x="386" y="218" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">12</text>
+<text x="478" y="218" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">47</text>
+<text x="432.0" y="244" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">CLOSE x2</text>
+<rect x="30" y="130" width="108" height="64" rx="8" fill="#30a46c" opacity="1"/>
+<text x="38" y="146" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">13</text>
+<text x="130" y="146" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">48</text>
+<text x="84.0" y="172" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">TERM</text>
+<rect x="146" y="130" width="108" height="64" rx="8" fill="#30a46c" opacity="1"/>
+<text x="154" y="146" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">14</text>
+<text x="246" y="146" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">49</text>
+<text x="200.0" y="172" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">BROWSER</text>
+<rect x="262" y="130" width="108" height="64" rx="8" fill="#30a46c" opacity="1"/>
+<text x="270" y="146" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">15</text>
+<text x="362" y="146" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">50</text>
+<text x="316.0" y="172" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">DISCORD</text>
+<rect x="378" y="130" width="108" height="64" rx="8" fill="#30a46c" opacity="1"/>
+<text x="386" y="146" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">16</text>
+<text x="478" y="146" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">51</text>
+<text x="432.0" y="172" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">SPOTIFY</text>
+<text x="510" y="108" font-size="18" fill="#eee" text-anchor="start" font-weight="bold">Pad bank B: media and system</text>
+<text x="510" y="124" font-size="12" fill="#aaa" text-anchor="start" font-weight="normal">notes 52-67</text>
+<rect x="510" y="346" width="108" height="64" rx="8" fill="#f5a524" opacity="1"/>
+<text x="518" y="362" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">1</text>
+<text x="610" y="362" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">52</text>
+<text x="564.0" y="388" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">PREVIOUS</text>
+<rect x="626" y="346" width="108" height="64" rx="8" fill="#f5a524" opacity="1"/>
+<text x="634" y="362" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">2</text>
+<text x="726" y="362" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">53</text>
+<text x="680.0" y="388" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">PLAY/PAUSE</text>
+<rect x="742" y="346" width="108" height="64" rx="8" fill="#f5a524" opacity="1"/>
+<text x="750" y="362" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">3</text>
+<text x="842" y="362" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">54</text>
+<text x="796.0" y="388" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">NEXT</text>
+<rect x="858" y="346" width="108" height="64" rx="8" fill="#f5a524" opacity="1"/>
+<text x="866" y="362" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">4</text>
+<text x="958" y="362" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">55</text>
+<text x="912.0" y="388" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">MUTE</text>
+<rect x="510" y="274" width="108" height="64" rx="8" fill="#f5a524" opacity="1"/>
+<text x="518" y="290" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">5</text>
+<text x="610" y="290" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">56</text>
+<text x="564.0" y="316" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">VOL DOWN</text>
+<rect x="626" y="274" width="108" height="64" rx="8" fill="#f5a524" opacity="1"/>
+<text x="634" y="290" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">6</text>
+<text x="726" y="290" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">57</text>
+<text x="680.0" y="316" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">VOL UP</text>
+<rect x="742" y="274" width="108" height="64" rx="8" fill="#f5a524" opacity="1"/>
+<text x="750" y="290" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">7</text>
+<text x="842" y="290" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">58</text>
+<text x="796.0" y="316" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">OUTPUT</text>
+<rect x="858" y="274" width="108" height="64" rx="8" fill="#3a3a3a" opacity="0.35"/>
+<text x="866" y="290" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">8</text>
+<text x="912.0" y="316" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold"></text>
+<rect x="510" y="202" width="108" height="64" rx="8" fill="#8e4ec6" opacity="1"/>
+<text x="518" y="218" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">9</text>
+<text x="610" y="218" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">60</text>
+<text x="564.0" y="244" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">BRIGHT -</text>
+<rect x="626" y="202" width="108" height="64" rx="8" fill="#8e4ec6" opacity="1"/>
+<text x="634" y="218" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">10</text>
+<text x="726" y="218" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">61</text>
+<text x="680.0" y="244" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">BRIGHT +</text>
+<rect x="742" y="202" width="108" height="64" rx="8" fill="#8e4ec6" opacity="1"/>
+<text x="750" y="218" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">11</text>
+<text x="842" y="218" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">62</text>
+<text x="796.0" y="244" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">BACKGROUND</text>
+<rect x="858" y="202" width="108" height="64" rx="8" fill="#3a3a3a" opacity="0.35"/>
+<text x="866" y="218" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">12</text>
+<text x="912.0" y="244" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold"></text>
+<rect x="510" y="130" width="108" height="64" rx="8" fill="#3a3a3a" opacity="0.35"/>
+<text x="518" y="146" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">13</text>
+<text x="564.0" y="172" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold"></text>
+<rect x="626" y="130" width="108" height="64" rx="8" fill="#3a3a3a" opacity="0.35"/>
+<text x="634" y="146" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">14</text>
+<text x="680.0" y="172" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold"></text>
+<rect x="742" y="130" width="108" height="64" rx="8" fill="#3a3a3a" opacity="0.35"/>
+<text x="750" y="146" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">15</text>
+<text x="796.0" y="172" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold"></text>
+<rect x="858" y="130" width="108" height="64" rx="8" fill="#8e4ec6" opacity="1"/>
+<text x="866" y="146" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">16</text>
+<text x="958" y="146" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">67</text>
+<text x="912.0" y="172" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">SCREENSAVER</text>
+<text x="30" y="438" font-size="18" fill="#eee" text-anchor="start" font-weight="bold">Pad bank C: workspaces</text>
+<text x="30" y="454" font-size="12" fill="#aaa" text-anchor="start" font-weight="normal">notes 68-83. L = left screen, R = right screen, number = workspace</text>
+<rect x="30" y="676" width="108" height="64" rx="8" fill="#12a594" opacity="1"/>
+<text x="38" y="692" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">1</text>
+<text x="130" y="692" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">68</text>
+<text x="84.0" y="718" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">L1</text>
+<rect x="146" y="676" width="108" height="64" rx="8" fill="#12a594" opacity="1"/>
+<text x="154" y="692" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">2</text>
+<text x="246" y="692" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">69</text>
+<text x="200.0" y="718" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">L2</text>
+<rect x="262" y="676" width="108" height="64" rx="8" fill="#12a594" opacity="1"/>
+<text x="270" y="692" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">3</text>
+<text x="362" y="692" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">70</text>
+<text x="316.0" y="718" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">R1</text>
+<rect x="378" y="676" width="108" height="64" rx="8" fill="#12a594" opacity="1"/>
+<text x="386" y="692" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">4</text>
+<text x="478" y="692" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">71</text>
+<text x="432.0" y="718" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">R2</text>
+<rect x="30" y="604" width="108" height="64" rx="8" fill="#12a594" opacity="1"/>
+<text x="38" y="620" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">5</text>
+<text x="130" y="620" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">72</text>
+<text x="84.0" y="646" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">L3</text>
+<rect x="146" y="604" width="108" height="64" rx="8" fill="#12a594" opacity="1"/>
+<text x="154" y="620" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">6</text>
+<text x="246" y="620" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">73</text>
+<text x="200.0" y="646" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">L4</text>
+<rect x="262" y="604" width="108" height="64" rx="8" fill="#12a594" opacity="1"/>
+<text x="270" y="620" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">7</text>
+<text x="362" y="620" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">74</text>
+<text x="316.0" y="646" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">R3</text>
+<rect x="378" y="604" width="108" height="64" rx="8" fill="#12a594" opacity="1"/>
+<text x="386" y="620" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">8</text>
+<text x="478" y="620" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">75</text>
+<text x="432.0" y="646" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">R4</text>
+<rect x="30" y="532" width="108" height="64" rx="8" fill="#12a594" opacity="1"/>
+<text x="38" y="548" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">9</text>
+<text x="130" y="548" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">76</text>
+<text x="84.0" y="574" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">L5</text>
+<rect x="146" y="532" width="108" height="64" rx="8" fill="#12a594" opacity="1"/>
+<text x="154" y="548" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">10</text>
+<text x="246" y="548" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">77</text>
+<text x="200.0" y="574" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">L6</text>
+<rect x="262" y="532" width="108" height="64" rx="8" fill="#12a594" opacity="1"/>
+<text x="270" y="548" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">11</text>
+<text x="362" y="548" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">78</text>
+<text x="316.0" y="574" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">R5</text>
+<rect x="378" y="532" width="108" height="64" rx="8" fill="#12a594" opacity="1"/>
+<text x="386" y="548" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">12</text>
+<text x="478" y="548" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">79</text>
+<text x="432.0" y="574" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">R6</text>
+<rect x="30" y="460" width="108" height="64" rx="8" fill="#12a594" opacity="1"/>
+<text x="38" y="476" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">13</text>
+<text x="130" y="476" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">80</text>
+<text x="84.0" y="502" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">L7</text>
+<rect x="146" y="460" width="108" height="64" rx="8" fill="#12a594" opacity="1"/>
+<text x="154" y="476" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">14</text>
+<text x="246" y="476" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">81</text>
+<text x="200.0" y="502" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">L8</text>
+<rect x="262" y="460" width="108" height="64" rx="8" fill="#12a594" opacity="1"/>
+<text x="270" y="476" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">15</text>
+<text x="362" y="476" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">82</text>
+<text x="316.0" y="502" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">R7</text>
+<rect x="378" y="460" width="108" height="64" rx="8" fill="#12a594" opacity="1"/>
+<text x="386" y="476" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">16</text>
+<text x="478" y="476" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">83</text>
+<text x="432.0" y="502" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">R8</text>
+<text x="510" y="438" font-size="18" fill="#eee" text-anchor="start" font-weight="bold">Knob banks</text>
+<text x="510" y="454" font-size="12" fill="#aaa" text-anchor="start" font-weight="normal">CC number next to each knob. Bank B and C numbers are from the default preset.</text>
+<text x="510" y="486" font-size="12" fill="#eee" text-anchor="start" font-weight="bold">Bank A: navigate</text>
+<circle cx="540" cy="530" r="22" fill="#222" stroke="#ddd" stroke-width="2"/>
+<line x1="540" y1="530" x2="550" y2="516" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
+<text x="540" y="503" font-size="11" fill="#aaa" text-anchor="middle" font-weight="normal">K1 CC3</text>
+<text x="540" y="568" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">Focus</text>
+<text x="540" y="580" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">up/down</text>
+<circle cx="614" cy="530" r="22" fill="#222" stroke="#ddd" stroke-width="2"/>
+<line x1="614" y1="530" x2="624" y2="516" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
+<text x="614" y="503" font-size="11" fill="#aaa" text-anchor="middle" font-weight="normal">K2 CC9</text>
+<text x="614" y="568" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">Focus</text>
+<text x="614" y="580" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">left/right</text>
+<circle cx="540" cy="630" r="22" fill="#222" stroke="#ddd" stroke-width="2"/>
+<line x1="540" y1="630" x2="550" y2="616" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
+<text x="540" y="603" font-size="11" fill="#aaa" text-anchor="middle" font-weight="normal">K3 CC12</text>
+<text x="540" y="668" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">Workspace</text>
+<text x="540" y="680" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">left</text>
+<circle cx="614" cy="630" r="22" fill="#222" stroke="#ddd" stroke-width="2"/>
+<line x1="614" y1="630" x2="624" y2="616" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
+<text x="614" y="603" font-size="11" fill="#aaa" text-anchor="middle" font-weight="normal">K4 CC13</text>
+<text x="614" y="668" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">Workspace</text>
+<text x="614" y="680" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">right</text>
+<circle cx="540" cy="730" r="22" fill="#222" stroke="#ddd" stroke-width="2"/>
+<line x1="540" y1="730" x2="550" y2="716" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
+<text x="540" y="703" font-size="11" fill="#aaa" text-anchor="middle" font-weight="normal">K5 CC14</text>
+<text x="540" y="768" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">Volume</text>
+<circle cx="614" cy="730" r="22" fill="#222" stroke="#ddd" stroke-width="2"/>
+<line x1="614" y1="730" x2="624" y2="716" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
+<text x="614" y="703" font-size="11" fill="#aaa" text-anchor="middle" font-weight="normal">K6 CC15</text>
+<text x="614" y="768" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">Window ring</text>
+<text x="662" y="486" font-size="12" fill="#eee" text-anchor="start" font-weight="bold">Bank B: audio, display</text>
+<circle cx="692" cy="530" r="22" fill="#222" stroke="#ddd" stroke-width="2"/>
+<line x1="692" y1="530" x2="702" y2="516" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
+<text x="692" y="503" font-size="11" fill="#aaa" text-anchor="middle" font-weight="normal">K1 CC16</text>
+<text x="692" y="568" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">Brightness</text>
+<circle cx="766" cy="530" r="22" fill="#222" stroke="#555" stroke-width="2"/>
+<line x1="766" y1="530" x2="776" y2="516" stroke="#555" stroke-width="3" stroke-linecap="round"/>
+<text x="766" y="503" font-size="11" fill="#aaa" text-anchor="middle" font-weight="normal">K2 CC17</text>
+<circle cx="692" cy="630" r="22" fill="#222" stroke="#555" stroke-width="2"/>
+<line x1="692" y1="630" x2="702" y2="616" stroke="#555" stroke-width="3" stroke-linecap="round"/>
+<text x="692" y="603" font-size="11" fill="#aaa" text-anchor="middle" font-weight="normal">K3 CC18</text>
+<circle cx="766" cy="630" r="22" fill="#222" stroke="#ddd" stroke-width="2"/>
+<line x1="766" y1="630" x2="776" y2="616" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
+<text x="766" y="603" font-size="11" fill="#aaa" text-anchor="middle" font-weight="normal">K4 CC19</text>
+<text x="766" y="668" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">Prev /</text>
+<text x="766" y="680" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">next track</text>
+<circle cx="692" cy="730" r="22" fill="#222" stroke="#ddd" stroke-width="2"/>
+<line x1="692" y1="730" x2="702" y2="716" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
+<text x="692" y="703" font-size="11" fill="#aaa" text-anchor="middle" font-weight="normal">K5 CC20</text>
+<text x="692" y="768" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">Volume</text>
+<circle cx="766" cy="730" r="22" fill="#222" stroke="#ddd" stroke-width="2"/>
+<line x1="766" y1="730" x2="776" y2="716" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
+<text x="766" y="703" font-size="11" fill="#aaa" text-anchor="middle" font-weight="normal">K6 CC21</text>
+<text x="766" y="768" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">Mic volume</text>
+<text x="814" y="486" font-size="12" fill="#eee" text-anchor="start" font-weight="bold">Bank C: windows</text>
+<circle cx="844" cy="530" r="22" fill="#222" stroke="#ddd" stroke-width="2"/>
+<line x1="844" y1="530" x2="854" y2="516" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
+<text x="844" y="503" font-size="11" fill="#aaa" text-anchor="middle" font-weight="normal">K1 CC22</text>
+<text x="844" y="568" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">Move window</text>
+<text x="844" y="580" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">up/down</text>
+<circle cx="918" cy="530" r="22" fill="#222" stroke="#ddd" stroke-width="2"/>
+<line x1="918" y1="530" x2="928" y2="516" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
+<text x="918" y="503" font-size="11" fill="#aaa" text-anchor="middle" font-weight="normal">K2 CC23</text>
+<text x="918" y="568" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">Move window</text>
+<text x="918" y="580" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">left/right</text>
+<circle cx="844" cy="630" r="22" fill="#222" stroke="#555" stroke-width="2"/>
+<line x1="844" y1="630" x2="854" y2="616" stroke="#555" stroke-width="3" stroke-linecap="round"/>
+<text x="844" y="603" font-size="11" fill="#aaa" text-anchor="middle" font-weight="normal">K3 CC24</text>
+<circle cx="918" cy="630" r="22" fill="#222" stroke="#555" stroke-width="2"/>
+<line x1="918" y1="630" x2="928" y2="616" stroke="#555" stroke-width="3" stroke-linecap="round"/>
+<text x="918" y="603" font-size="11" fill="#aaa" text-anchor="middle" font-weight="normal">K4 CC25</text>
+<circle cx="844" cy="730" r="22" fill="#222" stroke="#555" stroke-width="2"/>
+<line x1="844" y1="730" x2="854" y2="716" stroke="#555" stroke-width="3" stroke-linecap="round"/>
+<text x="844" y="703" font-size="11" fill="#aaa" text-anchor="middle" font-weight="normal">K5 CC26</text>
+<circle cx="918" cy="730" r="22" fill="#222" stroke="#ddd" stroke-width="2"/>
+<line x1="918" y1="730" x2="928" y2="716" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
+<text x="918" y="703" font-size="11" fill="#aaa" text-anchor="middle" font-weight="normal">K6 CC27</text>
+<text x="918" y="768" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">Window ring</text>
+<text x="30" y="780" font-size="18" fill="#eee" text-anchor="start" font-weight="bold">Legend</text>
+<rect x="30" y="800" width="22" height="22" rx="5" fill="#e5484d" opacity="1"/>
+<text x="62" y="816" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">Voice</text>
+<rect x="250" y="800" width="22" height="22" rx="5" fill="#3e63dd" opacity="1"/>
+<text x="282" y="816" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">Windows</text>
+<rect x="470" y="800" width="22" height="22" rx="5" fill="#30a46c" opacity="1"/>
+<text x="502" y="816" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">Apps</text>
+<rect x="690" y="800" width="22" height="22" rx="5" fill="#f5a524" opacity="1"/>
+<text x="722" y="816" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">Media and audio</text>
+<rect x="30" y="834" width="22" height="22" rx="5" fill="#8e4ec6" opacity="1"/>
+<text x="62" y="850" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">System</text>
+<rect x="250" y="834" width="22" height="22" rx="5" fill="#12a594" opacity="1"/>
+<text x="282" y="850" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">Workspaces</text>
+<rect x="470" y="834" width="22" height="22" rx="5" fill="#3a3a3a" opacity="0.35"/>
+<text x="502" y="850" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">Not used</text>
+<text x="30" y="896" font-size="12" fill="#bbb" text-anchor="start" font-weight="normal">Pad lights: red, on or off only. Lit pads show state:</text>
+<text x="30" y="914" font-size="12" fill="#bbb" text-anchor="start" font-weight="normal">TALK recording, LANG Swedish, ENTER on, MIC MUTE muted, app pads open, PLAY/PAUSE playing, MUTE muted, workspace pads shown.</text>
+<text x="30" y="936" font-size="12" fill="#bbb" text-anchor="start" font-weight="normal">RING (A11): hold it, turn knob 6, release to focus. CLOSE (A12): double tap within 0.5 s.</text>
+<text x="30" y="958" font-size="12" fill="#bbb" text-anchor="start" font-weight="normal">Knob 5 is volume in banks A and B. Knob 6 is the window ring in banks A and C.</text>
+</svg>

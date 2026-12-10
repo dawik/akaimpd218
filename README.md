@@ -5,6 +5,8 @@ A small bash script reads the MIDI events and sends commands to Hyprland.
 
 ## Layout
 
+![MPD218 layout](docs/layout.svg)
+
 The MPD218 has 3 pad banks (PAD BANK button) and 3 knob banks (KNOB BANK button).
 Pad notes (channel 10): bank A 36-51, bank B 52-67, bank C 68-83. Pad 1 is at the bottom left.
 Knob controllers (CC): bank A 3, 9, 12, 13, 14, 15. Bank B 16-21. Bank C 22-27. The CC numbers of bank B and C are [INFERENCE] from the MPD218 default preset: check them with `aseqdump -p MPD218`.
