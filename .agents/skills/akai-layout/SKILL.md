@@ -24,3 +24,4 @@ There is one pad bank (notes 36-51). Note = 35 + pad number. Pad 1 is at the bot
 - Do not use `sed` with line numbers on `bin/akai-focus`. Lines move after each edit.
 - After you remove a label, search for it: `grep -rn LABEL docs README.md bin ~/.config/akai-ring`.
 - Tell the user to restart the script: `pkill -f akai-focus; pkill aseqdump; setsid ~/.local/bin/akai-focus &`.
+- The script needs the Hyprland session environment (`WAYLAND_DISPLAY`, `HYPRLAND_INSTANCE_SIGNATURE`). If you start it from a tool shell without them, the help pad and the Hyprland pads fail. Copy them from a process of the session, for example from `/proc/<pid>/environ` of `quickshell`, before you start it.
