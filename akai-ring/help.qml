@@ -1,7 +1,7 @@
 // Fullscreen picture of the knob bank and the pad bank in use, for akai-focus, laid out like the MPD218 (knobs left, pads right).
 // $XDG_RUNTIME_DIR/akai-bank holds "<pad bank> <knob bank>" (1 to 2; knob bank 0 = not known). The MPD218 sends no knob
 // bank message, so both knob banks show; the bank of the last turned knob is bright and the other is dim.
-// install.sh cuts pads-A/B/C.svg and knobs-A/B.svg out of docs/layout.svg.
+// docs/make-images.sh cuts pads-A/B/C.svg and knobs-A/B.svg out of docs/layout.svg.
 import QtQuick
 import Quickshell
 import Quickshell.Io
