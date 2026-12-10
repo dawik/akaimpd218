@@ -124,6 +124,7 @@ It does not take mouse input or keyboard focus. There is no cancel action.
 | --- | --- |
 | `bin/akai-focus` | Main script. It reads MIDI events with `aseqdump`, runs the actions and sets the pad lights. |
 | `akai-ring/shell.qml` | Quickshell overlay for the window ring. |
+| `docs/make-layout.py` | Writes `docs/layout.svg` (the knobs and the pads of each bank, like the MPD218 front panel). Run `python3 docs/make-layout.py` after you change a label. |
 | `akai-ring/help.qml` | Quickshell overlay that shows the pad bank and the knob bank in use while pad 4 is held or after a tap. `install.sh` cuts the pictures of the banks out of `docs/layout.svg`. |
 | `scripts/rex-terminal` | Opens the Rex Rune terminal for a window's directory (pad 13). |
 | `scripts/keyboard-layout-next` | Switches the keyboard layout, Swedish and English (pad 2). |
