@@ -93,17 +93,14 @@
 <rect x="526" y="606" width="96" height="96" rx="8" fill="#222"/>
 <rect x="634" y="606" width="96" height="96" rx="8" fill="#8e4ec6"/>
 <text x="682" y="659" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">SCREENSAVER</text>
-<rect x="310" y="714" width="96" height="96" rx="8" fill="#8e4ec6"/>
-<text x="358" y="767" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">BRIGHT -</text>
+<rect x="310" y="714" width="96" height="96" rx="8" fill="#222"/>
 <rect x="418" y="714" width="96" height="96" rx="8" fill="#8e4ec6"/>
 <text x="466" y="767" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">BRIGHT +</text>
 <rect x="526" y="714" width="96" height="96" rx="8" fill="#8e4ec6"/>
 <text x="574" y="767" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">BACKGROUND</text>
 <rect x="634" y="714" width="96" height="96" rx="8" fill="#222"/>
-<rect x="310" y="822" width="96" height="96" rx="8" fill="#f5a524"/>
-<text x="358" y="875" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">VOL DOWN</text>
-<rect x="418" y="822" width="96" height="96" rx="8" fill="#f5a524"/>
-<text x="466" y="875" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">VOL UP</text>
+<rect x="310" y="822" width="96" height="96" rx="8" fill="#222"/>
+<rect x="418" y="822" width="96" height="96" rx="8" fill="#222"/>
 <rect x="526" y="822" width="96" height="96" rx="8" fill="#f5a524"/>
 <text x="574" y="875" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">OUTPUT</text>
 <rect x="634" y="822" width="96" height="96" rx="8" fill="#f5a524"/>

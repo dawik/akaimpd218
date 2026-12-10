@@ -118,7 +118,7 @@ help_release() {
 #   B2 playing, B8 muted.
 # lights_sync sets all of them.
 rt=${XDG_RUNTIME_DIR:-/tmp}
-stateless=" 39 40 44 46 47 48 52 54 55 56 57 58 60 61 62 67 71 "
+stateless=" 39 40 44 46 47 48 52 54 55 58 62 67 71 "
 lights_sync() {
   local port clients on=$stateless msg= n
   port=$(amidi -l | awk '/MPD218/ {print $2; exit}')
@@ -241,11 +241,7 @@ while true; do
         53) omarchy-shell media playPause >/dev/null 2>&1 & ;;
         54) omarchy-shell media next >/dev/null 2>&1 & ;;
         59) omarchy-audio-output-volume mute-toggle >/dev/null 2>&1 & ;;
-        56) omarchy-audio-output-volume lower >/dev/null 2>&1 & ;;
-        57) omarchy-audio-output-volume raise >/dev/null 2>&1 & ;;
         58) omarchy-audio-output-switch >/dev/null 2>&1 & ;;
-        60) omarchy-brightness-display 5%- >/dev/null 2>&1 & ;;
-        61) omarchy-brightness-display +5% >/dev/null 2>&1 & ;;
         62) omarchy-theme-bg-next >/dev/null 2>&1 & ;;
         67) omarchy-launch-screensaver force >/dev/null 2>&1 & ;; # bank B, top right
         46) ring_press ;;

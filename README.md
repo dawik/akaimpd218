@@ -44,12 +44,12 @@ Ergonomics:
 
 ```
 | 13          | 14          | 15          | 16 SCREENSAVER |
-| 9 BRIGHT -  | 10 BRIGHT + | 11 BACKGROUND | 12           |
-| 5 VOL DOWN  | 6 VOL UP    | 7 OUTPUT    | 8 MUTE         |
+| 9 -        | 10 -        | 11 BACKGROUND | 12           |
+| 5 -        | 6 -         | 7 OUTPUT    | 8 MUTE         |
 | 1 PREVIOUS  | 2 PLAY/PAUSE| 3 NEXT      | 4 HELP         |
 ```
 
-Pad 9 and pad 10 (notes 60, 61) change the display brightness by 5%. Pad 11 (note 62) shows the next background.
+Pad 11 (note 62) shows the next background.
 Pad 7 (note 58) switches the audio output. Pad 16 (note 67) starts the screensaver.
 Pad 8 (note 59) mutes the output. Pad 4 (note 55) shows the banks in use (hold, or tap to keep them shown).
 Pad 2 is lit while a media player plays. Pad 8 is lit while the output is muted.
