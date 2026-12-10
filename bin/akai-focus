@@ -98,6 +98,7 @@ ring_close_selected() {
 knob_bank=0
 help_show() {
   echo "$1 $knob_bank" > "${XDG_RUNTIME_DIR:-/tmp}/akai-bank"
+  pkill -f akai-ring/help.qml # a lost release must not leave an old picture
   quickshell -n -p ~/.config/akai-ring/help.qml >/dev/null 2>&1 &
   help_pid=$!
 }
@@ -165,7 +166,7 @@ volume_flush() {
 }
 
 lights_poll &
-trap 'kill $! 2>/dev/null' EXIT
+trap 'kill $! 2>/dev/null; pkill -f akai-ring/help.qml' EXIT
 while true; do
   lights_sync
   aseqdump -p MPD218 2>/dev/null | while true; do
