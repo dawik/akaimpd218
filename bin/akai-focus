@@ -94,11 +94,11 @@ ring_close_selected() {
 }
 
 # Live pad lights (red, on/off only). Pads in $stateless are always lit and go dark while pressed. The others are lit while active:
-#   A1 dictating, A2 Swedish, A3 enter after dictation on, A4 mic muted, A14-16 browser/Discord/Spotify open,
+#   A1 dictating, A2 Swedish, A3 enter after dictation on, A14-16 browser/Discord/Spotify open,
 #   B2 playing, B4 muted.
 # lights_sync sets all of them.
 rt=${XDG_RUNTIME_DIR:-/tmp}
-stateless=" 40 41 42 43 44 45 46 47 48 52 54 56 57 58 60 61 62 67 "
+stateless=" 39 40 41 42 43 44 45 46 47 48 52 54 56 57 58 60 61 62 67 "
 lights_sync() {
   local port clients on=$stateless msg= n
   port=$(amidi -l | awk '/MPD218/ {print $2; exit}')
@@ -106,7 +106,6 @@ lights_sync() {
   [[ -e $rt/akai-dictating ]] && on+="36 "
   [[ $(cat "$rt/keyboard-layout-index" 2>/dev/null) == 1 ]] && on+="37 "
   klim-dictate status | jq -e .enter >/dev/null && on+="38 "
-  [[ $(wpctl get-volume @DEFAULT_AUDIO_SOURCE@ 2>/dev/null) == *MUTED* ]] && on+="39 "
   clients=$(hyprctl clients -j | jq -r '[.[].class] | join(" ")')
   [[ $clients == *chromium* ]] && on+="49 "
   [[ $clients == *discord* ]] && on+="50 "
@@ -173,7 +172,7 @@ while true; do
             superwhisper start >/dev/null 2>&1 & ;;
         38) klim-dictate toggle enter >/dev/null 2>&1 & ;; # the bar's "enter after dictation" setting
         37) keyboard-layout-next >/dev/null 2>&1 & ;; # same as Alt+Right Shift: sv <-> en
-        39) omarchy-audio-input-mute >/dev/null 2>&1 & ;;
+        39) quickshell -n -p ~/.config/akai-ring/help.qml >/dev/null 2>&1 & help_pid=$! ;; # show the layout picture while held
         40) hyprctl dispatch 'hl.dsp.layout("togglesplit")' >/dev/null & ;;
         41) hypr-layout-cycle >/dev/null 2>&1 & ;;
         42) hyprctl dispatch 'o.workspaces.move_window_to_monitor("l")' >/dev/null & ;;
@@ -209,6 +208,7 @@ while true; do
       case ${cc%,} in
         36) rm -f "$rt/akai-dictating"; pad_set 36 off; dictation_stop & ;;
         46) ring_release ;;
+        39) kill "$help_pid" 2>/dev/null ;; # hide the layout picture
       esac
       (sleep 0.3; lights_sync) & # let the action change its state first
       continue

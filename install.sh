@@ -5,7 +5,8 @@ here=$(cd "$(dirname "$0")" && pwd)
 
 install -Dm755 "$here/bin/akai-focus" ~/.local/bin/akai-focus
 for f in "$here"/scripts/*; do install -Dm755 "$f" ~/.local/bin/"$(basename "$f")"; done
-install -Dm644 "$here/akai-ring/shell.qml" ~/.config/akai-ring/shell.qml
+for f in "$here"/akai-ring/*.qml; do install -Dm644 "$f" ~/.config/akai-ring/"$(basename "$f")"; done
+install -Dm644 "$here/docs/layout.svg" ~/.config/akai-ring/layout.svg
 for f in "$here"/plugins/klim-dictate/*; do install -Dm644 "$f" ~/.config/omarchy/plugins/klim-dictate/"$(basename "$f")"; done
 for f in "$here"/systemd/*; do install -Dm644 "$f" ~/.config/systemd/user/"$(basename "$f")"; done
 systemctl --user daemon-reload

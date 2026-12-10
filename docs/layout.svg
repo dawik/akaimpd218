@@ -16,10 +16,10 @@
 <text x="270" y="362" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">3</text>
 <text x="362" y="362" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">38</text>
 <text x="316.0" y="388" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">ENTER</text>
-<rect x="378" y="346" width="108" height="64" rx="8" fill="#e5484d" opacity="1"/>
+<rect x="378" y="346" width="108" height="64" rx="8" fill="#8e4ec6" opacity="1"/>
 <text x="386" y="362" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">4</text>
 <text x="478" y="362" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">39</text>
-<text x="432.0" y="388" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">MIC MUTE</text>
+<text x="432.0" y="388" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">HELP (HOLD)</text>
 <rect x="30" y="274" width="108" height="64" rx="8" fill="#3e63dd" opacity="1"/>
 <text x="38" y="290" font-size="12" fill="#fff" text-anchor="start" font-weight="normal">5</text>
 <text x="130" y="290" font-size="11" fill="#ffffffcc" text-anchor="end" font-weight="normal">40</text>
@@ -220,8 +220,8 @@
 <rect x="250" y="834" width="22" height="22" rx="5" fill="#3a3a3a" opacity="0.35"/>
 <text x="282" y="850" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">Not used</text>
 <text x="30" y="896" font-size="12" fill="#bbb" text-anchor="start" font-weight="normal">Pad lights: red, on or off only. Lit pads show state:</text>
-<text x="30" y="914" font-size="12" fill="#bbb" text-anchor="start" font-weight="normal">TALK recording, LANG Swedish, ENTER on, MIC MUTE muted, app pads open, PLAY/PAUSE playing, MUTE muted.</text>
-<text x="30" y="936" font-size="12" fill="#bbb" text-anchor="start" font-weight="normal">RING (A11): hold it, turn knob 6, release to focus. CLOSE (A12): double tap within 0.5 s.</text>
+<text x="30" y="914" font-size="12" fill="#bbb" text-anchor="start" font-weight="normal">TALK recording, LANG Swedish, ENTER on, app pads open, PLAY/PAUSE playing, MUTE muted.</text>
+<text x="30" y="936" font-size="12" fill="#bbb" text-anchor="start" font-weight="normal">HELP (A4): hold it to show this picture. RING (A11): hold it, turn knob 6, release to focus. CLOSE (A12): double tap within 0.5 s.</text>
 <text x="30" y="958" font-size="12" fill="#bbb" text-anchor="start" font-weight="normal">Knob 6 in bank A is the volume. While the ring is open it picks a window instead. Bank B knob 5 is also the volume.</text>
 <text x="30" y="438" font-size="18" fill="#eee" font-weight="bold">Pad bank C</text>
 <text x="30" y="458" font-size="13" fill="#aaa">Not used yet (notes 68-83)</text>

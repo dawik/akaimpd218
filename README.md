@@ -24,7 +24,7 @@ Ergonomics:
 | 13 TERM      | 14 BROWSER   | 15 DISCORD   | 16 SPOTIFY   |
 | 9 SCREENSHOT | 10 MENU      | 11 RING      | 12 CLOSE     |
 | 5 SPLIT      | 6 LAYOUT     | 7 WIN>LEFT   | 8 WIN>RIGHT  |
-| 1 TALK       | 2 LANG       | 3 ENTER      | 4 MIC MUTE   |
+| 1 TALK       | 2 LANG       | 3 ENTER      | 4 HELP       |
 ```
 
 | Pad (note) | Action |
@@ -32,7 +32,7 @@ Ergonomics:
 | 1 (36) | Push to talk. Hold it to dictate with Superwhisper, release it to stop and paste. It presses Enter after the paste when the "enter" setting is on. |
 | 2 (37) | Switch between Swedish and English (`keyboard-layout-next`). |
 | 3 (38) | Turn "enter after dictation" on or off. Lit while on. |
-| 4 (39) | Mute or unmute the microphone. Lit while muted. |
+| 4 (39) | Hold it to show this layout picture over the screen (`akai-ring/help.qml`). Release it to hide the picture. |
 | 5 (40) | Toggle the window split. |
 | 6 (41) | Cycle the workspace layout (`hypr-layout-cycle`). |
 | 7, 8 (42, 43) | Move the focused window to the left or right screen. |
@@ -123,6 +123,7 @@ It does not take mouse input or keyboard focus. There is no cancel action.
 | --- | --- |
 | `bin/akai-focus` | Main script. It reads MIDI events with `aseqdump`, runs the actions and sets the pad lights. |
 | `akai-ring/shell.qml` | Quickshell overlay for the window ring. |
+| `akai-ring/help.qml` | Quickshell overlay that shows `docs/layout.svg` while pad 4 is held. |
 | `scripts/rex-terminal` | Opens the Rex Rune terminal for a window's directory (pad 13). |
 | `scripts/keyboard-layout-next` | Switches the keyboard layout, Swedish and English (pad 2). |
 | `scripts/superwhisper-follow-layout` | Sets the Superwhisper language to match the keyboard layout. |
@@ -185,7 +186,6 @@ The pad lights show state (`lights_sync` in `bin/akai-focus`). Pads that have no
 | Bank A pad 14, 15, 16 | A browser, Discord or Spotify window is open |
 | Bank B pad 2 | A media player is playing |
 | Bank B pad 4 | The output is muted |
-| Bank A pad 4 | The microphone is muted |
 | All other used pads | Always |
 
 A background loop checks the state every 2 seconds. Pad presses update the lights at once.
