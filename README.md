@@ -32,7 +32,7 @@ Ergonomics:
 | 1 (36) | Push to talk. Hold it to dictate with Superwhisper, release it to stop and paste. It presses Enter after the paste when the "enter" setting is on. |
 | 2 (37) | Switch between Swedish and English (`keyboard-layout-next`). |
 | 3 (38) | Turn "enter after dictation" on or off. Lit while on. |
-| 4 (39) | Hold it to show the pad bank and the knob bank in use over the screen (`akai-ring/help.qml`), cut out of the layout picture. Release it to hide the picture. A short tap (under 0.3 s) keeps the picture shown; tap again to hide it. Pad 4 of bank B (note 55) and of bank C (note 71) do the same. |
+| 4 (39) | Hold it to show the pad bank in use and the three knob banks over the screen (`akai-ring/help.qml`), cut out of the layout picture. The MPD218 sends no knob bank message, so the bank of the last turned knob is bright and the other two are dim. Release it to hide the picture. A short tap (under 0.3 s) keeps the picture shown; tap again to hide it. Pad 4 of bank B (note 55) and of bank C (note 71) do the same. |
 | 5 (40) | Cycle the workspace layout (`hypr-layout-cycle`). |
 | 9 (44) | Show or hide the Quake console terminal. |
 | 11 (46) | Hold it to open the window ring, turn knob 6, and release to focus the selected window. A short tap keeps the ring open; tap again to focus. |
@@ -122,7 +122,7 @@ It does not take mouse input or keyboard focus. There is no cancel action.
 | `bin/akai-focus` | Main script. It reads MIDI events with `aseqdump`, runs the actions and sets the pad lights. |
 | `akai-ring/shell.qml` | Quickshell overlay for the window ring. |
 | `docs/make-layout.py` | Writes `docs/layout.svg` (the knobs and the pads of each bank, like the MPD218 front panel). Run `python3 docs/make-layout.py` after you change a label. |
-| `akai-ring/help.qml` | Quickshell overlay that shows the pad bank and the knob bank in use while pad 4 is held or after a tap. `install.sh` cuts the pictures of the banks out of `docs/layout.svg`. |
+| `akai-ring/help.qml` | Quickshell overlay that shows the pad bank in use and the three knob banks while pad 4 is held or after a tap. `install.sh` cuts the pictures of the banks out of `docs/layout.svg`. |
 | `scripts/rex-terminal` | Opens the Rex Rune terminal for a window's directory (pad 13). |
 | `scripts/keyboard-layout-next` | Switches the keyboard layout, Swedish and English (pad 2). |
 | `scripts/superwhisper-follow-layout` | Sets the Superwhisper language to match the keyboard layout. |
