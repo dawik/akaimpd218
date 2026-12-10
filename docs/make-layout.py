@@ -19,7 +19,7 @@ PADS = {
           [("PREVIOUS", "media"), ("PLAY/PAUSE", "media"), ("NEXT", "media"), ("HELP", "sys")]],
     "C": [[None] * 4, [None] * 4, [None] * 4, [None, None, None, ("HELP", "sys")]],
 }
-# Knobs by the number printed on the MPD218: 1 and 2 are at the bottom, 5 and 6 at the top.
+# Knobs by the number printed on the MPD218: 1 and 2 are at the top, 5 and 6 at the bottom.
 KNOBS = {
     "A": {1: "Focus window|prev/next", 2: "Move window|prev/next", 3: "Workspace|active screen", 6: "Volume|ring: pick"},
     "B": {1: "Brightness", 4: "Prev / next|track", 5: "Volume", 6: "Mic volume"},
@@ -42,9 +42,9 @@ for r, bank in enumerate("ABC"):
     text(30, y0 - 12, f"Bank {bank}", 16, "#aaa", "start")
     out.append(f'<rect x="{KNOBS_X}" y="{y0}" width="240" height="{SIZE}" rx="14" fill="#0c0c0c"/>')
     out.append(f'<rect x="{PADS_X}" y="{y0}" width="{SIZE}" height="{SIZE}" rx="14" fill="#0c0c0c"/>')
-    for n in range(1, 7):  # knob n: column (n-1)%2, row (n-1)//2 counted from the bottom
+    for n in range(1, 7):  # knob n: column (n-1)%2, row (n-1)//2 counted from the top
         cx = KNOBS_X + 66 + (n - 1) % 2 * 108
-        cy = y0 + 352 - (n - 1) // 2 * 140
+        cy = y0 + 72 + (n - 1) // 2 * 140
         label = KNOBS[bank].get(n)
         edge, tick = ("#666", "#eee") if label else ("#333", "#444")
         out.append(f'<circle cx="{cx}" cy="{cy}" r="32" fill="#242424" stroke="{edge}" stroke-width="3"/>')

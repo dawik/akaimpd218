@@ -4,16 +4,16 @@
 <text x="30" y="78" font-size="16" fill="#aaa" text-anchor="start" font-weight="bold">Bank A</text>
 <rect x="30" y="90" width="240" height="452" rx="14" fill="#0c0c0c"/>
 <rect x="294" y="90" width="452" height="452" rx="14" fill="#0c0c0c"/>
-<circle cx="96" cy="442" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
-<circle cx="96" cy="442" r="22" fill="#171717"/>
-<line x1="96" y1="442" x2="107" y2="424" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
-<text x="96" y="496" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Focus window</text>
-<text x="96" y="510" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">prev/next</text>
-<circle cx="204" cy="442" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
-<circle cx="204" cy="442" r="22" fill="#171717"/>
-<line x1="204" y1="442" x2="215" y2="424" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
-<text x="204" y="496" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Move window</text>
-<text x="204" y="510" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">prev/next</text>
+<circle cx="96" cy="162" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
+<circle cx="96" cy="162" r="22" fill="#171717"/>
+<line x1="96" y1="162" x2="107" y2="144" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
+<text x="96" y="216" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Focus window</text>
+<text x="96" y="230" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">prev/next</text>
+<circle cx="204" cy="162" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
+<circle cx="204" cy="162" r="22" fill="#171717"/>
+<line x1="204" y1="162" x2="215" y2="144" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
+<text x="204" y="216" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Move window</text>
+<text x="204" y="230" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">prev/next</text>
 <circle cx="96" cy="302" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
 <circle cx="96" cy="302" r="22" fill="#171717"/>
 <line x1="96" y1="302" x2="107" y2="284" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
@@ -23,15 +23,15 @@
 <circle cx="204" cy="302" r="22" fill="#171717"/>
 <line x1="204" y1="302" x2="215" y2="284" stroke="#444" stroke-width="4" stroke-linecap="round"/>
 <text x="204" y="356" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold"></text>
-<circle cx="96" cy="162" r="32" fill="#242424" stroke="#333" stroke-width="3"/>
-<circle cx="96" cy="162" r="22" fill="#171717"/>
-<line x1="96" y1="162" x2="107" y2="144" stroke="#444" stroke-width="4" stroke-linecap="round"/>
-<text x="96" y="216" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold"></text>
-<circle cx="204" cy="162" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
-<circle cx="204" cy="162" r="22" fill="#171717"/>
-<line x1="204" y1="162" x2="215" y2="144" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
-<text x="204" y="216" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Volume</text>
-<text x="204" y="230" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">ring: pick</text>
+<circle cx="96" cy="442" r="32" fill="#242424" stroke="#333" stroke-width="3"/>
+<circle cx="96" cy="442" r="22" fill="#171717"/>
+<line x1="96" y1="442" x2="107" y2="424" stroke="#444" stroke-width="4" stroke-linecap="round"/>
+<text x="96" y="496" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold"></text>
+<circle cx="204" cy="442" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
+<circle cx="204" cy="442" r="22" fill="#171717"/>
+<line x1="204" y1="442" x2="215" y2="424" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
+<text x="204" y="496" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Volume</text>
+<text x="204" y="510" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">ring: pick</text>
 <rect x="310" y="106" width="96" height="96" rx="8" fill="#30a46c"/>
 <text x="358" y="159" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">TERM</text>
 <rect x="418" y="106" width="96" height="96" rx="8" fill="#30a46c"/>
@@ -62,14 +62,14 @@
 <text x="30" y="578" font-size="16" fill="#aaa" text-anchor="start" font-weight="bold">Bank B</text>
 <rect x="30" y="590" width="240" height="452" rx="14" fill="#0c0c0c"/>
 <rect x="294" y="590" width="452" height="452" rx="14" fill="#0c0c0c"/>
-<circle cx="96" cy="942" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
-<circle cx="96" cy="942" r="22" fill="#171717"/>
-<line x1="96" y1="942" x2="107" y2="924" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
-<text x="96" y="996" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Brightness</text>
-<circle cx="204" cy="942" r="32" fill="#242424" stroke="#333" stroke-width="3"/>
-<circle cx="204" cy="942" r="22" fill="#171717"/>
-<line x1="204" y1="942" x2="215" y2="924" stroke="#444" stroke-width="4" stroke-linecap="round"/>
-<text x="204" y="996" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold"></text>
+<circle cx="96" cy="662" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
+<circle cx="96" cy="662" r="22" fill="#171717"/>
+<line x1="96" y1="662" x2="107" y2="644" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
+<text x="96" y="716" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Brightness</text>
+<circle cx="204" cy="662" r="32" fill="#242424" stroke="#333" stroke-width="3"/>
+<circle cx="204" cy="662" r="22" fill="#171717"/>
+<line x1="204" y1="662" x2="215" y2="644" stroke="#444" stroke-width="4" stroke-linecap="round"/>
+<text x="204" y="716" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold"></text>
 <circle cx="96" cy="802" r="32" fill="#242424" stroke="#333" stroke-width="3"/>
 <circle cx="96" cy="802" r="22" fill="#171717"/>
 <line x1="96" y1="802" x2="107" y2="784" stroke="#444" stroke-width="4" stroke-linecap="round"/>
@@ -79,14 +79,14 @@
 <line x1="204" y1="802" x2="215" y2="784" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
 <text x="204" y="856" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Prev / next</text>
 <text x="204" y="870" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">track</text>
-<circle cx="96" cy="662" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
-<circle cx="96" cy="662" r="22" fill="#171717"/>
-<line x1="96" y1="662" x2="107" y2="644" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
-<text x="96" y="716" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Volume</text>
-<circle cx="204" cy="662" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
-<circle cx="204" cy="662" r="22" fill="#171717"/>
-<line x1="204" y1="662" x2="215" y2="644" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
-<text x="204" y="716" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Mic volume</text>
+<circle cx="96" cy="942" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
+<circle cx="96" cy="942" r="22" fill="#171717"/>
+<line x1="96" y1="942" x2="107" y2="924" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
+<text x="96" y="996" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Volume</text>
+<circle cx="204" cy="942" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
+<circle cx="204" cy="942" r="22" fill="#171717"/>
+<line x1="204" y1="942" x2="215" y2="924" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
+<text x="204" y="996" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Mic volume</text>
 <rect x="310" y="606" width="96" height="96" rx="8" fill="#222"/>
 <rect x="418" y="606" width="96" height="96" rx="8" fill="#222"/>
 <rect x="526" y="606" width="96" height="96" rx="8" fill="#222"/>
@@ -118,16 +118,16 @@
 <text x="30" y="1078" font-size="16" fill="#aaa" text-anchor="start" font-weight="bold">Bank C</text>
 <rect x="30" y="1090" width="240" height="452" rx="14" fill="#0c0c0c"/>
 <rect x="294" y="1090" width="452" height="452" rx="14" fill="#0c0c0c"/>
-<circle cx="96" cy="1442" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
-<circle cx="96" cy="1442" r="22" fill="#171717"/>
-<line x1="96" y1="1442" x2="107" y2="1424" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
-<text x="96" y="1496" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Move window</text>
-<text x="96" y="1510" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">up/down</text>
-<circle cx="204" cy="1442" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
-<circle cx="204" cy="1442" r="22" fill="#171717"/>
-<line x1="204" y1="1442" x2="215" y2="1424" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
-<text x="204" y="1496" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Move window</text>
-<text x="204" y="1510" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">left/right</text>
+<circle cx="96" cy="1162" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
+<circle cx="96" cy="1162" r="22" fill="#171717"/>
+<line x1="96" y1="1162" x2="107" y2="1144" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
+<text x="96" y="1216" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Move window</text>
+<text x="96" y="1230" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">up/down</text>
+<circle cx="204" cy="1162" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
+<circle cx="204" cy="1162" r="22" fill="#171717"/>
+<line x1="204" y1="1162" x2="215" y2="1144" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
+<text x="204" y="1216" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Move window</text>
+<text x="204" y="1230" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">left/right</text>
 <circle cx="96" cy="1302" r="32" fill="#242424" stroke="#333" stroke-width="3"/>
 <circle cx="96" cy="1302" r="22" fill="#171717"/>
 <line x1="96" y1="1302" x2="107" y2="1284" stroke="#444" stroke-width="4" stroke-linecap="round"/>
@@ -136,14 +136,14 @@
 <circle cx="204" cy="1302" r="22" fill="#171717"/>
 <line x1="204" y1="1302" x2="215" y2="1284" stroke="#444" stroke-width="4" stroke-linecap="round"/>
 <text x="204" y="1356" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold"></text>
-<circle cx="96" cy="1162" r="32" fill="#242424" stroke="#333" stroke-width="3"/>
-<circle cx="96" cy="1162" r="22" fill="#171717"/>
-<line x1="96" y1="1162" x2="107" y2="1144" stroke="#444" stroke-width="4" stroke-linecap="round"/>
-<text x="96" y="1216" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold"></text>
-<circle cx="204" cy="1162" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
-<circle cx="204" cy="1162" r="22" fill="#171717"/>
-<line x1="204" y1="1162" x2="215" y2="1144" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
-<text x="204" y="1216" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Window ring</text>
+<circle cx="96" cy="1442" r="32" fill="#242424" stroke="#333" stroke-width="3"/>
+<circle cx="96" cy="1442" r="22" fill="#171717"/>
+<line x1="96" y1="1442" x2="107" y2="1424" stroke="#444" stroke-width="4" stroke-linecap="round"/>
+<text x="96" y="1496" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold"></text>
+<circle cx="204" cy="1442" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
+<circle cx="204" cy="1442" r="22" fill="#171717"/>
+<line x1="204" y1="1442" x2="215" y2="1424" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
+<text x="204" y="1496" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Window ring</text>
 <rect x="310" y="1106" width="96" height="96" rx="8" fill="#222"/>
 <rect x="418" y="1106" width="96" height="96" rx="8" fill="#222"/>
 <rect x="526" y="1106" width="96" height="96" rx="8" fill="#222"/>
