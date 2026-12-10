@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1028 622" width="1028" height="622" font-family="sans-serif">
-<rect width="1028" height="622" fill="#161616"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1504 652" width="1504" height="652" font-family="sans-serif">
+<rect width="1504" height="652" fill="#161616"/>
 <text x="30" y="40" font-size="26" fill="#eee" text-anchor="start" font-weight="bold">Akai MPD218 layout</text>
 <text x="30" y="78" font-size="16" fill="#aaa" text-anchor="start" font-weight="bold">Knob bank A</text>
 <rect x="30" y="90" width="240" height="452" rx="14" fill="#0c0c0c"/>
@@ -60,7 +60,7 @@
 <circle cx="456" cy="442" r="22" fill="#171717"/>
 <line x1="456" y1="442" x2="467" y2="424" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
 <text x="456" y="496" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Volume</text>
-<text x="546" y="78" font-size="16" fill="#aaa" text-anchor="start" font-weight="bold">Pads</text>
+<text x="546" y="78" font-size="16" fill="#aaa" text-anchor="start" font-weight="bold">Pad bank A</text>
 <rect x="546" y="90" width="452" height="452" rx="14" fill="#0c0c0c"/>
 <rect x="562" y="106" width="96" height="96" rx="8" fill="#30a46c"/>
 <text x="610" y="159.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">TERM</text>
@@ -95,6 +95,38 @@
 <text x="826" y="483.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">ENTER</text>
 <rect x="886" y="430" width="96" height="96" rx="8" fill="#8e4ec6"/>
 <text x="934" y="483.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">HELP</text>
+<text x="1022" y="78" font-size="16" fill="#aaa" text-anchor="start" font-weight="bold">Pad bank B</text>
+<rect x="1022" y="90" width="452" height="452" rx="14" fill="#0c0c0c"/>
+<rect x="1038" y="106" width="96" height="96" rx="8" fill="#12a594"/>
+<text x="1086" y="159.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">TEST</text>
+<rect x="1146" y="106" width="96" height="96" rx="8" fill="#12a594"/>
+<text x="1194" y="159.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">DIFF</text>
+<rect x="1254" y="106" width="96" height="96" rx="8" fill="#12a594"/>
+<text x="1302" y="159.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">COMMIT x2</text>
+<rect x="1362" y="106" width="96" height="96" rx="8" fill="#12a594"/>
+<text x="1410" y="159.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">PUSH x2</text>
+<rect x="1038" y="214" width="96" height="96" rx="8" fill="#8e4ec6"/>
+<text x="1086" y="267.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">SCROLL UP</text>
+<rect x="1146" y="214" width="96" height="96" rx="8" fill="#8e4ec6"/>
+<text x="1194" y="267.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">SCROLL DOWN</text>
+<rect x="1254" y="214" width="96" height="96" rx="8" fill="#222"/>
+<rect x="1362" y="214" width="96" height="96" rx="8" fill="#222"/>
+<rect x="1038" y="322" width="96" height="96" rx="8" fill="#12a594"/>
+<text x="1086" y="375.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">NEW</text>
+<rect x="1146" y="322" width="96" height="96" rx="8" fill="#12a594"/>
+<text x="1194" y="375.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">COMPACT</text>
+<rect x="1254" y="322" width="96" height="96" rx="8" fill="#12a594"/>
+<text x="1302" y="375.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">CONTINUE</text>
+<rect x="1362" y="322" width="96" height="96" rx="8" fill="#3e63dd"/>
+<text x="1410" y="375.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">STOP</text>
+<rect x="1038" y="430" width="96" height="96" rx="8" fill="#e5484d"/>
+<text x="1086" y="483.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">TALK+SEND</text>
+<rect x="1146" y="430" width="96" height="96" rx="8" fill="#12a594"/>
+<text x="1194" y="483.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">YES</text>
+<rect x="1254" y="430" width="96" height="96" rx="8" fill="#12a594"/>
+<text x="1302" y="483.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">NO</text>
+<rect x="1362" y="430" width="96" height="96" rx="8" fill="#8e4ec6"/>
+<text x="1410" y="483.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">HELP</text>
 <rect x="30" y="562" width="20" height="20" rx="5" fill="#e5484d"/>
 <text x="58" y="577" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">Voice</text>
 <rect x="230" y="562" width="20" height="20" rx="5" fill="#3e63dd"/>
@@ -105,6 +137,8 @@
 <text x="58" y="607" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">Media and audio</text>
 <rect x="230" y="592" width="20" height="20" rx="5" fill="#8e4ec6"/>
 <text x="258" y="607" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">System</text>
-<rect x="430" y="592" width="20" height="20" rx="5" fill="#222"/>
-<text x="458" y="607" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">Not used</text>
+<rect x="430" y="592" width="20" height="20" rx="5" fill="#12a594"/>
+<text x="458" y="607" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">Agent</text>
+<rect x="30" y="622" width="20" height="20" rx="5" fill="#222"/>
+<text x="58" y="637" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">Not used</text>
 </svg>

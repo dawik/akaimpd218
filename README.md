@@ -7,8 +7,8 @@ A small bash script reads the MIDI events and sends commands to Hyprland.
 
 ![MPD218 layout](docs/layout.svg)
 
-The MPD218 has 3 pad banks (PAD BANK button) and 3 knob banks (KNOB BANK button). This project uses pad bank A and knob banks A and B only.
-Pad notes (channel 10): bank A 36-51. Pad 1 is at the bottom left. Pads of the other banks do nothing.
+The MPD218 has 3 pad banks (PAD BANK button) and 3 knob banks (KNOB BANK button). This project uses pad banks A and B and knob banks A and B only.
+Pad notes (channel 10): bank A 36-51, bank B 52-67. Pad 1 is at the bottom left. Pads of bank C do nothing.
 Knob controllers (CC): bank A 3, 9, 12, 13, 14, 15. Bank B 16-21. The CC numbers of bank B are [INFERENCE] from the MPD218 default preset: check them with `aseqdump -p MPD218`. Bank C (22-27) is not used.
 
 Ergonomics:
@@ -18,7 +18,7 @@ Ergonomics:
 - The close pad needs a double tap, because you cannot undo it.
 - Knob 6 is the volume in bank A. While the window ring is open, it picks a window instead. Knob 6 of bank B is also the volume.
 
-### Pads
+### Pads, bank A
 
 ```
 | 13 TERM      | 14 BROWSER   | 15 DISCORD   | 16 SPOTIFY   |
@@ -44,6 +44,30 @@ Ergonomics:
 | 13 (48) | Open a terminal in the directory of the focused window. |
 | 14, 16 (49, 51) | Focus the browser or Spotify, or start it. |
 | 15 (50) | Focus Discord, or start it. If Discord is already focused, focus irssi (the window with class `irssi-nas`). Press it again from irssi to go back to Discord. |
+
+### Pads, bank B (agent)
+
+Press PAD BANK on the MPD218 to select bank B. The pads send keys or text to the focused window, for example an agent in a terminal.
+
+```
+| 13 TEST      | 14 DIFF      | 15 COMMIT x2 | 16 PUSH x2   |
+| 9 SCROLL UP  | 10 SCROLL DN | 11 -         | 12 -         |
+| 5 NEW        | 6 COMPACT    | 7 CONTINUE   | 8 STOP       |
+| 1 TALK+SEND  | 2 YES        | 3 NO         | 4 HELP       |
+```
+
+| Pad (note) | Action |
+| --- | --- |
+| 1 (52) | Push to talk like pad 1 of bank A, but it always presses Enter after the paste. |
+| 2, 3 (53, 54) | Type `y` or `n`. |
+| 4 (55) | Same as pad 4 of bank A (the help picture). |
+| 5, 6, 7 (56, 57, 58) | Type `/new`, `/compact` or `continue`, then Enter. |
+| 8 (59) | Press Escape. |
+| 9, 10 (60, 61) | Press Shift+Page Up or Shift+Page Down. Whether your terminal scrolls with these keys is [INFERENCE]: not tested. |
+| 13, 14 (64, 65) | Type "run the tests and fix any failures" or "show the git diff and summarize it", then Enter. |
+| 15, 16 (66, 67) | Double tap (within 0.5 s) to type "commit the changes" or "push the commits", then Enter. |
+
+The keys go to the window that has focus. If the wrong window has focus, the text goes there.
 
 ### Knobs
 
@@ -140,7 +164,7 @@ After you change a file in this repository, run `./install.sh` again and restart
 
 ## Pad banks
 
-Use pad bank A on the device. The pads of the other banks do nothing. See Layout above.
+Use pad bank A or B on the device. The pads of bank C do nothing. The computer cannot select a bank: press PAD BANK. See Layout above.
 
 ## Pad lights
 
@@ -152,7 +176,7 @@ You cannot change the color or the brightness. The knobs have no lights.
 | Pad on | Note on, note 36 to 51, any velocity above 0 |
 | Pad off | Note off, same note |
 
-Test results for pads 13 to 16 (pads 1 to 12 were not tested):
+Test results for pads 13 to 16 of bank A (the other pads were not tested):
 - All four pads lit red.
 - Velocities 127, 96, 64 and 1 gave the same brightness.
 
@@ -167,11 +191,11 @@ The pad lights show state (`lights_sync` in `bin/akai-focus`). Pads that have no
 
 | Pad | Lit when |
 | --- | --- |
-| Pad 1 | Dictation is recording (you hold the pad) |
+| Pad 1 (A and B) | Dictation is recording (you hold the pad) |
 | Pad 2 | The language is Swedish |
 | Pad 3 | "Enter after dictation" is on |
-| Pad 14, 15, 16 | A browser, Discord or Spotify window is open |
-| Pad 10 | A media player is playing |
+| Pad 14, 15, 16 (A) | A browser, Discord or Spotify window is open |
+| Pad 10 (A) | A media player is playing |
 | All other used pads | Always |
 
 A background loop checks the state every 2 seconds. Pad presses update the lights at once.
@@ -187,5 +211,5 @@ Add the number to the `case` statements in `bin/akai-focus`.
 
 - The script waits for the MPD218. If it is not connected, the script tries again every 2 seconds.
 - The ring does not follow the Omarchy theme.
-- Bank B pads 12 to 15, and the knobs 2 and 3 of bank B, are not used.
+- Pads 11 and 12 of bank B are not used. Knob bank B has no agent function. Bank B pad keys go to whichever window has focus.
 - The pad lights are red only, with no brightness control.

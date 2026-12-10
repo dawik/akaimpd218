@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes docs/layout.svg: the two knob banks (left) and the pads (right) like the MPD218 front panel.
+"""Writes docs/layout.svg: the two knob banks (left) and the two pad banks (right) like the MPD218 front panel.
 Run it from the repository root: python3 docs/make-layout.py
 docs/make-images.sh cuts the single panels out of the picture with the fixed positions below (TOP, KNOBS_X, PADS_X, SIZE).
 It fails when the pads below differ from the pads that bin/akai-focus handles."""
@@ -7,18 +7,22 @@ import re
 import sys
 from html import escape
 
-COLORS = dict(voice="#e5484d", win="#3e63dd", app="#30a46c", media="#f5a524", sys="#8e4ec6", off="#222")
-NAMES = dict(voice="Voice", win="Windows", app="Apps", media="Media and audio", sys="System", off="Not used")
+COLORS = dict(voice="#e5484d", win="#3e63dd", app="#30a46c", media="#f5a524", sys="#8e4ec6", agent="#12a594", off="#222")
+NAMES = dict(voice="Voice", win="Windows", app="Apps", media="Media and audio", sys="System", agent="Agent", off="Not used")
 
 # Pads from the top row (pads 13-16) to the bottom row (pads 1-4); None = not used.
-PADS = [[("TERM", "app"), ("BROWSER", "app"), ("DISCORD|IRSSI", "app"), ("SPOTIFY", "app")],
-        [("PREVIOUS", "media"), ("PLAY/PAUSE", "media"), ("NEXT", "media"), ("CLOSE x2", "win")],
-        [("QUAKE", "win"), ("LAYOUT", "win"), ("BACKGROUND", "sys"), ("RING", "win")],
-        [("TALK", "voice"), ("LANG", "voice"), ("ENTER", "voice"), ("HELP", "sys")]]
-# Compare the pads above with the notes in the pad-press case of bin/akai-focus.
+PADS = {"A": [[("TERM", "app"), ("BROWSER", "app"), ("DISCORD|IRSSI", "app"), ("SPOTIFY", "app")],
+              [("PREVIOUS", "media"), ("PLAY/PAUSE", "media"), ("NEXT", "media"), ("CLOSE x2", "win")],
+              [("QUAKE", "win"), ("LAYOUT", "win"), ("BACKGROUND", "sys"), ("RING", "win")],
+              [("TALK", "voice"), ("LANG", "voice"), ("ENTER", "voice"), ("HELP", "sys")]],
+        "B": [[("TEST", "agent"), ("DIFF", "agent"), ("COMMIT x2", "agent"), ("PUSH x2", "agent")],
+              [("SCROLL UP", "sys"), ("SCROLL DOWN", "sys"), None, None],
+              [("NEW", "agent"), ("COMPACT", "agent"), ("CONTINUE", "agent"), ("STOP", "win")],
+              [("TALK+SEND", "voice"), ("YES", "agent"), ("NO", "agent"), ("HELP", "sys")]]}
+# Pad bank A is notes 36-51, pad bank B is notes 52-67. Compare the pads above with the notes in the pad-press case of bin/akai-focus.
 press = open("bin/akai-focus").read().split("$kind == on", 1)[1].split("esac", 1)[0]
 handled = {int(n) for arm in re.findall(r"^\s+([0-9|]+)\)", press, re.M) for n in arm.split("|")}
-shown = {36 + (3 - r) * 4 + c for r, row in enumerate(PADS) for c, p in enumerate(row) if p}
+shown = {first + (3 - r) * 4 + c for bank, first in (("A", 36), ("B", 52)) for r, row in enumerate(PADS[bank]) for c, p in enumerate(row) if p}
 if handled != shown:
     sys.exit(f"bin/akai-focus and PADS differ. Only in akai-focus: {sorted(handled - shown)}. Only in PADS: {sorted(shown - handled)}.")
 # Knobs by the number printed on the MPD218: 1 and 2 are at the top, 5 and 6 at the bottom.
@@ -29,8 +33,8 @@ KNOBS = {
 
 TOP, SIZE = 90, 452  # first row y, panel size
 KNOBS_X = {"A": 30, "B": 282}  # the knob panels are 240 wide with a gap of 12
-PADS_X = 546
-W, H = PADS_X + SIZE + 30, TOP + SIZE + 80
+PADS_X = {"A": 546, "B": 1022}  # the pad panels are 452 wide with a gap of 24
+W, H = PADS_X["B"] + SIZE + 30, TOP + SIZE + 110
 out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="sans-serif">',
        f'<rect width="{W}" height="{H}" fill="#161616"/>']
 
@@ -53,15 +57,16 @@ for bank, kx in KNOBS_X.items():
         out.append(f'<line x1="{cx}" y1="{cy}" x2="{cx + 11}" y2="{cy - 18}" stroke="{tick}" stroke-width="4" stroke-linecap="round"/>')
         for i, line in enumerate((label or "").split("|")):
             text(cx, cy + 54 + i * 14, line, 11)
-text(PADS_X, TOP - 12, "Pads", 16, "#aaa", "start")
-out.append(f'<rect x="{PADS_X}" y="{TOP}" width="{SIZE}" height="{SIZE}" rx="14" fill="#0c0c0c"/>')
-for row, pads in enumerate(PADS):
-    for col, pad in enumerate(pads):
-        x, y = PADS_X + 16 + col * 108, TOP + 16 + row * 108
-        fill = COLORS[pad[1]] if pad else "#222"
-        out.append(f'<rect x="{x}" y="{y}" width="96" height="96" rx="8" fill="{fill}"/>')
-        for i, line in enumerate(pad[0].split("|") if pad else []):
-            text(x + 48, y + 53 + (i - (pad[0].count("|")) / 2) * 16, line, 12 if len(line) <= 9 else 11)
+for bank, px in PADS_X.items():
+    text(px, TOP - 12, f"Pad bank {bank}", 16, "#aaa", "start")
+    out.append(f'<rect x="{px}" y="{TOP}" width="{SIZE}" height="{SIZE}" rx="14" fill="#0c0c0c"/>')
+    for row, pads in enumerate(PADS[bank]):
+        for col, pad in enumerate(pads):
+            x, y = px + 16 + col * 108, TOP + 16 + row * 108
+            fill = COLORS[pad[1]] if pad else "#222"
+            out.append(f'<rect x="{x}" y="{y}" width="96" height="96" rx="8" fill="{fill}"/>')
+            for i, line in enumerate(pad[0].split("|") if pad else []):
+                text(x + 48, y + 53 + (i - (pad[0].count("|")) / 2) * 16, line, 12 if len(line) <= 9 else 11)
 ly = TOP + SIZE + 20
 for i, (k, v) in enumerate(NAMES.items()):
     x, y = 30 + i % 3 * 200, ly + i // 3 * 30
