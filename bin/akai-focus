@@ -235,6 +235,15 @@ theme_step() {
   ) 9>"${XDG_RUNTIME_DIR:-/tmp}/akai-theme.lock" &
 }
 
+# bg_next: show the next background and its name (the file name without the extension) in the OSD.
+bg_next() {
+  local f
+  omarchy-theme-bg-next >/dev/null 2>&1
+  f=$(readlink ~/.local/state/omarchy/current/background) || return
+  f=${f##*/}
+  omarchy-osd -i "󰋩" -m "${f%.*}"
+}
+
 help_start
 lights_poll &
 trap 'kill $! 2>/dev/null; pkill -f akai-ring/help.qml' EXIT
@@ -256,7 +265,7 @@ while true; do
         39) help_press ;; # pad 4: hold to show the knob banks and the pads, or tap to keep them shown (tap again to hide)
         40) hyprctl dispatch 'hl.dsp.workspace.toggle_special("qconsole")' >/dev/null & ;; # Quake console
         41) hypr-layout-cycle >/dev/null 2>&1 & ;;
-        42) omarchy-theme-bg-next >/dev/null 2>&1 & ;;
+        42) bg_next & ;;
         43) ring_press ;; # pad 8, under pad 12 (close)
         44) omarchy-shell media previous >/dev/null 2>&1 & ;;
         45) omarchy-shell media playPause >/dev/null 2>&1 & ;;
