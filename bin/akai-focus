@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# MPD218 layout (see README). Pad banks: A work, B media and system (C is free). Knob banks: A navigate, B audio and display.
+# MPD218 layout (see README). One pad bank (A, notes 36-51). Knob banks: A navigate, B audio and display.
 # Knob bank A CC 3 9 12 13 14 15, bank B CC 16-21 (the same knob position keeps the same job type). Knob bank C is not used.
 # Pad lights follow state (lights_sync).
 STEP=7 # knob clicks per move
@@ -49,7 +49,7 @@ move_step() {
   fi
 }
 
-# Pad 11 opens a ring of windows (~/.config/akai-ring/shell.qml), knob 6 (CC15) picks.
+# Pad 8 opens a ring of windows (~/.config/akai-ring/shell.qml), knob 6 (CC15) picks.
 ring_dir=${XDG_RUNTIME_DIR:-/tmp}/akai-ring
 ring_pid=
 ring_open() {
@@ -69,7 +69,7 @@ ring_focus() {
   kill "$ring_pid"; ring_pid=
   hyprctl dispatch "hl.dsp.focus({ window = \"address:$addr\" })" >/dev/null
 }
-# Pad 11: hold it, turn knob 6, release to focus. A short tap keeps the ring open; tap again to focus.
+# Pad 8: hold it, turn knob 6, release to focus. A short tap keeps the ring open; tap again to focus.
 ring_tap=1 ring_t0=0
 ring_press() {
   if ring_alive; then ring_focus; ring_tap=1 # this press closed the ring: ignore its release
@@ -96,14 +96,13 @@ ring_close_selected() {
   echo $(( sel >= n ? n - 1 : sel )) > "$ring_dir/sel"
 }
 
-# Pad 4 of each pad bank (notes 39, 55, 71) shows the pad bank (from the note) and the knob bank (the bank of the last
-# turned knob, or none) that are in use. Hold it to show them while held. A short tap (under 0.3 s) keeps them shown; tap again to hide.
+# Pad 4 (note 39) shows the knob banks and the pads; the bank of the last turned knob (or none) is bright. Hold it to show them while held. A short tap (under 0.3 s) keeps them shown; tap again to hide.
 knob_bank=0 help_pid= help_t0=0 help_tap=1
 help_alive() { [[ -n $help_pid ]] && kill -0 "$help_pid" 2>/dev/null; }
 help_press() {
   if help_alive; then kill "$help_pid"; help_tap=1 # this press hides it: ignore its release
   else
-    echo "$1 $knob_bank" > "${XDG_RUNTIME_DIR:-/tmp}/akai-bank"
+    echo "$knob_bank" > "${XDG_RUNTIME_DIR:-/tmp}/akai-bank"
     pkill -f akai-ring/help.qml # a lost release must not leave an old picture
     quickshell -n -p ~/.config/akai-ring/help.qml >/dev/null 2>&1 &
     help_pid=$! help_tap=0 help_t0=${EPOCHREALTIME/./}
@@ -116,10 +115,10 @@ help_release() {
 
 # Live pad lights (red, on/off only). Pads in $stateless are always lit and go dark while pressed. The others are lit while active:
 #   A1 dictating, A2 Swedish, A3 enter after dictation on, A14-16 browser/Discord/Spotify open,
-#   B2 playing.
+#   pad 10 playing.
 # lights_sync sets all of them.
 rt=${XDG_RUNTIME_DIR:-/tmp}
-stateless=" 39 40 44 46 47 48 52 54 55 62 67 71 "
+stateless=" 39 40 41 42 43 44 46 47 48 "
 lights_sync() {
   local port clients on=$stateless msg= n
   port=$(amidi -l | awk '/MPD218/ {print $2; exit}')
@@ -133,8 +132,8 @@ lights_sync() {
   [[ $clients == *Spotify* ]] && on+="51 "
   busctl --user list --no-legend | awk '/org.mpris.MediaPlayer2/ {print $1}' |
     while read -r name; do busctl --user get-property "$name" /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player PlaybackStatus; done |
-    grep -q Playing && on+="53 "
-  for n in {36..67} 71; do
+    grep -q Playing && on+="45 "
+  for n in {36..51}; do
     if [[ $on == *" $n "* || $on == "$n "* || $on == *" $n" ]]; then msg+=$(printf '99 %02X 7F ' "$n"); else msg+=$(printf '89 %02X 00 ' "$n"); fi
   done
   amidi -p "$port" -S "$msg"
@@ -232,17 +231,14 @@ while true; do
             superwhisper start >/dev/null 2>&1 & ;;
         38) klim-dictate toggle enter >/dev/null 2>&1 & ;; # the bar's "enter after dictation" setting
         37) keyboard-layout-next >/dev/null 2>&1 & ;; # same as Alt+Right Shift: sv <-> en
-        39) help_press 1 ;; # pad 4 of each bank: hold to show the banks in use, or tap to keep them shown (tap again to hide)
-        55) help_press 2 ;;
-        71) help_press 3 ;;
-        40) hypr-layout-cycle >/dev/null 2>&1 & ;;
-        44) hyprctl dispatch 'hl.dsp.workspace.toggle_special("qconsole")' >/dev/null & ;; # Quake console
-        52) omarchy-shell media previous >/dev/null 2>&1 & ;; # bank B
-        53) omarchy-shell media playPause >/dev/null 2>&1 & ;;
-        54) omarchy-shell media next >/dev/null 2>&1 & ;;
-        62) omarchy-theme-bg-next >/dev/null 2>&1 & ;;
-        67) omarchy-launch-screensaver force >/dev/null 2>&1 & ;; # bank B, top right
-        46) ring_press ;;
+        39) help_press ;; # pad 4: hold to show the knob banks and the pads, or tap to keep them shown (tap again to hide)
+        40) hyprctl dispatch 'hl.dsp.workspace.toggle_special("qconsole")' >/dev/null & ;; # Quake console
+        41) hypr-layout-cycle >/dev/null 2>&1 & ;;
+        42) omarchy-theme-bg-next >/dev/null 2>&1 & ;;
+        43) ring_press ;; # pad 8, under pad 12 (close)
+        44) omarchy-shell media previous >/dev/null 2>&1 & ;;
+        45) omarchy-shell media playPause >/dev/null 2>&1 & ;;
+        46) omarchy-shell media next >/dev/null 2>&1 & ;;
         47) now=${EPOCHREALTIME/./} # microseconds; a second tap within 0.5 s closes
             if (( now - ${tap:-0} < 500000 )); then
               tap=0
@@ -259,8 +255,8 @@ while true; do
     if [[ $ev == Note && $kind == off ]]; then
       case ${cc%,} in
         36) rm -f "$rt/akai-dictating"; pad_set 36 off; dictation_stop & ;;
-        46) ring_release ;;
-        39|55|71) help_release ;;
+        43) ring_release ;;
+        39) help_release ;;
       esac
       (sleep 0.3; lights_sync) & # let the action change its state first
       continue

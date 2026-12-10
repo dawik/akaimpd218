@@ -7,23 +7,23 @@ A small bash script reads the MIDI events and sends commands to Hyprland.
 
 ![MPD218 layout](docs/layout.svg)
 
-The MPD218 has 3 pad banks (PAD BANK button) and 3 knob banks (KNOB BANK button). This project uses knob banks A and B only.
-Pad notes (channel 10): bank A 36-51, bank B 52-67, bank C 68-83. Pad 1 is at the bottom left.
+The MPD218 has 3 pad banks (PAD BANK button) and 3 knob banks (KNOB BANK button). This project uses pad bank A and knob banks A and B only.
+Pad notes (channel 10): bank A 36-51. Pad 1 is at the bottom left. Pads of the other banks do nothing.
 Knob controllers (CC): bank A 3, 9, 12, 13, 14, 15. Bank B 16-21. The CC numbers of bank B are [INFERENCE] from the MPD218 default preset: check them with `aseqdump -p MPD218`. Bank C (22-27) is not used.
 
 Ergonomics:
-- The keys that you use most are in bank A and in the bottom row. Push to talk is pad 1, in the corner.
-- Pairs sit next to each other (volume down and up, previous and next track).
-- Hold the ring pad (pad 11) with your right hand and turn knob 6 with your left hand.
-- Bank A pads that cannot be undone (close window, pad 12) need a double tap. Screensaver is in the far corner of bank B.
+- Push to talk is pad 1, in the corner.
+- Previous, play/pause and next sit next to each other (pads 9, 10, 11).
+- Hold the ring pad (pad 8) with your right hand and turn knob 6 with your left hand. The close pad (pad 12) is above it.
+- The close pad needs a double tap, because you cannot undo it.
 - Knob 6 is the volume in bank A. While the window ring is open, it picks a window instead. Knob 5 of bank B is also the volume.
 
-### Pad bank A: work
+### Pads
 
 ```
 | 13 TERM      | 14 BROWSER   | 15 DISCORD   | 16 SPOTIFY   |
-| 9 QUAKE      | 10 -         | 11 RING      | 12 CLOSE     |
-| 5 LAYOUT     | 6 -          | 7 -          | 8 -          |
+| 9 PREVIOUS   | 10 PLAY/PAUSE| 11 NEXT      | 12 CLOSE     |
+| 5 QUAKE      | 6 LAYOUT     | 7 BACKGROUND | 8 RING       |
 | 1 TALK       | 2 LANG       | 3 ENTER      | 4 HELP       |
 ```
 
@@ -32,31 +32,17 @@ Ergonomics:
 | 1 (36) | Push to talk. Hold it to dictate with Superwhisper, release it to stop and paste. It presses Enter after the paste when the "enter" setting is on. |
 | 2 (37) | Switch between Swedish and English (`keyboard-layout-next`). |
 | 3 (38) | Turn "enter after dictation" on or off. Lit while on. |
-| 4 (39) | Hold it to show the pad bank in use and the two knob banks over the screen (`akai-ring/help.qml`), cut out of the layout picture. The MPD218 sends no knob bank message, so the bank of the last turned knob is bright and the other is dim. Release it to hide the picture. A short tap (under 0.3 s) keeps the picture shown; tap again to hide it. Pad 4 of bank B (note 55) and of bank C (note 71) do the same. |
-| 5 (40) | Cycle the workspace layout (`hypr-layout-cycle`). |
-| 9 (44) | Show or hide the Quake console terminal. |
-| 11 (46) | Hold it to open the window ring, turn knob 6, and release to focus the selected window. A short tap keeps the ring open; tap again to focus. |
+| 4 (39) | Hold it to show the two knob banks and the pads over the screen (`akai-ring/help.qml`), cut out of the layout picture. The MPD218 sends no knob bank message, so the bank of the last turned knob is bright and the other is dim. Release it to hide the picture. A short tap (under 0.3 s) keeps the picture shown; tap again to hide it. |
+| 5 (40) | Show or hide the Quake console terminal. |
+| 6 (41) | Cycle the workspace layout (`hypr-layout-cycle`). |
+| 7 (42) | Show the next background. |
+| 8 (43) | Hold it to open the window ring, turn knob 6, and release to focus the selected window. A short tap keeps the ring open; tap again to focus. |
+| 9 (44) | Previous track. |
+| 10 (45) | Play or pause. Lit while a media player plays. |
+| 11 (46) | Next track. |
 | 12 (47) | Double tap (within 0.5 s) to close the focused window. When the ring is open, it closes the selected window. |
 | 13 (48) | Open a terminal in the directory of the focused window. |
 | 14, 15, 16 (49-51) | Focus the browser, Discord or Spotify, or start it. |
-
-### Pad bank B: media and system
-
-```
-| 13          | 14          | 15          | 16 SCREENSAVER |
-| 9 -        | 10 -        | 11 BACKGROUND | 12           |
-| 5 -        | 6 -         | 7 -         | 8 -           |
-| 1 PREVIOUS  | 2 PLAY/PAUSE| 3 NEXT      | 4 HELP         |
-```
-
-Pad 11 (note 62) shows the next background.
-Pad 16 (note 67) starts the screensaver.
-Pad 4 (note 55) shows the banks in use (hold, or tap to keep them shown).
-Pad 2 is lit while a media player plays.
-
-### Pad bank C
-
-Pad 4 (note 71) shows the banks in use (hold, or tap to keep them shown). The other pads (notes 68-83) are not used yet.
 
 ### Knobs
 
@@ -106,9 +92,9 @@ Each screen owns a block of 10 workspaces. Knob 3 stays inside the block of the 
               +----------+
 ```
 
-1. Hold pad 11. A ring of all open windows appears on the focused screen.
+1. Hold pad 8. A ring of all open windows appears on the focused screen.
 2. Turn knob 6 to select a window. The selected tile is larger and has a blue border.
-3. Release pad 11 to focus the selected window. If you release it within 0.3 s, the ring stays open. Press pad 11 again to focus.
+3. Release pad 8 to focus the selected window. If you release it within 0.3 s, the ring stays open. Press pad 8 again to focus.
 4. Double tap pad 12 to close the selected window. The ring stays open.
 
 The ring shows windows, not applications.
@@ -121,9 +107,9 @@ It does not take mouse input or keyboard focus. There is no cancel action.
 | --- | --- |
 | `bin/akai-focus` | Main script. It reads MIDI events with `aseqdump`, runs the actions and sets the pad lights. |
 | `akai-ring/shell.qml` | Quickshell overlay for the window ring. |
-| `docs/make-layout.py` | Writes `docs/layout.svg` (the knobs and the pads of each bank, like the MPD218 front panel). It fails when the pads differ from the pads that `bin/akai-focus` handles. |
-| `docs/make-images.sh` | Runs `make-layout.py`, then cuts the pictures of the banks for the overlay out of `docs/layout.svg` into `~/.config/akai-ring`. `install.sh` runs it. Run it after you change a pad, a knob, or a label. |
-| `akai-ring/help.qml` | Quickshell overlay that shows the pad bank in use and the two knob banks while pad 4 is held or after a tap. `docs/make-images.sh` cuts the pictures of the banks out of `docs/layout.svg`. |
+| `docs/make-layout.py` | Writes `docs/layout.svg` (the two knob banks and the pads, like the MPD218 front panel). It fails when the pads differ from the pads that `bin/akai-focus` handles. |
+| `docs/make-images.sh` | Runs `make-layout.py`, then cuts the pictures of the panels for the overlay out of `docs/layout.svg` into `~/.config/akai-ring`. `install.sh` runs it. Run it after you change a pad, a knob, or a label. |
+| `akai-ring/help.qml` | Quickshell overlay that shows the two knob banks and the pads while pad 4 is held or after a tap. `docs/make-images.sh` cuts the pictures of the panels out of `docs/layout.svg`. |
 | `scripts/rex-terminal` | Opens the Rex Rune terminal for a window's directory (pad 13). |
 | `scripts/keyboard-layout-next` | Switches the keyboard layout, Swedish and English (pad 2). |
 | `scripts/superwhisper-follow-layout` | Sets the Superwhisper language to match the keyboard layout. |
@@ -153,7 +139,7 @@ After you change a file in this repository, run `./install.sh` again and restart
 
 ## Pad banks
 
-Press PAD BANK on the device to change bank. See Layout above.
+Use pad bank A on the device. The pads of the other banks do nothing. See Layout above.
 
 ## Pad lights
 
@@ -180,11 +166,11 @@ The pad lights show state (`lights_sync` in `bin/akai-focus`). Pads that have no
 
 | Pad | Lit when |
 | --- | --- |
-| Bank A pad 1 | Dictation is recording (you hold the pad) |
-| Bank A pad 2 | The language is Swedish |
-| Bank A pad 3 | "Enter after dictation" is on |
-| Bank A pad 14, 15, 16 | A browser, Discord or Spotify window is open |
-| Bank B pad 2 | A media player is playing |
+| Pad 1 | Dictation is recording (you hold the pad) |
+| Pad 2 | The language is Swedish |
+| Pad 3 | "Enter after dictation" is on |
+| Pad 14, 15, 16 | A browser, Discord or Spotify window is open |
+| Pad 10 | A media player is playing |
 | All other used pads | Always |
 
 A background loop checks the state every 2 seconds. Pad presses update the lights at once.

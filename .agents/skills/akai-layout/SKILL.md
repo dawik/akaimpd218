@@ -5,7 +5,7 @@ description: Change a pad, knob, bank or label of the Akai MPD218 setup in this 
 
 # Akai MPD218 layout
 
-Pad notes: bank A 36-51, bank B 52-67, bank C 68-83. Pad 1 is at the bottom left. Pad 13 is at the top left.
+There is one pad bank (notes 36-51). Note = 35 + pad number. Pad 1 is at the bottom left. Pad 13 is at the top left.
 
 ## Change a pad or a knob
 
