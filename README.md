@@ -16,7 +16,7 @@ Ergonomics:
 - Pairs sit next to each other (volume down and up, previous and next track, move window to the left and right screen).
 - Hold the ring pad (pad 11) with your right hand and turn knob 6 with your left hand.
 - Bank A pads that cannot be undone (close window, pad 12) need a double tap. Screensaver is in the far corner of bank B.
-- Knob 6 (bottom right) is the volume in bank A. While the window ring is open, it picks a window instead. Knob 5 of bank B is also the volume.
+- Knob 6 is the volume in bank A. While the window ring is open, it picks a window instead. Knob 5 of bank B is also the volume.
 
 ### Pad bank A: work
 

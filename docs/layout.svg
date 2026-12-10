@@ -1,144 +1,181 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 880" width="980" height="880" font-family="sans-serif">
-<rect width="980" height="880" fill="#161616"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 776 1650" width="776" height="1650" font-family="sans-serif">
+<rect width="776" height="1650" fill="#161616"/>
 <text x="30" y="40" font-size="26" fill="#eee" text-anchor="start" font-weight="bold">Akai MPD218 layout</text>
-<text x="30" y="108" font-size="18" fill="#eee" text-anchor="start" font-weight="bold">Pad bank A: work</text>
-<rect x="30" y="346" width="108" height="64" rx="8" fill="#e5484d" opacity="1"/>
-<text x="84.0" y="383" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">TALK</text>
-<rect x="146" y="346" width="108" height="64" rx="8" fill="#e5484d" opacity="1"/>
-<text x="200.0" y="383" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">LANG</text>
-<rect x="262" y="346" width="108" height="64" rx="8" fill="#e5484d" opacity="1"/>
-<text x="316.0" y="383" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">ENTER</text>
-<rect x="378" y="346" width="108" height="64" rx="8" fill="#8e4ec6" opacity="1"/>
-<text x="432.0" y="383" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">HELP</text>
-<rect x="30" y="274" width="108" height="64" rx="8" fill="#3e63dd" opacity="1"/>
-<text x="84.0" y="311" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">SPLIT</text>
-<rect x="146" y="274" width="108" height="64" rx="8" fill="#3e63dd" opacity="1"/>
-<text x="200.0" y="311" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">LAYOUT</text>
-<rect x="262" y="274" width="108" height="64" rx="8" fill="#3e63dd" opacity="1"/>
-<text x="316.0" y="311" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">WIN &gt; LEFT</text>
-<rect x="378" y="274" width="108" height="64" rx="8" fill="#3e63dd" opacity="1"/>
-<text x="432.0" y="311" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">WIN &gt; RIGHT</text>
-<rect x="30" y="202" width="108" height="64" rx="8" fill="#8e4ec6" opacity="1"/>
-<text x="84.0" y="239" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">SCREENSHOT</text>
-<rect x="146" y="202" width="108" height="64" rx="8" fill="#8e4ec6" opacity="1"/>
-<text x="200.0" y="239" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">MENU</text>
-<rect x="262" y="202" width="108" height="64" rx="8" fill="#3e63dd" opacity="1"/>
-<text x="316.0" y="239" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">RING</text>
-<rect x="378" y="202" width="108" height="64" rx="8" fill="#3e63dd" opacity="1"/>
-<text x="432.0" y="239" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">CLOSE x2</text>
-<rect x="30" y="130" width="108" height="64" rx="8" fill="#30a46c" opacity="1"/>
-<text x="84.0" y="167" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">TERM</text>
-<rect x="146" y="130" width="108" height="64" rx="8" fill="#30a46c" opacity="1"/>
-<text x="200.0" y="167" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">BROWSER</text>
-<rect x="262" y="130" width="108" height="64" rx="8" fill="#30a46c" opacity="1"/>
-<text x="316.0" y="167" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">DISCORD</text>
-<rect x="378" y="130" width="108" height="64" rx="8" fill="#30a46c" opacity="1"/>
-<text x="432.0" y="167" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">SPOTIFY</text>
-<text x="510" y="108" font-size="18" fill="#eee" text-anchor="start" font-weight="bold">Pad bank B: media and system</text>
-<rect x="510" y="346" width="108" height="64" rx="8" fill="#f5a524" opacity="1"/>
-<text x="564.0" y="383" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">PREVIOUS</text>
-<rect x="626" y="346" width="108" height="64" rx="8" fill="#f5a524" opacity="1"/>
-<text x="680.0" y="383" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">PLAY/PAUSE</text>
-<rect x="742" y="346" width="108" height="64" rx="8" fill="#f5a524" opacity="1"/>
-<text x="796.0" y="383" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">NEXT</text>
-<rect x="858" y="346" width="108" height="64" rx="8" fill="#8e4ec6" opacity="1"/>
-<text x="912.0" y="383" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">HELP</text>
-<rect x="510" y="274" width="108" height="64" rx="8" fill="#f5a524" opacity="1"/>
-<text x="564.0" y="311" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">VOL DOWN</text>
-<rect x="626" y="274" width="108" height="64" rx="8" fill="#f5a524" opacity="1"/>
-<text x="680.0" y="311" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">VOL UP</text>
-<rect x="742" y="274" width="108" height="64" rx="8" fill="#f5a524" opacity="1"/>
-<text x="796.0" y="311" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">OUTPUT</text>
-<rect x="858" y="274" width="108" height="64" rx="8" fill="#f5a524" opacity="1"/>
-<text x="912.0" y="311" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">MUTE</text>
-<text x="912.0" y="311" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold"></text>
-<rect x="510" y="202" width="108" height="64" rx="8" fill="#8e4ec6" opacity="1"/>
-<text x="564.0" y="239" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">BRIGHT -</text>
-<rect x="626" y="202" width="108" height="64" rx="8" fill="#8e4ec6" opacity="1"/>
-<text x="680.0" y="239" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">BRIGHT +</text>
-<rect x="742" y="202" width="108" height="64" rx="8" fill="#8e4ec6" opacity="1"/>
-<text x="796.0" y="239" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">BACKGROUND</text>
-<rect x="858" y="202" width="108" height="64" rx="8" fill="#3a3a3a" opacity="0.35"/>
-<text x="912.0" y="239" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold"></text>
-<rect x="510" y="130" width="108" height="64" rx="8" fill="#3a3a3a" opacity="0.35"/>
-<text x="564.0" y="167" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold"></text>
-<rect x="626" y="130" width="108" height="64" rx="8" fill="#3a3a3a" opacity="0.35"/>
-<text x="680.0" y="167" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold"></text>
-<rect x="742" y="130" width="108" height="64" rx="8" fill="#3a3a3a" opacity="0.35"/>
-<text x="796.0" y="167" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold"></text>
-<rect x="858" y="130" width="108" height="64" rx="8" fill="#8e4ec6" opacity="1"/>
-<text x="912.0" y="167" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">SCREENSAVER</text>
-<text x="510" y="438" font-size="18" fill="#eee" text-anchor="start" font-weight="bold">Knob banks</text>
-<text x="510" y="486" font-size="12" fill="#eee" text-anchor="start" font-weight="bold">Bank A: navigate</text>
-<circle cx="540" cy="530" r="22" fill="#222" stroke="#ddd" stroke-width="2"/>
-<line x1="540" y1="530" x2="550" y2="516" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
-<text x="540" y="568" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">Focus window</text>
-<text x="540" y="580" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">prev/next</text>
-<circle cx="614" cy="530" r="22" fill="#222" stroke="#ddd" stroke-width="2"/>
-<line x1="614" y1="530" x2="624" y2="516" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
-<text x="614" y="568" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">Move window</text>
-<text x="614" y="580" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">prev/next</text>
-<circle cx="540" cy="630" r="22" fill="#222" stroke="#ddd" stroke-width="2"/>
-<line x1="540" y1="630" x2="550" y2="616" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
-<text x="540" y="668" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">Workspace</text>
-<text x="540" y="680" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">active screen</text>
-<circle cx="614" cy="630" r="22" fill="#222" stroke="#555" stroke-width="2"/>
-<line x1="614" y1="630" x2="624" y2="616" stroke="#555" stroke-width="3" stroke-linecap="round"/>
-<circle cx="540" cy="730" r="22" fill="#222" stroke="#555" stroke-width="2"/>
-<line x1="540" y1="730" x2="550" y2="716" stroke="#555" stroke-width="3" stroke-linecap="round"/>
-<circle cx="614" cy="730" r="22" fill="#222" stroke="#ddd" stroke-width="2"/>
-<line x1="614" y1="730" x2="624" y2="716" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
-<text x="614" y="768" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">Volume</text>
-<text x="614" y="780" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">ring: pick</text>
-<text x="662" y="486" font-size="12" fill="#eee" text-anchor="start" font-weight="bold">Bank B: audio, display</text>
-<circle cx="692" cy="530" r="22" fill="#222" stroke="#ddd" stroke-width="2"/>
-<line x1="692" y1="530" x2="702" y2="516" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
-<text x="692" y="568" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">Brightness</text>
-<circle cx="766" cy="530" r="22" fill="#222" stroke="#555" stroke-width="2"/>
-<line x1="766" y1="530" x2="776" y2="516" stroke="#555" stroke-width="3" stroke-linecap="round"/>
-<circle cx="692" cy="630" r="22" fill="#222" stroke="#555" stroke-width="2"/>
-<line x1="692" y1="630" x2="702" y2="616" stroke="#555" stroke-width="3" stroke-linecap="round"/>
-<circle cx="766" cy="630" r="22" fill="#222" stroke="#ddd" stroke-width="2"/>
-<line x1="766" y1="630" x2="776" y2="616" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
-<text x="766" y="668" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">Prev /</text>
-<text x="766" y="680" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">next track</text>
-<circle cx="692" cy="730" r="22" fill="#222" stroke="#ddd" stroke-width="2"/>
-<line x1="692" y1="730" x2="702" y2="716" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
-<text x="692" y="768" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">Volume</text>
-<circle cx="766" cy="730" r="22" fill="#222" stroke="#ddd" stroke-width="2"/>
-<line x1="766" y1="730" x2="776" y2="716" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
-<text x="766" y="768" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">Mic volume</text>
-<text x="814" y="486" font-size="12" fill="#eee" text-anchor="start" font-weight="bold">Bank C: windows</text>
-<circle cx="844" cy="530" r="22" fill="#222" stroke="#ddd" stroke-width="2"/>
-<line x1="844" y1="530" x2="854" y2="516" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
-<text x="844" y="568" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">Move window</text>
-<text x="844" y="580" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">up/down</text>
-<circle cx="918" cy="530" r="22" fill="#222" stroke="#ddd" stroke-width="2"/>
-<line x1="918" y1="530" x2="928" y2="516" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
-<text x="918" y="568" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">Move window</text>
-<text x="918" y="580" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">left/right</text>
-<circle cx="844" cy="630" r="22" fill="#222" stroke="#555" stroke-width="2"/>
-<line x1="844" y1="630" x2="854" y2="616" stroke="#555" stroke-width="3" stroke-linecap="round"/>
-<circle cx="918" cy="630" r="22" fill="#222" stroke="#555" stroke-width="2"/>
-<line x1="918" y1="630" x2="928" y2="616" stroke="#555" stroke-width="3" stroke-linecap="round"/>
-<circle cx="844" cy="730" r="22" fill="#222" stroke="#555" stroke-width="2"/>
-<line x1="844" y1="730" x2="854" y2="716" stroke="#555" stroke-width="3" stroke-linecap="round"/>
-<circle cx="918" cy="730" r="22" fill="#222" stroke="#ddd" stroke-width="2"/>
-<line x1="918" y1="730" x2="928" y2="716" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
-<text x="918" y="768" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal">Window ring</text>
-<text x="30" y="780" font-size="18" fill="#eee" text-anchor="start" font-weight="bold">Legend</text>
-<rect x="30" y="800" width="22" height="22" rx="5" fill="#e5484d" opacity="1"/>
-<text x="62" y="816" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">Voice</text>
-<rect x="250" y="800" width="22" height="22" rx="5" fill="#3e63dd" opacity="1"/>
-<text x="282" y="816" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">Windows</text>
-<rect x="470" y="800" width="22" height="22" rx="5" fill="#30a46c" opacity="1"/>
-<text x="502" y="816" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">Apps</text>
-<rect x="690" y="800" width="22" height="22" rx="5" fill="#f5a524" opacity="1"/>
-<text x="722" y="816" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">Media and audio</text>
-<rect x="30" y="834" width="22" height="22" rx="5" fill="#8e4ec6" opacity="1"/>
-<text x="62" y="850" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">System</text>
-<rect x="250" y="834" width="22" height="22" rx="5" fill="#3a3a3a" opacity="0.35"/>
-<text x="282" y="850" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">Not used</text>
-<text x="30" y="438" font-size="18" fill="#eee" font-weight="bold">Pad bank C</text>
-<text x="30" y="458" font-size="13" fill="#aaa">Only HELP is used yet.</text>
+<text x="30" y="78" font-size="16" fill="#aaa" text-anchor="start" font-weight="bold">Bank A</text>
+<rect x="30" y="90" width="240" height="452" rx="14" fill="#0c0c0c"/>
+<rect x="294" y="90" width="452" height="452" rx="14" fill="#0c0c0c"/>
+<circle cx="96" cy="442" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
+<circle cx="96" cy="442" r="22" fill="#171717"/>
+<line x1="96" y1="442" x2="107" y2="424" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
+<text x="96" y="496" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Focus window</text>
+<text x="96" y="510" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">prev/next</text>
+<circle cx="204" cy="442" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
+<circle cx="204" cy="442" r="22" fill="#171717"/>
+<line x1="204" y1="442" x2="215" y2="424" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
+<text x="204" y="496" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Move window</text>
+<text x="204" y="510" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">prev/next</text>
+<circle cx="96" cy="302" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
+<circle cx="96" cy="302" r="22" fill="#171717"/>
+<line x1="96" y1="302" x2="107" y2="284" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
+<text x="96" y="356" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Workspace</text>
+<text x="96" y="370" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">active screen</text>
+<circle cx="204" cy="302" r="32" fill="#242424" stroke="#333" stroke-width="3"/>
+<circle cx="204" cy="302" r="22" fill="#171717"/>
+<line x1="204" y1="302" x2="215" y2="284" stroke="#444" stroke-width="4" stroke-linecap="round"/>
+<text x="204" y="356" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold"></text>
+<circle cx="96" cy="162" r="32" fill="#242424" stroke="#333" stroke-width="3"/>
+<circle cx="96" cy="162" r="22" fill="#171717"/>
+<line x1="96" y1="162" x2="107" y2="144" stroke="#444" stroke-width="4" stroke-linecap="round"/>
+<text x="96" y="216" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold"></text>
+<circle cx="204" cy="162" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
+<circle cx="204" cy="162" r="22" fill="#171717"/>
+<line x1="204" y1="162" x2="215" y2="144" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
+<text x="204" y="216" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Volume</text>
+<text x="204" y="230" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">ring: pick</text>
+<rect x="310" y="106" width="96" height="96" rx="8" fill="#30a46c"/>
+<text x="358" y="159" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">TERM</text>
+<rect x="418" y="106" width="96" height="96" rx="8" fill="#30a46c"/>
+<text x="466" y="159" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">BROWSER</text>
+<rect x="526" y="106" width="96" height="96" rx="8" fill="#30a46c"/>
+<text x="574" y="159" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">DISCORD</text>
+<rect x="634" y="106" width="96" height="96" rx="8" fill="#30a46c"/>
+<text x="682" y="159" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">SPOTIFY</text>
+<rect x="310" y="214" width="96" height="96" rx="8" fill="#8e4ec6"/>
+<text x="358" y="267" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">SCREENSHOT</text>
+<rect x="418" y="214" width="96" height="96" rx="8" fill="#8e4ec6"/>
+<text x="466" y="267" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">MENU</text>
+<rect x="526" y="214" width="96" height="96" rx="8" fill="#3e63dd"/>
+<text x="574" y="267" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">RING</text>
+<rect x="634" y="214" width="96" height="96" rx="8" fill="#3e63dd"/>
+<text x="682" y="267" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">CLOSE x2</text>
+<rect x="310" y="322" width="96" height="96" rx="8" fill="#3e63dd"/>
+<text x="358" y="375" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">SPLIT</text>
+<rect x="418" y="322" width="96" height="96" rx="8" fill="#3e63dd"/>
+<text x="466" y="375" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">LAYOUT</text>
+<rect x="526" y="322" width="96" height="96" rx="8" fill="#3e63dd"/>
+<text x="574" y="375" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">WIN &gt; LEFT</text>
+<rect x="634" y="322" width="96" height="96" rx="8" fill="#3e63dd"/>
+<text x="682" y="375" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">WIN &gt; RIGHT</text>
+<rect x="310" y="430" width="96" height="96" rx="8" fill="#e5484d"/>
+<text x="358" y="483" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">TALK</text>
+<rect x="418" y="430" width="96" height="96" rx="8" fill="#e5484d"/>
+<text x="466" y="483" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">LANG</text>
+<rect x="526" y="430" width="96" height="96" rx="8" fill="#e5484d"/>
+<text x="574" y="483" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">ENTER</text>
+<rect x="634" y="430" width="96" height="96" rx="8" fill="#8e4ec6"/>
+<text x="682" y="483" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">HELP</text>
+<text x="30" y="578" font-size="16" fill="#aaa" text-anchor="start" font-weight="bold">Bank B</text>
+<rect x="30" y="590" width="240" height="452" rx="14" fill="#0c0c0c"/>
+<rect x="294" y="590" width="452" height="452" rx="14" fill="#0c0c0c"/>
+<circle cx="96" cy="942" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
+<circle cx="96" cy="942" r="22" fill="#171717"/>
+<line x1="96" y1="942" x2="107" y2="924" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
+<text x="96" y="996" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Brightness</text>
+<circle cx="204" cy="942" r="32" fill="#242424" stroke="#333" stroke-width="3"/>
+<circle cx="204" cy="942" r="22" fill="#171717"/>
+<line x1="204" y1="942" x2="215" y2="924" stroke="#444" stroke-width="4" stroke-linecap="round"/>
+<text x="204" y="996" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold"></text>
+<circle cx="96" cy="802" r="32" fill="#242424" stroke="#333" stroke-width="3"/>
+<circle cx="96" cy="802" r="22" fill="#171717"/>
+<line x1="96" y1="802" x2="107" y2="784" stroke="#444" stroke-width="4" stroke-linecap="round"/>
+<text x="96" y="856" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold"></text>
+<circle cx="204" cy="802" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
+<circle cx="204" cy="802" r="22" fill="#171717"/>
+<line x1="204" y1="802" x2="215" y2="784" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
+<text x="204" y="856" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Prev / next</text>
+<text x="204" y="870" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">track</text>
+<circle cx="96" cy="662" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
+<circle cx="96" cy="662" r="22" fill="#171717"/>
+<line x1="96" y1="662" x2="107" y2="644" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
+<text x="96" y="716" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Volume</text>
+<circle cx="204" cy="662" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
+<circle cx="204" cy="662" r="22" fill="#171717"/>
+<line x1="204" y1="662" x2="215" y2="644" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
+<text x="204" y="716" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Mic volume</text>
+<rect x="310" y="606" width="96" height="96" rx="8" fill="#222"/>
+<rect x="418" y="606" width="96" height="96" rx="8" fill="#222"/>
+<rect x="526" y="606" width="96" height="96" rx="8" fill="#222"/>
+<rect x="634" y="606" width="96" height="96" rx="8" fill="#8e4ec6"/>
+<text x="682" y="659" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">SCREENSAVER</text>
+<rect x="310" y="714" width="96" height="96" rx="8" fill="#8e4ec6"/>
+<text x="358" y="767" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">BRIGHT -</text>
+<rect x="418" y="714" width="96" height="96" rx="8" fill="#8e4ec6"/>
+<text x="466" y="767" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">BRIGHT +</text>
+<rect x="526" y="714" width="96" height="96" rx="8" fill="#8e4ec6"/>
+<text x="574" y="767" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">BACKGROUND</text>
+<rect x="634" y="714" width="96" height="96" rx="8" fill="#222"/>
+<rect x="310" y="822" width="96" height="96" rx="8" fill="#f5a524"/>
+<text x="358" y="875" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">VOL DOWN</text>
+<rect x="418" y="822" width="96" height="96" rx="8" fill="#f5a524"/>
+<text x="466" y="875" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">VOL UP</text>
+<rect x="526" y="822" width="96" height="96" rx="8" fill="#f5a524"/>
+<text x="574" y="875" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">OUTPUT</text>
+<rect x="634" y="822" width="96" height="96" rx="8" fill="#f5a524"/>
+<text x="682" y="875" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">MUTE</text>
+<rect x="310" y="930" width="96" height="96" rx="8" fill="#f5a524"/>
+<text x="358" y="983" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">PREVIOUS</text>
+<rect x="418" y="930" width="96" height="96" rx="8" fill="#f5a524"/>
+<text x="466" y="983" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">PLAY/PAUSE</text>
+<rect x="526" y="930" width="96" height="96" rx="8" fill="#f5a524"/>
+<text x="574" y="983" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">NEXT</text>
+<rect x="634" y="930" width="96" height="96" rx="8" fill="#8e4ec6"/>
+<text x="682" y="983" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">HELP</text>
+<text x="30" y="1078" font-size="16" fill="#aaa" text-anchor="start" font-weight="bold">Bank C</text>
+<rect x="30" y="1090" width="240" height="452" rx="14" fill="#0c0c0c"/>
+<rect x="294" y="1090" width="452" height="452" rx="14" fill="#0c0c0c"/>
+<circle cx="96" cy="1442" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
+<circle cx="96" cy="1442" r="22" fill="#171717"/>
+<line x1="96" y1="1442" x2="107" y2="1424" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
+<text x="96" y="1496" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Move window</text>
+<text x="96" y="1510" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">up/down</text>
+<circle cx="204" cy="1442" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
+<circle cx="204" cy="1442" r="22" fill="#171717"/>
+<line x1="204" y1="1442" x2="215" y2="1424" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
+<text x="204" y="1496" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Move window</text>
+<text x="204" y="1510" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">left/right</text>
+<circle cx="96" cy="1302" r="32" fill="#242424" stroke="#333" stroke-width="3"/>
+<circle cx="96" cy="1302" r="22" fill="#171717"/>
+<line x1="96" y1="1302" x2="107" y2="1284" stroke="#444" stroke-width="4" stroke-linecap="round"/>
+<text x="96" y="1356" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold"></text>
+<circle cx="204" cy="1302" r="32" fill="#242424" stroke="#333" stroke-width="3"/>
+<circle cx="204" cy="1302" r="22" fill="#171717"/>
+<line x1="204" y1="1302" x2="215" y2="1284" stroke="#444" stroke-width="4" stroke-linecap="round"/>
+<text x="204" y="1356" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold"></text>
+<circle cx="96" cy="1162" r="32" fill="#242424" stroke="#333" stroke-width="3"/>
+<circle cx="96" cy="1162" r="22" fill="#171717"/>
+<line x1="96" y1="1162" x2="107" y2="1144" stroke="#444" stroke-width="4" stroke-linecap="round"/>
+<text x="96" y="1216" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold"></text>
+<circle cx="204" cy="1162" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
+<circle cx="204" cy="1162" r="22" fill="#171717"/>
+<line x1="204" y1="1162" x2="215" y2="1144" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
+<text x="204" y="1216" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Window ring</text>
+<rect x="310" y="1106" width="96" height="96" rx="8" fill="#222"/>
+<rect x="418" y="1106" width="96" height="96" rx="8" fill="#222"/>
+<rect x="526" y="1106" width="96" height="96" rx="8" fill="#222"/>
+<rect x="634" y="1106" width="96" height="96" rx="8" fill="#222"/>
+<rect x="310" y="1214" width="96" height="96" rx="8" fill="#222"/>
+<rect x="418" y="1214" width="96" height="96" rx="8" fill="#222"/>
+<rect x="526" y="1214" width="96" height="96" rx="8" fill="#222"/>
+<rect x="634" y="1214" width="96" height="96" rx="8" fill="#222"/>
+<rect x="310" y="1322" width="96" height="96" rx="8" fill="#222"/>
+<rect x="418" y="1322" width="96" height="96" rx="8" fill="#222"/>
+<rect x="526" y="1322" width="96" height="96" rx="8" fill="#222"/>
+<rect x="634" y="1322" width="96" height="96" rx="8" fill="#222"/>
+<rect x="310" y="1430" width="96" height="96" rx="8" fill="#222"/>
+<rect x="418" y="1430" width="96" height="96" rx="8" fill="#222"/>
+<rect x="526" y="1430" width="96" height="96" rx="8" fill="#222"/>
+<rect x="634" y="1430" width="96" height="96" rx="8" fill="#8e4ec6"/>
+<text x="682" y="1483" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">HELP</text>
+<rect x="30" y="1570" width="20" height="20" rx="5" fill="#e5484d"/>
+<text x="58" y="1585" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">Voice</text>
+<rect x="230" y="1570" width="20" height="20" rx="5" fill="#3e63dd"/>
+<text x="258" y="1585" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">Windows</text>
+<rect x="430" y="1570" width="20" height="20" rx="5" fill="#30a46c"/>
+<text x="458" y="1585" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">Apps</text>
+<rect x="30" y="1600" width="20" height="20" rx="5" fill="#f5a524"/>
+<text x="58" y="1615" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">Media and audio</text>
+<rect x="230" y="1600" width="20" height="20" rx="5" fill="#8e4ec6"/>
+<text x="258" y="1615" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">System</text>
+<rect x="430" y="1600" width="20" height="20" rx="5" fill="#222"/>
+<text x="458" y="1615" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">Not used</text>
 </svg>

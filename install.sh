@@ -12,8 +12,9 @@ crop() {
       -e 's|<rect width="[0-9]*" height="[0-9]*" fill="#161616"|<rect x="-9999" y="-9999" width="99999" height="99999" fill="#161616"|' \
       "$here/docs/layout.svg" | install -Dm644 /dev/stdin ~/.config/akai-ring/"$1".svg
 }
-crop pads-A 24 88 470 330;  crop pads-B 504 88 470 330;  crop pads-C 24 418 470 60
-crop knobs-A 504 466 146 328;  crop knobs-B 656 466 146 328;  crop knobs-C 808 466 156 328
+# The positions are the rows of docs/make-layout.py (knobs at x 30, pads at x 294, rows 500 apart from y 90)
+crop pads-A 294 90 452 452;  crop pads-B 294 590 452 452;  crop pads-C 294 1090 452 452
+crop knobs-A 30 90 240 452;  crop knobs-B 30 590 240 452;  crop knobs-C 30 1090 240 452
 for f in "$here"/plugins/klim-dictate/*; do install -Dm644 "$f" ~/.config/omarchy/plugins/klim-dictate/"$(basename "$f")"; done
 for f in "$here"/systemd/*; do install -Dm644 "$f" ~/.config/systemd/user/"$(basename "$f")"; done
 systemctl --user daemon-reload
