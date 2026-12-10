@@ -23,5 +23,5 @@ There is one pad bank (notes 36-51). Note = 35 + pad number. Pad 1 is at the bot
 
 - Do not use `sed` with line numbers on `bin/akai-focus`. Lines move after each edit.
 - After you remove a label, search for it: `grep -rn LABEL docs README.md bin ~/.config/akai-ring`.
-- Tell the user to restart the script: `pkill -f akai-focus; pkill aseqdump; setsid ~/.local/bin/akai-focus &`.
-- The script needs the Hyprland session environment (`WAYLAND_DISPLAY`, `HYPRLAND_INSTANCE_SIGNATURE`). If you start it from a tool shell without them, the help pad and the Hyprland pads fail. Copy them from a process of the session, for example from `/proc/<pid>/environ` of `quickshell`, before you start it.
+- After a change, restart the script: `pkill -f akai-focus; pkill aseqdump`, then start it as in the next rule.
+- Start the script through Hyprland, not from a tool shell: `hyprctl dispatch 'hl.dsp.exec_cmd("$HOME/.local/bin/akai-focus")'`, with `WAYLAND_DISPLAY` and `HYPRLAND_INSTANCE_SIGNATURE` taken from `/proc/<pid>/environ` of `quickshell`. A tool shell has no session environment, so the help pad fails. It also sets `NoNewPrivs`, so `pkexec` fails and the theme knob cannot retint the browser. Check with `grep NoNewPrivs /proc/<pid>/status`; it must be 0.
