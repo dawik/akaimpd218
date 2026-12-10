@@ -119,7 +119,7 @@ help_release() {
 #   B2 playing.
 # lights_sync sets all of them.
 rt=${XDG_RUNTIME_DIR:-/tmp}
-stateless=" 39 40 44 46 47 48 52 54 55 58 62 67 71 "
+stateless=" 39 40 44 46 47 48 52 54 55 62 67 71 "
 lights_sync() {
   local port clients on=$stateless msg= n
   port=$(amidi -l | awk '/MPD218/ {print $2; exit}')
