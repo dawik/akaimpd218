@@ -97,19 +97,26 @@ ring_close_selected() {
 }
 
 # Pad 4 (note 39) shows the knob banks and the pads; the bank of the last turned knob (or none) is bright. Hold it to show them while held. A short tap (under 0.3 s) keeps them shown; tap again to hide.
-knob_bank=0 help_pid= help_t0=0 help_tap=1
+# The overlay runs all the time and is hidden; the file $XDG_RUNTIME_DIR/akai-bank tells it what to show ("off" or the knob bank).
+knob_bank=0 help_pid= help_t0=0 help_tap=1 help_shown=0
+help_file=${XDG_RUNTIME_DIR:-/tmp}/akai-bank
 help_alive() { [[ -n $help_pid ]] && kill -0 "$help_pid" 2>/dev/null; }
+help_start() {
+  echo off > "$help_file"
+  pkill -f akai-ring/help.qml
+  quickshell -n -p ~/.config/akai-ring/help.qml >/dev/null 2>&1 &
+  help_pid=$!
+}
 help_press() {
-  if help_alive; then kill "$help_pid"; help_tap=1 # this press hides it: ignore its release
+  if (( help_shown )); then echo off > "$help_file"; help_shown=0 help_tap=1 # this press hides it: ignore its release
   else
-    echo "$knob_bank" > "${XDG_RUNTIME_DIR:-/tmp}/akai-bank"
-    pkill -f akai-ring/help.qml # a lost release must not leave an old picture
-    quickshell -n -p ~/.config/akai-ring/help.qml >/dev/null 2>&1 &
-    help_pid=$! help_tap=0 help_t0=${EPOCHREALTIME/./}
+    help_alive || help_start
+    echo "$knob_bank" > "$help_file"
+    help_shown=1 help_tap=0 help_t0=${EPOCHREALTIME/./}
   fi
 }
 help_release() {
-  help_alive && (( help_tap == 0 && ${EPOCHREALTIME/./} - help_t0 >= 300000 )) && kill "$help_pid"
+  (( help_shown && help_tap == 0 && ${EPOCHREALTIME/./} - help_t0 >= 300000 )) && { echo off > "$help_file"; help_shown=0; }
   return 0
 }
 
@@ -214,6 +221,7 @@ bright_flush() {
   omarchy-brightness-display --no-osd "${lvl[bright]}%" >/dev/null 2>&1
 }
 
+help_start
 lights_poll &
 trap 'kill $! 2>/dev/null; pkill -f akai-ring/help.qml' EXIT
 while true; do

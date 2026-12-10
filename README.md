@@ -109,7 +109,7 @@ It does not take mouse input or keyboard focus. There is no cancel action.
 | `akai-ring/shell.qml` | Quickshell overlay for the window ring. |
 | `docs/make-layout.py` | Writes `docs/layout.svg` (the two knob banks and the pads, like the MPD218 front panel). It fails when the pads differ from the pads that `bin/akai-focus` handles. |
 | `docs/make-images.sh` | Runs `make-layout.py`, then cuts the pictures of the panels for the overlay out of `docs/layout.svg` into `~/.config/akai-ring`. `install.sh` runs it. Run it after you change a pad, a knob, or a label. |
-| `akai-ring/help.qml` | Quickshell overlay that shows the two knob banks and the pads while pad 4 is held or after a tap. `docs/make-images.sh` cuts the pictures of the panels out of `docs/layout.svg`. |
+| `akai-ring/help.qml` | Quickshell overlay that shows the two knob banks and the pads while pad 4 is held or after a tap. It runs all the time and is hidden, so it shows at once. `bin/akai-focus` writes `off` or the knob bank to `$XDG_RUNTIME_DIR/akai-bank`. `docs/make-images.sh` cuts the pictures of the panels out of `docs/layout.svg`. |
 | `scripts/rex-terminal` | Opens the Rex Rune terminal for a window's directory (pad 13). |
 | `scripts/keyboard-layout-next` | Switches the keyboard layout, Swedish and English (pad 2). |
 | `scripts/superwhisper-follow-layout` | Sets the Superwhisper language to match the keyboard layout. |
