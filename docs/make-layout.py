@@ -23,7 +23,6 @@ PADS = {
 KNOBS = {
     "A": {1: "Focus window|prev/next", 2: "Move window|prev/next", 3: "Workspace|active screen", 6: "Volume|ring: pick"},
     "B": {1: "Brightness", 4: "Prev / next|track", 5: "Volume", 6: "Mic volume"},
-    "C": {1: "Move window|up/down", 2: "Move window|left/right", 6: "Window ring"},
 }
 
 ROW, TOP, KNOBS_X, PADS_X, SIZE = 500, 90, 30, 294, 452  # row spacing, first row y, panel x positions, panel size
@@ -45,7 +44,7 @@ for r, bank in enumerate("ABC"):
     for n in range(1, 7):  # knob n: column (n-1)%2, row (n-1)//2 counted from the top
         cx = KNOBS_X + 66 + (n - 1) % 2 * 108
         cy = y0 + 72 + (n - 1) // 2 * 140
-        label = KNOBS[bank].get(n)
+        label = KNOBS.get(bank, {}).get(n)
         edge, tick = ("#666", "#eee") if label else ("#333", "#444")
         out.append(f'<circle cx="{cx}" cy="{cy}" r="32" fill="#242424" stroke="{edge}" stroke-width="3"/>')
         out.append(f'<circle cx="{cx}" cy="{cy}" r="22" fill="#171717"/>')

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# MPD218 layout (see README). Pad banks: A work, B media and system (C is free). Knob banks: A navigate, B audio and display, C windows.
-# Knob bank A CC 3 9 12 13 14 15, bank B CC 16-21, bank C CC 22-27 (the same knob position keeps the same job type).
+# MPD218 layout (see README). Pad banks: A work, B media and system (C is free). Knob banks: A navigate, B audio and display.
+# Knob bank A CC 3 9 12 13 14 15, bank B CC 16-21 (the same knob position keeps the same job type). Knob bank C is not used.
 # Pad lights follow state (lights_sync).
 STEP=7 # knob clicks per move
 declare -A last acc
@@ -47,10 +47,6 @@ move_step() {
   else
     hyprctl dispatch "o.workspaces.move_window_to_monitor(\"$([[ $1 -gt 0 ]] && echo r || echo l)\")" >/dev/null
   fi
-}
-
-swap_dir() {
-  hyprctl dispatch "hl.dsp.window.swap({ direction = \"$1\" })" >/dev/null
 }
 
 # Pad 11 opens a ring of windows (~/.config/akai-ring/shell.qml), knob 6 (CC15) picks.
@@ -277,8 +273,8 @@ while true; do
     fi
     [[ $ev == Control ]] || continue
     cc=${cc%,}
-    knob_bank=$(( cc >= 22 ? 3 : cc >= 16 ? 2 : 1 )) # knob bank of the last turned knob (the MPD218 sends no bank message)
-    case $cc in 3|9|12|15|1[6-9]|2[0-7]) ;; *) continue ;; esac
+    case $cc in 3|9|12|15|1[6-9]|2[01]) ;; *) continue ;; esac
+    knob_bank=$(( cc >= 16 ? 2 : 1 )) # knob bank of the last turned knob (the MPD218 sends no bank message)
     prev=${last[$cc]:-$val}; last[$cc]=$val
     # knob 6 in bank A (CC15) is the volume, but it picks a window while the ring is open; knob 5 in bank B (CC20) is the volume
     if [[ $cc == 20 ]] || { [[ $cc == 15 ]] && ! ring_alive; }; then # 1% volume per click
@@ -306,10 +302,8 @@ while true; do
       3) focus_step $s ;;
       9) move_step $s ;;
       12) workspace_step $s ;;
-      15|27) ring_step $s ;;
+      15) ring_step $s ;;
       19) omarchy-shell media "$([[ $s -gt 0 ]] && echo next || echo previous)" >/dev/null 2>&1 & ;; # bank B knob 4
-      22) d=u; (( s > 0 )) && d=d; swap_dir $d ;; # bank C knob 1: move the window up/down
-      23) d=l; (( s > 0 )) && d=r; swap_dir $d ;; # bank C knob 2: move the window left/right
     esac
   done
   sleep 2 # device unplugged: retry

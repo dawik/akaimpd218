@@ -14,7 +14,7 @@ crop() {
 }
 # The positions are the rows of docs/make-layout.py (knobs at x 30, pads at x 294, rows 500 apart from y 90)
 crop pads-A 294 90 452 452;  crop pads-B 294 590 452 452;  crop pads-C 294 1090 452 452
-crop knobs-A 30 90 240 452;  crop knobs-B 30 590 240 452;  crop knobs-C 30 1090 240 452
+crop knobs-A 30 90 240 452;  crop knobs-B 30 590 240 452
 for f in "$here"/plugins/klim-dictate/*; do install -Dm644 "$f" ~/.config/omarchy/plugins/klim-dictate/"$(basename "$f")"; done
 for f in "$here"/systemd/*; do install -Dm644 "$f" ~/.config/systemd/user/"$(basename "$f")"; done
 systemctl --user daemon-reload
