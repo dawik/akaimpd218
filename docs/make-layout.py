@@ -15,7 +15,7 @@ PADS = {
           [("TALK", "voice"), ("LANG", "voice"), ("ENTER", "voice"), ("HELP", "sys")]],
     "B": [[None, None, None, ("SCREENSAVER", "sys")],
           [(None), ("BRIGHT +", "sys"), ("BACKGROUND", "sys"), None],
-          [None, None, ("OUTPUT", "media"), ("MUTE", "media")],
+          [None, None, ("OUTPUT", "media"), None],
           [("PREVIOUS", "media"), ("PLAY/PAUSE", "media"), ("NEXT", "media"), ("HELP", "sys")]],
     "C": [[None] * 4, [None] * 4, [None] * 4, [None, None, None, ("HELP", "sys")]],
 }

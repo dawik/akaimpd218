@@ -115,7 +115,7 @@ help_release() {
 
 # Live pad lights (red, on/off only). Pads in $stateless are always lit and go dark while pressed. The others are lit while active:
 #   A1 dictating, A2 Swedish, A3 enter after dictation on, A14-16 browser/Discord/Spotify open,
-#   B2 playing, B8 muted.
+#   B2 playing.
 # lights_sync sets all of them.
 rt=${XDG_RUNTIME_DIR:-/tmp}
 stateless=" 39 40 44 46 47 48 52 54 55 58 62 67 71 "
@@ -133,7 +133,6 @@ lights_sync() {
   busctl --user list --no-legend | awk '/org.mpris.MediaPlayer2/ {print $1}' |
     while read -r name; do busctl --user get-property "$name" /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player PlaybackStatus; done |
     grep -q Playing && on+="53 "
-  [[ $(LC_ALL=C pactl get-sink-mute "$(omarchy-audio-output-sink)" 2>/dev/null) == *yes ]] && on+="59 "
   for n in {36..67} 71; do
     if [[ $on == *" $n "* || $on == "$n "* || $on == *" $n" ]]; then msg+=$(printf '99 %02X 7F ' "$n"); else msg+=$(printf '89 %02X 00 ' "$n"); fi
   done
@@ -240,7 +239,6 @@ while true; do
         52) omarchy-shell media previous >/dev/null 2>&1 & ;; # bank B
         53) omarchy-shell media playPause >/dev/null 2>&1 & ;;
         54) omarchy-shell media next >/dev/null 2>&1 & ;;
-        59) omarchy-audio-output-volume mute-toggle >/dev/null 2>&1 & ;;
         58) omarchy-audio-output-switch >/dev/null 2>&1 & ;;
         62) omarchy-theme-bg-next >/dev/null 2>&1 & ;;
         67) omarchy-launch-screensaver force >/dev/null 2>&1 & ;; # bank B, top right

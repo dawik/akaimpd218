@@ -45,14 +45,14 @@ Ergonomics:
 ```
 | 13          | 14          | 15          | 16 SCREENSAVER |
 | 9 -        | 10 -        | 11 BACKGROUND | 12           |
-| 5 -        | 6 -         | 7 OUTPUT    | 8 MUTE         |
+| 5 -        | 6 -         | 7 OUTPUT    | 8 -           |
 | 1 PREVIOUS  | 2 PLAY/PAUSE| 3 NEXT      | 4 HELP         |
 ```
 
 Pad 11 (note 62) shows the next background.
 Pad 7 (note 58) switches the audio output. Pad 16 (note 67) starts the screensaver.
-Pad 8 (note 59) mutes the output. Pad 4 (note 55) shows the banks in use (hold, or tap to keep them shown).
-Pad 2 is lit while a media player plays. Pad 8 is lit while the output is muted.
+Pad 4 (note 55) shows the banks in use (hold, or tap to keep them shown).
+Pad 2 is lit while a media player plays.
 
 ### Pad bank C
 
@@ -184,7 +184,6 @@ The pad lights show state (`lights_sync` in `bin/akai-focus`). Pads that have no
 | Bank A pad 3 | "Enter after dictation" is on |
 | Bank A pad 14, 15, 16 | A browser, Discord or Spotify window is open |
 | Bank B pad 2 | A media player is playing |
-| Bank B pad 8 | The output is muted |
 | All other used pads | Always |
 
 A background loop checks the state every 2 seconds. Pad presses update the lights at once.
