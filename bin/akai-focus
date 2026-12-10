@@ -179,6 +179,17 @@ volume_flush() {
   omarchy-audio-output-volume "$d"
 }
 
+# Microphone volume like volume_flush, with the Omarchy OSD (the output volume script shows its own)
+mic_pending=0 mic_last=0
+mic_flush() {
+  (( mic_pending == 0 )) && return
+  local d=$mic_pending v icon=microphone; mic_pending=0; mic_last=${EPOCHREALTIME/./}
+  wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SOURCE@ "${d#-}%$([[ $d -gt 0 ]] && echo + || echo -)"
+  v=$(wpctl get-volume @DEFAULT_AUDIO_SOURCE@)
+  [[ $v == *MUTED* ]] && icon=microphone-muted
+  omarchy-osd -i "$icon" -p "$(awk '{printf "%d", $2 * 100 + 0.5}' <<<"$v")"
+}
+
 lights_poll &
 trap 'kill $! 2>/dev/null; pkill -f akai-ring/help.qml' EXIT
 while true; do
@@ -186,7 +197,7 @@ while true; do
   aseqdump -p MPD218 2>/dev/null | while true; do
     read -r -t 0.05 _ ev kind _ _ cc _ val; rc=$?
     (( rc == 1 )) && break # device gone
-    if (( rc > 128 )); then volume_flush; continue; fi # idle: apply pending volume
+    if (( rc > 128 )); then volume_flush; mic_flush; continue; fi # idle: apply pending volume
     # pad 12 (note 47) closes the window on a double tap
     if [[ $ev == Note && $kind == on && $val != 0 ]]; then
       n=${cc%,}
@@ -252,7 +263,8 @@ while true; do
       continue
     fi
     if [[ $cc == 21 ]]; then # knob 6, bank B: microphone volume, 1% per click, maximum 100%
-      d=$(( val - prev )); (( d != 0 )) && wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SOURCE@ "${d#-}%$([[ $d -gt 0 ]] && echo + || echo -)" &
+      mic_pending=$(( mic_pending + val - prev ))
+      (( ${EPOCHREALTIME/./} - mic_last >= 100000 )) && mic_flush
       continue
     fi
     a=$(( ${acc[$cc]:-0} + val - prev ))
