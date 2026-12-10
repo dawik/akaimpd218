@@ -16,8 +16,20 @@ workspace_step() {
   hyprctl dispatch "o.workspaces.focus($n, \"$mon\")" >/dev/null
 }
 
-focus_dir() {
-  hyprctl dispatch "hl.dsp.focus({ direction = \"$1\" })" >/dev/null
+# focus_step <+1|-1>: focus the next or previous window. The order is screen by screen (left to right),
+# then window by window (left to right, top to bottom). It stops at the first and the last window.
+focus_step() {
+  local w=() n i=-1 t addr
+  mapfile -t w < <(jq -rn --argjson m "$(hyprctl monitors -j)" --argjson c "$(hyprctl clients -j)" '
+    ($m | map({(.id|tostring): {x, ws: .activeWorkspace.id}}) | add) as $mon
+    | [$c[] | select(.mapped and .workspace.id == $mon[(.monitor|tostring)].ws)]
+    | sort_by([$mon[(.monitor|tostring)].x, .at[0], .at[1]]) | .[].address')
+  n=${#w[@]}; (( n )) || return
+  addr=$(hyprctl activewindow -j | jq -r '.address // empty')
+  for t in "${!w[@]}"; do [[ ${w[t]} == "$addr" ]] && i=$t; done
+  if (( i < 0 )); then t=$(( $1 > 0 ? 0 : n - 1 )); else t=$(( i + $1 )); fi
+  (( t >= 0 && t < n && t != i )) || return
+  hyprctl dispatch "hl.dsp.focus({ window = \"address:${w[t]}\" })" >/dev/null
 }
 
 swap_dir() {
@@ -192,7 +204,7 @@ while true; do
     fi
     [[ $ev == Control ]] || continue
     cc=${cc%,}
-    case $cc in 3|9|12|13|14|15|1[6-9]|2[0-7]) ;; *) continue ;; esac
+    case $cc in 3|12|13|14|15|1[6-9]|2[0-7]) ;; *) continue ;; esac
     prev=${last[$cc]:-$val}; last[$cc]=$val
     if [[ $cc == 14 || $cc == 20 ]]; then # knob 5 (banks A and B): 1% volume per click
       vol_pending=$(( vol_pending + val - prev ))
@@ -210,8 +222,7 @@ while true; do
     if (( a >= STEP )); then s=1; elif (( a <= -STEP )); then s=-1; else acc[$cc]=$a; continue; fi
     acc[$cc]=0
     case $cc in
-      3) d=u; (( s > 0 )) && d=d; focus_dir $d ;;
-      9) d=l; (( s > 0 )) && d=r; focus_dir $d ;;
+      3) focus_step $s ;;
       12) workspace_step left $s ;;
       13) workspace_step right $s ;;
       15|27) ring_step $s ;;
