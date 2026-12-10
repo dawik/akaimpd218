@@ -22,7 +22,7 @@ Ergonomics:
 
 ```
 | 13 TERM      | 14 BROWSER   | 15 DISCORD   | 16 SPOTIFY   |
-| 9 -          | 10 -         | 11 RING      | 12 CLOSE     |
+| 9 QUAKE      | 10 -         | 11 RING      | 12 CLOSE     |
 | 5 LAYOUT     | 6 -          | 7 -          | 8 -          |
 | 1 TALK       | 2 LANG       | 3 ENTER      | 4 HELP       |
 ```
@@ -34,6 +34,7 @@ Ergonomics:
 | 3 (38) | Turn "enter after dictation" on or off. Lit while on. |
 | 4 (39) | Hold it to show the pad bank and the knob bank in use over the screen (`akai-ring/help.qml`), cut out of the layout picture. Release it to hide the picture. A short tap (under 0.3 s) keeps the picture shown; tap again to hide it. Pad 4 of bank B (note 55) and of bank C (note 71) do the same. |
 | 5 (40) | Cycle the workspace layout (`hypr-layout-cycle`). |
+| 9 (44) | Show or hide the Quake console terminal. |
 | 11 (46) | Hold it to open the window ring, turn knob 6, and release to focus the selected window. A short tap keeps the ring open; tap again to focus. |
 | 12 (47) | Double tap (within 0.5 s) to close the focused window. When the ring is open, it closes the selected window. |
 | 13 (48) | Open a terminal in the directory of the focused window. |

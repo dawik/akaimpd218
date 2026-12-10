@@ -40,7 +40,8 @@
 <text x="574" y="159" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">DISCORD</text>
 <rect x="634" y="106" width="96" height="96" rx="8" fill="#30a46c"/>
 <text x="682" y="159" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">SPOTIFY</text>
-<rect x="310" y="214" width="96" height="96" rx="8" fill="#222"/>
+<rect x="310" y="214" width="96" height="96" rx="8" fill="#3e63dd"/>
+<text x="358" y="267" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">QUAKE</text>
 <rect x="418" y="214" width="96" height="96" rx="8" fill="#222"/>
 <rect x="526" y="214" width="96" height="96" rx="8" fill="#3e63dd"/>
 <text x="574" y="267" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">RING</text>
