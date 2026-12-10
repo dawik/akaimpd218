@@ -122,7 +122,7 @@ help_release() {
 #   B2 playing, B8 muted.
 # lights_sync sets all of them.
 rt=${XDG_RUNTIME_DIR:-/tmp}
-stateless=" 39 40 41 44 45 46 47 48 52 54 55 56 57 58 60 61 62 67 71 "
+stateless=" 39 40 41 46 47 48 52 54 55 56 57 58 60 61 62 67 71 "
 lights_sync() {
   local port clients on=$stateless msg= n
   port=$(amidi -l | awk '/MPD218/ {print $2; exit}')
@@ -212,8 +212,6 @@ while true; do
         71) help_press 3 ;;
         40) hyprctl dispatch 'hl.dsp.layout("togglesplit")' >/dev/null & ;;
         41) hypr-layout-cycle >/dev/null 2>&1 & ;;
-        44) omarchy-capture-screenshot >/dev/null 2>&1 & ;;
-        45) omarchy-shell shell toggle omarchy.menu '{"menu":"root"}' >/dev/null 2>&1 & ;;
         52) omarchy-shell media previous >/dev/null 2>&1 & ;; # bank B
         53) omarchy-shell media playPause >/dev/null 2>&1 & ;;
         54) omarchy-shell media next >/dev/null 2>&1 & ;;
