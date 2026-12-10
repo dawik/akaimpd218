@@ -294,10 +294,13 @@ while true; do
       continue
     fi
     if [[ $cc == 13 ]]; then # knob 4, bank A: opacity of the focused window, 30% to 100% (the knob position is the level)
-      hyprctl dispatch "hl.dsp.window.set_prop({ prop = \"opacity\", value = \"$(awk -v v="$val" 'BEGIN {printf "%.2f", 0.3 + v * 0.7 / 127}')\" })" >/dev/null
+      pct=$(( 30 + val * 70 / 127 ))
+      omarchy-osd -i "󰗌" -p "$pct" &
+      hyprctl dispatch "hl.dsp.window.set_prop({ prop = \"opacity\", value = \"$(( pct / 100 )).$(printf %02d $(( pct % 100 )))\" })" >/dev/null
       continue
     fi
     if [[ $cc == 17 ]]; then # knob 2, bank B: night light, 3000 K to 6500 K (the knob position is the temperature); the top is off
+      omarchy-osd -i "󰖔" -p $(( val * 100 / 127 )) &
       pgrep -x hyprsunset >/dev/null || { setsid uwsm-app -- hyprsunset >/dev/null 2>&1 & sleep 1; }
       if (( val == 127 )); then hyprctl hyprsunset identity >/dev/null 2>&1; else hyprctl hyprsunset temperature $(( 3000 + val * 3500 / 127 )) >/dev/null 2>&1; fi
       continue
