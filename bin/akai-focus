@@ -16,20 +16,32 @@ workspace_step() {
   hyprctl dispatch "o.workspaces.focus($n, \"$mon\")" >/dev/null
 }
 
-# focus_step <+1|-1>: focus the next or previous window. The order is screen by screen (left to right),
-# then window by window (left to right, top to bottom). It stops at the first and the last window.
-focus_step() {
-  local w=() n i=-1 t addr
+# window_order <+1|-1>: sets w (visible window addresses: screen by screen from left to right, then window by window
+# from left to right, top to bottom), i (index of the focused window) and t (index of its next or previous window; stays
+# at the first and the last window). Returns 1 when there is nothing to do. The callers declare w, i and t as local.
+window_order() {
+  local n addr
+  w=() i=-1
   mapfile -t w < <(jq -rn --argjson m "$(hyprctl monitors -j)" --argjson c "$(hyprctl clients -j)" '
     ($m | map({(.id|tostring): {x, ws: .activeWorkspace.id}}) | add) as $mon
     | [$c[] | select(.mapped and .workspace.id == $mon[(.monitor|tostring)].ws)]
     | sort_by([$mon[(.monitor|tostring)].x, .at[0], .at[1]]) | .[].address')
-  n=${#w[@]}; (( n )) || return
+  n=${#w[@]}; (( n )) || return 1
   addr=$(hyprctl activewindow -j | jq -r '.address // empty')
   for t in "${!w[@]}"; do [[ ${w[t]} == "$addr" ]] && i=$t; done
   if (( i < 0 )); then t=$(( $1 > 0 ? 0 : n - 1 )); else t=$(( i + $1 )); fi
-  (( t >= 0 && t < n && t != i )) || return
+  (( t >= 0 && t < n && t != i ))
+}
+focus_step() {
+  local w i t
+  window_order "$1" || return
   hyprctl dispatch "hl.dsp.focus({ window = \"address:${w[t]}\" })" >/dev/null
+}
+# move_step <+1|-1>: swap the focused window with its next or previous window in the same order, also across screens
+move_step() {
+  local w i t
+  window_order "$1" && (( i >= 0 )) || return
+  hyprctl dispatch "hl.dsp.window.swap({ target = \"address:${w[t]}\" })" >/dev/null
 }
 
 swap_dir() {
@@ -204,7 +216,7 @@ while true; do
     fi
     [[ $ev == Control ]] || continue
     cc=${cc%,}
-    case $cc in 3|12|13|14|15|1[6-9]|2[0-7]) ;; *) continue ;; esac
+    case $cc in 3|9|12|13|14|15|1[6-9]|2[0-7]) ;; *) continue ;; esac
     prev=${last[$cc]:-$val}; last[$cc]=$val
     if [[ $cc == 14 || $cc == 20 ]]; then # knob 5 (banks A and B): 1% volume per click
       vol_pending=$(( vol_pending + val - prev ))
@@ -223,6 +235,7 @@ while true; do
     acc[$cc]=0
     case $cc in
       3) focus_step $s ;;
+      9) move_step $s ;;
       12) workspace_step left $s ;;
       13) workspace_step right $s ;;
       15|27) ring_step $s ;;

@@ -65,7 +65,7 @@ Not used yet. Notes 68-83 are free for new pads.
 | Knob | Bank A: navigate | Bank B: audio and display | Bank C: windows |
 | --- | --- | --- | --- |
 | 1 | Focus the previous or next window (CC3) | Display brightness (CC16) | Move the window up or down (CC22) |
-| 2 | | | Move the window left or right (CC23) |
+| 2 | Move the window to the previous or next place (CC9) | | Move the window left or right (CC23) |
 | 3 | Workspace, left screen (CC12) | | |
 | 4 | Workspace, right screen (CC13) | Previous or next track (CC19) | |
 | 5 | Volume (CC14) | Volume (CC20) | |
@@ -90,6 +90,7 @@ Knob 5 changes the volume relative to its last position, so it does not make the
 The script sums the clicks and sends them about every 100 ms, so a fast turn does not queue many slow volume commands.
 
 Knob 1 goes through the visible windows in a fixed order: screen by screen from left to right, then window by window from left to right and top to bottom. Clockwise goes to the next window and counter-clockwise to the previous one. It continues on the next screen and stops at the first and the last window.
+Knob 2 uses the same order. It swaps the focused window with the previous or next window, also across screens. Hyprland does not swap a fullscreen window.
 
 Each screen owns a block of 10 workspaces. Knob 3 and knob 4 stay inside that block.
 
