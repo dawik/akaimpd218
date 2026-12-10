@@ -24,7 +24,7 @@ if handled != shown:
 # Knobs by the number printed on the MPD218: 1 and 2 are at the top, 5 and 6 at the bottom.
 KNOBS = {
     "A": {1: "Focus window|prev/next", 2: "Move window|prev/next", 3: "Workspace|active screen", 4: "Opacity|focused window", 6: "Volume|ring: pick"},
-    "B": {1: "Brightness", 2: "Night light", 3: "Theme|prev/next", 4: "Prev / next|track", 5: "Volume", 6: "Mic volume"},
+    "B": {1: "Brightness", 2: "Night light", 3: "Theme|prev/next", 4: "Prev / next|track", 5: "Mic volume", 6: "Volume"},
 }
 
 TOP, SIZE = 90, 452  # first row y, panel size

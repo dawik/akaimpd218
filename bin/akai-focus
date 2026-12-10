@@ -235,13 +235,16 @@ theme_step() {
   ) 9>"${XDG_RUNTIME_DIR:-/tmp}/akai-theme.lock" &
 }
 
-# bg_next: show the next background and its name (the file name without the extension) in the OSD.
+# bg_next: show the next background, its name (the file name without the extension) in the OSD, and its intro when it has one.
 bg_next() {
-  local f
+  local f intro
+  owe warm >/dev/null 2>&1 # the renderer is ready before the change, so the screen does not go black while it starts
   omarchy-theme-bg-next >/dev/null 2>&1
   f=$(readlink ~/.local/state/omarchy/current/background) || return
   f=${f##*/}
-  omarchy-osd -i "󰋩" -m "${f%.*}"
+  omarchy-osd -i "󰋩" -m "${f%.*}" &
+  intro=$(omarchy-theme-bg-boot-intro --resolve-startup) # empty when this background has no intro, or intros are off
+  [[ -z $intro ]] || owe intro --start still "$intro" >/dev/null 2>&1
 }
 
 help_start
@@ -299,8 +302,8 @@ while true; do
     case $cc in 3|9|12|13|15|1[6-9]|2[01]) ;; *) continue ;; esac
     knob_bank=$(( cc >= 16 ? 2 : 1 )) # knob bank of the last turned knob (the MPD218 sends no bank message)
     prev=${last[$cc]:-$val}; last[$cc]=$val
-    # knob 6 in bank A (CC15) is the volume, but it picks a window while the ring is open; knob 5 in bank B (CC20) is the volume
-    if [[ $cc == 20 ]] || { [[ $cc == 15 ]] && ! ring_alive; }; then # 1% volume per click
+    # knob 6 in bank A (CC15) is the volume, but it picks a window while the ring is open; knob 6 in bank B (CC21) is the volume
+    if [[ $cc == 21 ]] || { [[ $cc == 15 ]] && ! ring_alive; }; then # 1% volume per click
       vol_pending=$(( vol_pending + val - prev ))
       # Flush at once; clicks that arrive during the flush add up.
       volume_flush
@@ -323,7 +326,7 @@ while true; do
       bright_flush
       continue
     fi
-    if [[ $cc == 21 ]]; then # knob 6, bank B: microphone volume, 1% per click, maximum 100%
+    if [[ $cc == 20 ]]; then # knob 5, bank B: microphone volume, 1% per click, maximum 100%
       mic_pending=$(( mic_pending + val - prev ))
       mic_flush
       continue
