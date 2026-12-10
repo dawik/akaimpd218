@@ -32,7 +32,7 @@ Ergonomics:
 | 1 (36) | Push to talk. Hold it to dictate with Superwhisper, release it to stop and paste. It presses Enter after the paste when the "enter" setting is on. |
 | 2 (37) | Switch between Swedish and English (`keyboard-layout-next`). |
 | 3 (38) | Turn "enter after dictation" on or off. Lit while on. |
-| 4 (39) | Hold it to show this layout picture over the screen (`akai-ring/help.qml`). Release it to hide the picture. |
+| 4 (39) | Hold it to show this layout picture over the screen (`akai-ring/help.qml`) with the pad bank and the knob bank in use framed. Release it to hide the picture. Pad 4 of bank B (note 55) and of bank C (note 71) do the same. |
 | 5 (40) | Toggle the window split. |
 | 6 (41) | Cycle the workspace layout (`hypr-layout-cycle`). |
 | 7, 8 (42, 43) | Move the focused window to the left or right screen. |
@@ -48,17 +48,18 @@ Ergonomics:
 ```
 | 13          | 14          | 15          | 16 SCREENSAVER |
 | 9 BRIGHT -  | 10 BRIGHT + | 11 BACKGROUND | 12           |
-| 5 VOL DOWN  | 6 VOL UP    | 7 OUTPUT    | 8              |
-| 1 PREVIOUS  | 2 PLAY/PAUSE| 3 NEXT      | 4 MUTE         |
+| 5 VOL DOWN  | 6 VOL UP    | 7 OUTPUT    | 8 MUTE         |
+| 1 PREVIOUS  | 2 PLAY/PAUSE| 3 NEXT      | 4 HELP         |
 ```
 
 Pad 9 and pad 10 (notes 60, 61) change the display brightness by 5%. Pad 11 (note 62) shows the next background.
 Pad 7 (note 58) switches the audio output. Pad 16 (note 67) starts the screensaver.
-Pad 2 is lit while a media player plays. Pad 4 is lit while the output is muted.
+Pad 8 (note 59) mutes the output. Pad 4 (note 55) shows the layout picture while held.
+Pad 2 is lit while a media player plays. Pad 8 is lit while the output is muted.
 
 ### Pad bank C
 
-Not used yet. Notes 68-83 are free for new pads.
+Pad 4 (note 71) shows the layout picture while held. The other pads (notes 68-83) are not used yet.
 
 ### Knobs
 
@@ -185,7 +186,7 @@ The pad lights show state (`lights_sync` in `bin/akai-focus`). Pads that have no
 | Bank A pad 3 | "Enter after dictation" is on |
 | Bank A pad 14, 15, 16 | A browser, Discord or Spotify window is open |
 | Bank B pad 2 | A media player is playing |
-| Bank B pad 4 | The output is muted |
+| Bank B pad 8 | The output is muted |
 | All other used pads | Always |
 
 A background loop checks the state every 2 seconds. Pad presses update the lights at once.
@@ -201,5 +202,5 @@ Add the number to the `case` statements in `bin/akai-focus`.
 
 - The script waits for the MPD218. If it is not connected, the script tries again every 2 seconds.
 - The ring does not follow the Omarchy theme.
-- Bank B pads 8 and 12 to 15, and the knobs 2 and 3 of bank B, 3 to 6 of bank C (except 6), are not used.
+- Bank B pads 12 to 15, and the knobs 2 and 3 of bank B, 3 to 6 of bank C (except 6), are not used.
 - The pad lights are red only, with no brightness control.

@@ -93,12 +93,21 @@ ring_close_selected() {
   echo $(( sel >= n ? n - 1 : sel )) > "$ring_dir/sel"
 }
 
+# Pad 4 of each pad bank (notes 39, 55, 71) shows docs/layout.svg while held. help.qml marks the pad bank (from the note)
+# and the knob bank (the bank of the last turned knob, or none) that are in use.
+knob_bank=0
+help_show() {
+  echo "$1 $knob_bank" > "${XDG_RUNTIME_DIR:-/tmp}/akai-bank"
+  quickshell -n -p ~/.config/akai-ring/help.qml >/dev/null 2>&1 &
+  help_pid=$!
+}
+
 # Live pad lights (red, on/off only). Pads in $stateless are always lit and go dark while pressed. The others are lit while active:
 #   A1 dictating, A2 Swedish, A3 enter after dictation on, A14-16 browser/Discord/Spotify open,
-#   B2 playing, B4 muted.
+#   B2 playing, B8 muted.
 # lights_sync sets all of them.
 rt=${XDG_RUNTIME_DIR:-/tmp}
-stateless=" 39 40 41 42 43 44 45 46 47 48 52 54 56 57 58 60 61 62 67 "
+stateless=" 39 40 41 42 43 44 45 46 47 48 52 54 55 56 57 58 60 61 62 67 71 "
 lights_sync() {
   local port clients on=$stateless msg= n
   port=$(amidi -l | awk '/MPD218/ {print $2; exit}')
@@ -113,8 +122,8 @@ lights_sync() {
   busctl --user list --no-legend | awk '/org.mpris.MediaPlayer2/ {print $1}' |
     while read -r name; do busctl --user get-property "$name" /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player PlaybackStatus; done |
     grep -q Playing && on+="53 "
-  [[ $(LC_ALL=C pactl get-sink-mute "$(omarchy-audio-output-sink)" 2>/dev/null) == *yes ]] && on+="55 "
-  for n in {36..67}; do
+  [[ $(LC_ALL=C pactl get-sink-mute "$(omarchy-audio-output-sink)" 2>/dev/null) == *yes ]] && on+="59 "
+  for n in {36..67} 71; do
     if [[ $on == *" $n "* || $on == "$n "* || $on == *" $n" ]]; then msg+=$(printf '99 %02X 7F ' "$n"); else msg+=$(printf '89 %02X 00 ' "$n"); fi
   done
   amidi -p "$port" -S "$msg"
@@ -172,7 +181,9 @@ while true; do
             superwhisper start >/dev/null 2>&1 & ;;
         38) klim-dictate toggle enter >/dev/null 2>&1 & ;; # the bar's "enter after dictation" setting
         37) keyboard-layout-next >/dev/null 2>&1 & ;; # same as Alt+Right Shift: sv <-> en
-        39) quickshell -n -p ~/.config/akai-ring/help.qml >/dev/null 2>&1 & help_pid=$! ;; # show the layout picture while held
+        39) help_show 1 ;; # pad 4 of each bank shows the layout picture while held
+        55) help_show 2 ;;
+        71) help_show 3 ;;
         40) hyprctl dispatch 'hl.dsp.layout("togglesplit")' >/dev/null & ;;
         41) hypr-layout-cycle >/dev/null 2>&1 & ;;
         42) hyprctl dispatch 'o.workspaces.move_window_to_monitor("l")' >/dev/null & ;;
@@ -182,7 +193,7 @@ while true; do
         52) omarchy-shell media previous >/dev/null 2>&1 & ;; # bank B
         53) omarchy-shell media playPause >/dev/null 2>&1 & ;;
         54) omarchy-shell media next >/dev/null 2>&1 & ;;
-        55) omarchy-audio-output-volume mute-toggle >/dev/null 2>&1 & ;;
+        59) omarchy-audio-output-volume mute-toggle >/dev/null 2>&1 & ;;
         56) omarchy-audio-output-volume lower >/dev/null 2>&1 & ;;
         57) omarchy-audio-output-volume raise >/dev/null 2>&1 & ;;
         58) omarchy-audio-output-switch >/dev/null 2>&1 & ;;
@@ -208,13 +219,14 @@ while true; do
       case ${cc%,} in
         36) rm -f "$rt/akai-dictating"; pad_set 36 off; dictation_stop & ;;
         46) ring_release ;;
-        39) kill "$help_pid" 2>/dev/null ;; # hide the layout picture
+        39|55|71) kill "$help_pid" 2>/dev/null ;; # hide the layout picture
       esac
       (sleep 0.3; lights_sync) & # let the action change its state first
       continue
     fi
     [[ $ev == Control ]] || continue
     cc=${cc%,}
+    knob_bank=$(( cc >= 22 ? 3 : cc >= 16 ? 2 : 1 )) # knob bank of the last turned knob (the MPD218 sends no bank message)
     case $cc in 3|9|12|15|1[6-9]|2[0-7]) ;; *) continue ;; esac
     prev=${last[$cc]:-$val}; last[$cc]=$val
     # knob 6 in bank A (CC15) is the volume, but it picks a window while the ring is open; knob 5 in bank B (CC20) is the volume
