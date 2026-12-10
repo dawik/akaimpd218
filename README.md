@@ -91,7 +91,7 @@ Knob 6 of bank A (when the ring is closed) and knob 5 of bank B change the volum
 The script sums the clicks and sends them about every 100 ms, so a fast turn does not queue many slow volume commands.
 
 Knob 1 goes through the visible windows in a fixed order: screen by screen from left to right, then window by window from left to right and top to bottom. Clockwise goes to the next window and counter-clockwise to the previous one. It continues on the next screen and stops at the first and the last window.
-Knob 2 uses the same order. It swaps the focused window with the previous or next window, also across screens. Hyprland does not swap a fullscreen window.
+Knob 2 uses the same order. It swaps the focused window with the previous or next window, also across screens. At the first or last window it moves the window to the screen on that side, also when that screen has no windows. Hyprland does not swap a fullscreen window.
 
 Each screen owns a block of 10 workspaces. Knob 3 stays inside the block of the active screen (the screen with the focused window).
 

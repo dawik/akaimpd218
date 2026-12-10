@@ -36,11 +36,17 @@ focus_step() {
   window_order "$1" || return
   hyprctl dispatch "hl.dsp.focus({ window = \"address:${w[t]}\" })" >/dev/null
 }
-# move_step <+1|-1>: swap the focused window with its next or previous window in the same order, also across screens
+# move_step <+1|-1>: swap the focused window with its next or previous window in the same order, also across screens.
+# At the first or last window there is nothing to swap with: move the window to the screen on that side.
 move_step() {
   local w i t
-  window_order "$1" && (( i >= 0 )) || return
-  hyprctl dispatch "hl.dsp.window.swap({ target = \"address:${w[t]}\" })" >/dev/null
+  window_order "$1"
+  (( i >= 0 )) || return
+  if (( t >= 0 && t < ${#w[@]} )); then
+    hyprctl dispatch "hl.dsp.window.swap({ target = \"address:${w[t]}\" })" >/dev/null
+  else
+    hyprctl dispatch "o.workspaces.move_window_to_monitor(\"$([[ $1 -gt 0 ]] && echo r || echo l)\")" >/dev/null
+  fi
 }
 
 swap_dir() {
