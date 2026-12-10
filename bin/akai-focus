@@ -216,9 +216,10 @@ while true; do
     fi
     [[ $ev == Control ]] || continue
     cc=${cc%,}
-    case $cc in 3|9|12|13|14|15|1[6-9]|2[0-7]) ;; *) continue ;; esac
+    case $cc in 3|9|12|13|15|1[6-9]|2[0-7]) ;; *) continue ;; esac
     prev=${last[$cc]:-$val}; last[$cc]=$val
-    if [[ $cc == 14 || $cc == 20 ]]; then # knob 5 (banks A and B): 1% volume per click
+    # knob 6 in bank A (CC15) is the volume, but it picks a window while the ring is open; knob 5 in bank B (CC20) is the volume
+    if [[ $cc == 20 ]] || { [[ $cc == 15 ]] && ! ring_alive; }; then # 1% volume per click
       vol_pending=$(( vol_pending + val - prev ))
       # Each call takes ~75 ms, so send the summed clicks instead of one call per click.
       (( ${EPOCHREALTIME/./} - vol_last >= 100000 )) && volume_flush

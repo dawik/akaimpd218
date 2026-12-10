@@ -16,7 +16,7 @@ Ergonomics:
 - Pairs sit next to each other (volume down and up, previous and next track, move window to the left and right screen).
 - Hold the ring pad (pad 11) with your right hand and turn knob 6 with your left hand.
 - Bank A pads that cannot be undone (close window, pad 12) need a double tap. Screensaver is in the far corner of bank B.
-- Knob bank B and C keep the job of the same knob position: knob 5 is volume in A and B, knob 6 is the ring in A and C.
+- Knob 6 (bottom right) is the volume in bank A. While the window ring is open, it picks a window instead. Knob 5 of bank B is also the volume.
 
 ### Pad bank A: work
 
@@ -68,8 +68,8 @@ Not used yet. Notes 68-83 are free for new pads.
 | 2 | Move the window to the previous or next place (CC9) | | Move the window left or right (CC23) |
 | 3 | Workspace, left screen (CC12) | | |
 | 4 | Workspace, right screen (CC13) | Previous or next track (CC19) | |
-| 5 | Volume (CC14) | Volume (CC20) | |
-| 6 | Window ring (CC15) | Microphone volume (CC21) | Window ring (CC27) |
+| 5 | | Volume (CC20) | |
+| 6 | Volume, or the window ring while it is open (CC15) | Microphone volume (CC21) | Window ring (CC27) |
 
 ## Dictation and language
 
@@ -86,7 +86,7 @@ The script treats a rising value as clockwise and a falling value as counter-clo
 One move needs `STEP` clicks (7 by default). Change `STEP` at the top of `bin/akai-focus`.
 When a knob reaches an end stop, it sends no more events. Turn it back to go the other way.
 
-Knob 5 changes the volume relative to its last position, so it does not make the volume jump.
+Knob 6 of bank A (when the ring is closed) and knob 5 of bank B change the volume relative to its last position, so it does not make the volume jump.
 The script sums the clicks and sends them about every 100 ms, so a fast turn does not queue many slow volume commands.
 
 Knob 1 goes through the visible windows in a fixed order: screen by screen from left to right, then window by window from left to right and top to bottom. Clockwise goes to the next window and counter-clockwise to the previous one. It continues on the next screen and stops at the first and the last window.
