@@ -125,7 +125,7 @@ help_release() {
 #   pad 10 playing.
 # lights_sync sets all of them.
 rt=${XDG_RUNTIME_DIR:-/tmp}
-stateless=" 39 40 41 42 43 44 46 47 48 53 54 55 56 57 58 59 60 61 64 65 66 67 "
+stateless=" 39 40 41 42 43 44 46 47 48 53 54 55 56 57 58 59 60 61 63 64 65 66 67 "
 lights_sync() {
   local port clients on=$stateless msg= n
   port=$(amidi -l | awk '/MPD218/ {print $2; exit}')
@@ -305,6 +305,7 @@ while true; do
         59) wtype -k Escape & ;; # stop the agent
         60) wtype -M shift -k Prior -m shift & ;; # scroll the terminal
         61) wtype -M shift -k Next -m shift & ;;
+        63) omarchy-launch-screensaver force >/dev/null 2>&1 & ;; # bank B pad 12
         64) agent_send "run the tests and fix any failures" & ;;
         65) agent_send "show the git diff and summarize it" & ;;
         66) tap2 66 && { agent_send "commit the changes" & } ;; # double tap

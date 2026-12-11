@@ -51,7 +51,7 @@ Press PAD BANK on the MPD218 to select bank B. The pads send keys or text to the
 
 ```
 | 13 TEST      | 14 DIFF      | 15 COMMIT x2 | 16 PUSH x2   |
-| 9 SCROLL UP  | 10 SCROLL DN | 11 -         | 12 -         |
+| 9 SCROLL UP  | 10 SCROLL DN | 11 -         | 12 SCREENSAVER |
 | 5 NEW        | 6 COMPACT    | 7 CONTINUE   | 8 STOP       |
 | 1 TALK+SEND  | 2 YES        | 3 NO         | 4 HELP       |
 ```
@@ -63,6 +63,7 @@ Press PAD BANK on the MPD218 to select bank B. The pads send keys or text to the
 | 4 (55) | Same as pad 4 of bank A (the help picture). |
 | 5, 6, 7 (56, 57, 58) | Type `/new`, `/compact` or `continue`, then Enter. |
 | 8 (59) | Press Escape. |
+| 12 (63) | Start the screensaver (`omarchy-launch-screensaver force`). |
 | 9, 10 (60, 61) | Press Shift+Page Up or Shift+Page Down. Whether your terminal scrolls with these keys is [INFERENCE]: not tested. |
 | 13, 14 (64, 65) | Type "run the tests and fix any failures" or "show the git diff and summarize it", then Enter. |
 | 15, 16 (66, 67) | Double tap (within 0.5 s) to type "commit the changes" or "push the commits", then Enter. |
@@ -211,5 +212,5 @@ Add the number to the `case` statements in `bin/akai-focus`.
 
 - The script waits for the MPD218. If it is not connected, the script tries again every 2 seconds.
 - The ring does not follow the Omarchy theme.
-- Pads 11 and 12 of bank B are not used. Knob bank B has no agent function. Bank B pad keys go to whichever window has focus.
+- Pad 11 of bank B is not used. Knob bank B has no agent function. Bank B pad keys go to whichever window has focus.
 - The pad lights are red only, with no brightness control.

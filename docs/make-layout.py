@@ -16,7 +16,7 @@ PADS = {"A": [[("TERM", "app"), ("BROWSER", "app"), ("DISCORD|IRSSI", "app"), ("
               [("QUAKE", "win"), ("LAYOUT", "win"), ("BACKGROUND", "sys"), ("RING", "win")],
               [("TALK", "voice"), ("LANG", "voice"), ("ENTER", "voice"), ("HELP", "sys")]],
         "B": [[("TEST", "agent"), ("DIFF", "agent"), ("COMMIT x2", "agent"), ("PUSH x2", "agent")],
-              [("SCROLL UP", "sys"), ("SCROLL DOWN", "sys"), None, None],
+              [("SCROLL UP", "sys"), ("SCROLL DOWN", "sys"), None, ("SCREENSAVER", "sys")],
               [("NEW", "agent"), ("COMPACT", "agent"), ("CONTINUE", "agent"), ("STOP", "win")],
               [("TALK+SEND", "voice"), ("YES", "agent"), ("NO", "agent"), ("HELP", "sys")]]}
 # Pad bank A is notes 36-51, pad bank B is notes 52-67. Compare the pads above with the notes in the pad-press case of bin/akai-focus.
