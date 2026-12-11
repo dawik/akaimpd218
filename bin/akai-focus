@@ -247,6 +247,14 @@ bg_next() {
   [[ -z $intro ]] || owe intro --start still "$intro" >/dev/null 2>&1
 }
 
+# irssi_focus: focus the window with class irssi-nas, or start it.
+irssi_focus() {
+  local addr
+  addr=$(hyprctl clients -j | jq -r 'map(select(.class == "irssi-nas"))[0].address // empty')
+  if [[ -n $addr ]]; then hyprctl dispatch "hl.dsp.focus({ window = \"address:$addr\" })" >/dev/null
+  else setsid uwsm-app -- irssi-nas >/dev/null 2>&1; fi
+}
+
 # Pad bank B sends text or keys to the focused window, for example an agent in a terminal.
 # tap2 <note>: succeeds on the second tap within 0.5 s. Use it only as the test of an if or &&, never in a background list.
 declare -A taps
@@ -294,7 +302,7 @@ while true; do
             rex-terminal ${pid:+--pid=$pid} >/dev/null 2>&1 & ;;
         49) omarchy-launch-or-focus chromium "omarchy launch browser" >/dev/null 2>&1 & ;;
         50) if [[ $(hyprctl activewindow -j | jq -r '.class') == *[Dd]iscord* ]]; then # Discord is focused: go to irssi; else go to Discord
-              omarchy-launch-or-focus irssi "uwsm-app -- irssi-nas" >/dev/null 2>&1 &
+              irssi_focus & # not launch-or-focus: it also matches window titles, such as the Quake console title
             else omarchy-launch-or-focus discord "omarchy-launch-webapp https://discord.com/channels/@me" >/dev/null 2>&1 & fi ;;
         51) omarchy-launch-or-focus spotify >/dev/null 2>&1 & ;;
         53) wtype y & ;; # bank B: answer yes or no to the agent
