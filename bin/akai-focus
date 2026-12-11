@@ -294,7 +294,7 @@ while true; do
             rex-terminal ${pid:+--pid=$pid} >/dev/null 2>&1 & ;;
         49) omarchy-launch-or-focus chromium "omarchy launch browser" >/dev/null 2>&1 & ;;
         50) if [[ $(hyprctl activewindow -j | jq -r '.class') == *[Dd]iscord* ]]; then # Discord is focused: go to irssi; else go to Discord
-              omarchy-launch-or-focus irssi true >/dev/null 2>&1 &
+              omarchy-launch-or-focus irssi "uwsm-app -- irssi-nas" >/dev/null 2>&1 &
             else omarchy-launch-or-focus discord "omarchy-launch-webapp https://discord.com/channels/@me" >/dev/null 2>&1 & fi ;;
         51) omarchy-launch-or-focus spotify >/dev/null 2>&1 & ;;
         53) wtype y & ;; # bank B: answer yes or no to the agent
