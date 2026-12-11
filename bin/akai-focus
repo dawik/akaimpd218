@@ -2,7 +2,7 @@
 # MPD218 layout (see README). Two pad banks: A (notes 36-51) and B, the agent bank (notes 52-67). Knob banks: A navigate, B audio and display.
 # Knob bank A CC 3 9 12 13 14 15, bank B CC 16-21 (the same knob position keeps the same job type). Knob bank C is not used.
 # Pad lights follow state (lights_sync).
-STEP=3 # knob clicks per move (a smaller number gives more moves per turn, so the knob stop is reached less often)
+STEP=2 # knob clicks per move (a smaller number gives more moves per turn, so the knob stop is reached less often)
 declare -A last acc
 
 # workspace_step <+1|-1>: previous or next workspace on the active screen, inside its own 10 workspaces
@@ -244,7 +244,10 @@ bg_next() {
   f=${f##*/}
   omarchy-osd -i "󰋩" -m "${f%.*}" &
   intro=$(omarchy-theme-bg-boot-intro --resolve-startup) # empty when this background has no intro, or intros are off
-  [[ -z $intro ]] || owe intro --start still "$intro" >/dev/null 2>&1
+  [[ -z $intro ]] && return
+  # The intro suspends the shell layer at once. A reveal still running then freezes on the old background and plays out when the intro ends.
+  omarchy-shell -q background setInstant "$(readlink -f ~/.local/state/omarchy/current/background)"
+  owe intro --start still "$intro" >/dev/null 2>&1
 }
 
 # irssi_focus: focus the window with class irssi-nas, or start it.
