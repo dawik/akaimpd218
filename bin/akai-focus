@@ -2,7 +2,7 @@
 # MPD218 layout (see README). Two pad banks: A (notes 36-51) and B, the agent bank (notes 52-67). Knob banks: A navigate, B audio and display.
 # Knob bank A CC 3 9 12 13 14 15, bank B CC 16-21 (the same knob position keeps the same job type). Knob bank C is not used.
 # Pad lights follow state (lights_sync).
-STEP=7 # knob clicks per move
+STEP=3 # knob clicks per move (a smaller number gives more moves per turn, so the knob stop is reached less often)
 declare -A last acc
 
 # workspace_step <+1|-1>: previous or next workspace on the active screen, inside its own 10 workspaces

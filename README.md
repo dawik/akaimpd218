@@ -93,7 +93,7 @@ If Superwhisper is still loading, a press can fail with "Not ready: warming". Pr
 
 The knobs send absolute values, not relative steps.
 The script treats a rising value as clockwise and a falling value as counter-clockwise.
-One move needs `STEP` clicks (7 by default). Change `STEP` at the top of `bin/akai-focus`.
+One move needs `STEP` clicks (3 by default). A full turn of a knob gives about 40 moves. Change `STEP` at the top of `bin/akai-focus`.
 When a knob reaches an end stop, it sends no more events. Turn it back to go the other way.
 
 Knob 6 of bank A (when the ring is closed) and knob 6 of bank B change the volume relative to its last position, so it does not make the volume jump.
