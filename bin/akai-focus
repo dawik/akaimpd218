@@ -305,7 +305,7 @@ while true; do
         59) wtype -k Escape & ;; # stop the agent
         60) wtype -M shift -k Prior -m shift & ;; # scroll the terminal
         61) wtype -M shift -k Next -m shift & ;;
-        63) omarchy-launch-screensaver force >/dev/null 2>&1 & ;; # bank B pad 12
+        63) { if pgrep -x cmatrix; then pkill -x cmatrix; else omarchy-launch-screensaver force; fi; } >/dev/null 2>&1 & ;; # bank B pad 12: start or stop; the screensaver script closes its windows when cmatrix ends
         64) agent_send "run the tests and fix any failures" & ;;
         65) agent_send "show the git diff and summarize it" & ;;
         66) tap2 66 && { agent_send "commit the changes" & } ;; # double tap

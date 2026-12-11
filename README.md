@@ -63,7 +63,7 @@ Press PAD BANK on the MPD218 to select bank B. The pads send keys or text to the
 | 4 (55) | Same as pad 4 of bank A (the help picture). |
 | 5, 6, 7 (56, 57, 58) | Type `/new`, `/compact` or `continue`, then Enter. |
 | 8 (59) | Press Escape. |
-| 12 (63) | Start the screensaver (`omarchy-launch-screensaver force`). |
+| 12 (63) | Start the screensaver (`omarchy-launch-screensaver force`). Press it again to stop the screensaver. |
 | 9, 10 (60, 61) | Press Shift+Page Up or Shift+Page Down. Whether your terminal scrolls with these keys is [INFERENCE]: not tested. |
 | 13, 14 (64, 65) | Type "run the tests and fix any failures" or "show the git diff and summarize it", then Enter. |
 | 15, 16 (66, 67) | Double tap (within 0.5 s) to type "commit the changes" or "push the commits", then Enter. |
