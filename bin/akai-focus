@@ -235,11 +235,39 @@ theme_step() {
   ) 9>"${XDG_RUNTIME_DIR:-/tmp}/akai-theme.lock" &
 }
 
+# bg_following: the background after the current one, in the order that omarchy-theme-bg-next uses.
+bg_following() {
+  local cur list i st=~/.local/state/omarchy/current
+  cur=$(readlink "$st/background")
+  mapfile -d '' -t list < <(find -L ~/.config/omarchy/backgrounds/"$(<"$st/theme.name")" "$st/theme/backgrounds" -maxdepth 1 -type f \
+    -iregex '.*\.\(jpe?g\|png\|gif\|bmp\|webp\|mp4\|m4v\|mov\|webm\|mkv\|avi\)' -print0 2>/dev/null | sort -z)
+  (( ${#list[@]} )) || return 1
+  for i in "${!list[@]}"; do [[ ${list[i]} == "$cur" ]] && break; done # no match: i ends on the last index, so the first one follows
+  printf '%s\n' "${list[(i + 1) % ${#list[@]}]}"
+}
+
 # bg_next: show the next background, its name (the file name without the extension) in the OSD, and its intro when it has one.
 bg_next() {
-  local f intro
-  owe warm >/dev/null 2>&1 # the renderer is ready before the change, so the screen does not go black while it starts
-  omarchy-theme-bg-next >/dev/null 2>&1
+  local f intro next st last=0 stamp=${XDG_RUNTIME_DIR:-/tmp}/akai-bg.time
+  exec 9>"$stamp.lock"; flock 9 # one change at a time; released before an intro starts, because that call waits for the intro to end
+  owe warm >/dev/null 2>&1
+  for _ in {1..20}; do # a cold renderer shows black for 0.3 s when the intro starts, so wait until it is up
+    st=$(owe status 2>/dev/null)
+    [[ $(jq -r '.render_alive' <<<"$st") == true ]] && break
+    sleep 0.05
+  done
+  [[ -r $stamp ]] && last=$(<"$stamp")
+  if [[ $(jq -r '.intro' <<<"$st") == true ]] || (( ${EPOCHREALTIME/[.,]/} - last < 1500000 )); then
+    # A link change ends a running intro at once, and the shell layer then shows its old image until the new one has decoded.
+    # A change during a reveal restarts the reveal from the old background. So the shell takes the new image first, with no reveal.
+    next=$(bg_following) || return
+    omarchy-shell -q background setInstant "$next"
+    sleep 0.4 # the decode runs while the intro still covers the layer
+    omarchy-theme-bg-set "$next" >/dev/null 2>&1
+  else
+    omarchy-theme-bg-next >/dev/null 2>&1
+  fi
+  printf '%s' "${EPOCHREALTIME/[.,]/}" >"$stamp"
   f=$(readlink ~/.local/state/omarchy/current/background) || return
   f=${f##*/}
   omarchy-osd -i "󰋩" -m "${f%.*}" &
@@ -247,6 +275,7 @@ bg_next() {
   [[ -z $intro ]] && return
   # The intro suspends the shell layer at once. A reveal still running then freezes on the old background and plays out when the intro ends.
   omarchy-shell -q background setInstant "$(readlink -f ~/.local/state/omarchy/current/background)"
+  flock -u 9
   owe intro --start still "$intro" >/dev/null 2>&1
 }
 
