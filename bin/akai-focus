@@ -226,7 +226,8 @@ theme_step() {
   (
     flock -n 9 || exit
     local t cur i
-    mapfile -t t < <(omarchy-theme-list)
+    # The knob cycles only these themes. The other stock themes cannot be removed.
+    mapfile -t t < <(omarchy-theme-list | grep -x -F -e Aetheria -e Ethereal -e Everforest -e Hackerman -e Paradise -e "Retro 82")
     cur=$(omarchy-theme-current)
     for i in "${!t[@]}"; do [[ ${t[i]} == "$cur" ]] && break; done
     cur=${t[(i + $1 + ${#t[@]}) % ${#t[@]}]}
