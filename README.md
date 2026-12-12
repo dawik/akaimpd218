@@ -23,7 +23,7 @@ Ergonomics:
 ```
 | 13 TERM      | 14 BROWSER   | 15 DISCORD   | 16 SPOTIFY   |
 | 9 PREVIOUS   | 10 PLAY/PAUSE| 11 NEXT      | 12 CLOSE     |
-| 5 QUAKE      | 6 LAYOUT     | 7 BACKGROUND | 8 RING       |
+| 5 QUAKE      | 6 MONITOR    | 7 BACKGROUND | 8 RING       |
 | 1 TALK       | 2 LANG       | 3 ENTER      | 4 HELP       |
 ```
 
@@ -34,7 +34,7 @@ Ergonomics:
 | 3 (38) | Turn "enter after dictation" on or off. Lit while on. |
 | 4 (39) | Hold it to show the two knob banks and the pads over the screen (`akai-ring/help.qml`), cut out of the layout picture. The MPD218 sends no knob bank message, so the bank of the last turned knob is bright and the other is dim. Release it to hide the picture. A short tap (under 0.3 s) keeps the picture shown; tap again to hide it. |
 | 5 (40) | Show or hide the Quake console terminal. |
-| 6 (41) | Cycle the workspace layout (`hypr-layout-cycle`). |
+| 6 (41) | Hold it and turn knob 2 in bank A to move the window between monitors. A tap alone does nothing. |
 | 7 (42) | Show the next background. The OSD shows its file name. If the background has an intro video (`intros/<name>.mp4` in the theme), the intro plays (not when background intros are off). |
 | 8 (43) | Hold it to open the window ring, turn knob 6, and release to focus the selected window. A short tap keeps the ring open; tap again to focus. |
 | 9 (44) | Previous track. |
@@ -75,7 +75,7 @@ The keys go to the window that has focus. If the wrong window has focus, the tex
 | Knob | Bank A: navigate | Bank B: audio and display |
 | --- | --- | --- |
 | 1 | Focus the previous or next window (CC3) | Display brightness (CC16) |
-| 2 | Move the window to the previous or next place (CC9) | Night light, 3000 K to 6500 K; the top is off (CC17) |
+| 2 | Move the window to the previous or next place. Hold MONITOR to move it directly between monitors (CC9). | Night light, 3000 K to 6500 K; the top is off (CC17) |
 | 3 | Previous or next workspace on the active screen (CC12) | Previous or next theme; the OSD shows the theme name (CC18) |
 | 4 | Opacity of the focused window, 30% to 100% (CC13) | Previous or next track (CC19) |
 | 5 | | Microphone volume, with the volume OSD (CC20) |
@@ -101,6 +101,8 @@ The script sums the clicks and sends them about every 100 ms, so a fast turn doe
 
 Knob 1 goes through the visible windows in a fixed order: screen by screen from left to right, then window by window from left to right and top to bottom. Clockwise goes to the next window and counter-clockwise to the previous one. It continues on the next screen and stops at the first and the last window.
 Knob 2 uses the same order. It swaps the focused window with the previous or next window, also across screens. At the first or last window it moves the window to the screen on that side, also when that screen has no windows. Hyprland does not swap a fullscreen window.
+
+Set both banks to A. Hold MONITOR (pad 6) and turn knob 2 clockwise for the right monitor or counterclockwise for the left monitor. The focused window moves directly to that monitor. No windows swap places.
 
 Each screen owns a block of 10 workspaces. Knob 3 stays inside the block of the active screen (the screen with the focused window).
 

@@ -40,13 +40,15 @@ focus_step() {
 # At the first or last window there is nothing to swap with: move the window to the screen on that side.
 move_step() {
   local w i t
-  window_order "$1"
-  (( i >= 0 )) || return
-  if (( t >= 0 && t < ${#w[@]} )); then
-    hyprctl dispatch "hl.dsp.window.swap({ target = \"address:${w[t]}\" })" >/dev/null
-  else
-    hyprctl dispatch "o.workspaces.move_window_to_monitor(\"$([[ $1 -gt 0 ]] && echo r || echo l)\")" >/dev/null
+  if [[ -z $monitor_pad ]]; then
+    window_order "$1"
+    (( i >= 0 )) || return
+    if (( t >= 0 && t < ${#w[@]} )); then
+      hyprctl dispatch "hl.dsp.window.swap({ target = \"address:${w[t]}\" })" >/dev/null
+      return
+    fi
   fi
+  hyprctl dispatch "o.workspaces.move_window_to_monitor(\"$([[ $1 -gt 0 ]] && echo r || echo l)\")" >/dev/null
 }
 
 # Pad 8 opens a ring of windows (~/.config/akai-ring/shell.qml), knob 6 (CC15) picks.
@@ -320,7 +322,7 @@ while true; do
         37) keyboard-layout-next >/dev/null 2>&1 & ;; # same as Alt+Right Shift: sv <-> en
         39|55) help_press ;; # pad 4: hold to show the knob banks and the pads, or tap to keep them shown (tap again to hide)
         40) hyprctl dispatch 'hl.dsp.workspace.toggle_special("qconsole")' >/dev/null & ;; # Quake console
-        41) hypr-layout-cycle >/dev/null 2>&1 & ;;
+        41) monitor_pad=1; acc[9]=0 ;;
         42) bg_next & ;;
         43) ring_press ;; # pad 8, under pad 12 (close)
         44) omarchy-shell media previous >/dev/null 2>&1 & ;;
@@ -357,6 +359,7 @@ while true; do
     if [[ $ev == Note && $kind == off ]]; then
       case ${cc%,} in
         36|52) rm -f "$rt/akai-dictating"; pad_set "${cc%,}" off; dictation_stop & ;;
+        41) monitor_pad=; acc[9]=0 ;;
         43) ring_release ;;
         39|55) help_release ;;
       esac
