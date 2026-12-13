@@ -202,6 +202,25 @@ knob_level() {
   lvl[$k]=$v lvl_at[$k]=${EPOCHREALTIME/./}
 }
 
+spotify_seek() {
+  local player=(org.mpris.MediaPlayer2.spotify /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player)
+  local now=${EPOCHREALTIME/./} metadata position
+  # Spotify can report the old position until it completes a seek.
+  if (( now - seek_at > 1000000 )); then
+    metadata=$(busctl --user --json=short get-property "${player[@]}" Metadata) || return
+    read -r track duration < <(jq -r '.data | [."mpris:trackid".data, ."mpris:length".data] | @tsv' <<<"$metadata") || return
+    [[ $duration =~ ^[0-9]+$ && $duration -gt 0 ]] || return
+    position=$(busctl --user get-property "${player[@]}" Position) || return
+    target=${position#* }
+  fi
+  target=$(( target + $1 * 2000000 ))
+  (( target < 0 )) && target=0
+  (( target >= duration )) && target=$(( duration - 1 ))
+  busctl --user call "${player[@]}" SetPosition ox "$track" "$target" || return
+  seek_at=$now
+  omarchy-osd -i "󰓇" -m "$(printf 'Spotify %d:%02d' $((target / 60000000)) $((target / 1000000 % 60)))" -p "$((target * 100 / duration))" &
+}
+
 volume_flush() {
   (( vol_pending == 0 )) && return
   knob_level vol $vol_pending; vol_pending=0
@@ -356,7 +375,7 @@ while true; do
         50) if [[ $(hyprctl activewindow -j | jq -r '.class') == *[Dd]iscord* ]]; then # Discord is focused: go to irssi; else go to Discord
               irssi_focus & # not launch-or-focus: it also matches window titles, such as the Quake console title
             else omarchy-launch-or-focus discord "omarchy-launch-webapp https://discord.com/channels/@me" >/dev/null 2>&1 & fi ;;
-        51) omarchy-launch-or-focus spotify >/dev/null 2>&1 & ;;
+        51) spotify_pad=tap; seek_at=0 ;;
         53) wtype y & ;; # bank B: answer yes or no to the agent
         54) wtype n & ;;
         56) agent_send /new & ;;
@@ -380,6 +399,8 @@ while true; do
         70) rm -f "$game_file-dive"; pad_set 70 off; continue ;;
         36|52) rm -f "$rt/akai-dictating"; pad_set "${cc%,}" off; dictation_stop & ;;
         41) monitor_pad=; acc[9]=0 ;;
+        51) if [[ $spotify_pad == tap ]]; then omarchy-launch-or-focus spotify >/dev/null 2>&1 & fi
+            spotify_pad= ;;
         43) ring_release ;;
         39|55|71) help_release ;;
       esac
@@ -404,7 +425,11 @@ while true; do
       continue
     fi
     prev=${last[$cc]:-$val}; last[$cc]=$val
-    # knob 6 in bank A (CC15) is the volume, but it picks a window while the ring is open; knob 6 in bank B (CC21) is the volume
+    if [[ $cc == 15 && -n $spotify_pad ]]; then
+      spotify_pad=seek
+      (( val != prev )) && spotify_seek "$(( val - prev ))"
+      continue
+    fi
     if [[ $cc == 21 ]] || { [[ $cc == 15 ]] && ! ring_alive; }; then # 1% volume per click
       vol_pending=$(( vol_pending + val - prev ))
       # Flush at once; clicks that arrive during the flush add up.

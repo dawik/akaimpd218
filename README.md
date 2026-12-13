@@ -83,7 +83,7 @@ Until you turn a knob, help shows knob bank A.
 | 3 | Previous or next workspace on the active screen (CC12) | Previous or next theme; the OSD shows the theme name (CC18) |
 | 4 | Opacity of the focused window, 30% to 100% (CC13) | Previous or next track (CC19) |
 | 5 | LG TV volume (CC14) | Microphone volume, with the volume OSD (CC20) |
-| 6 | Volume, or the window ring while it is open (CC15) | Volume (CC21) |
+| 6 | Volume, window selection in the ring, or Spotify seek with pad 16 (CC15) | Volume (CC21) |
 
 ### Knob bank C: Slipstream
 
@@ -116,6 +116,10 @@ The knobs send absolute values, not relative steps.
 The script treats a rising value as clockwise and a falling value as counter-clockwise.
 One move needs `STEP` clicks (3 by default). A full turn of a knob gives about 40 moves. Change `STEP` at the top of `bin/akai-focus`.
 When a knob reaches an end stop, it sends no more events. Turn it back to go the other way.
+
+Set both banks to A. Hold the Spotify pad (16) and turn knob 6 to move through the current track.
+Each click moves two seconds. Turn clockwise to go forward or counterclockwise to go back.
+The desktop OSD shows the target time. Release the pad to restore volume control. Tap the pad to open Spotify.
 
 Knob 5 in bank A sends volume button presses to the LG TV at `192.168.0.176`.
 The desktop OSD shows the direction of the change. If the TV reports an adjustable volume, the OSD also shows the level.
