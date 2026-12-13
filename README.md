@@ -95,12 +95,13 @@ The unlock sets the border back to the `general:col.active_border` and `general:
 | Pad 10 | Zoom the pane, or undo the zoom (Ctrl+Shift+Enter). Hold MOD to move the pane into a floating layer. |
 | Pad 12 | Double tap to close the pane (Ctrl+Shift+W). |
 | Pad 13 | New tab (Ctrl+Shift+T). Hold MOD for a new session (Ctrl+Shift+N). |
-| Knob 1 | Previous or next tab across all hosts (Ctrl+Shift+Tab, Ctrl+Tab). With MOD it does nothing: Rex cannot move a tab to another host. |
-| Knob 2 | Previous or next session on the host of the current tab. Hold MOD to move the current tab to that session. |
+| Knob 1 | Go to the first session of the previous or next host, in sidebar order. With MOD it does nothing: Rex cannot move a tab to another host. |
+| Knob 2 | Previous or next session, through the sessions of all hosts in sidebar order. Hold MOD to move the current tab to the previous or next session on its own host. |
 | Knob 3 | Previous or next tab (Ctrl+Page Up, Ctrl+Page Down). Hold MOD to move the tab left or right. |
 
-The other bank A pads and knobs keep their usual action. Pads 3, 5, 9-13 and knobs 1 and 3 send the default keys of Rex Rune.
-Pad 8, MOD with pad 10, and knob 2 use `scripts/akai-rex`, which calls the `rex` CLI. It controls the Rex Rune client with the label `omarchy`.
+The other bank A pads and knobs keep their usual action. Pads 3, 5, 9-13 and knob 3 send the default keys of Rex Rune.
+Pad 8, MOD with pad 10, and knobs 1 and 2 use `scripts/akai-rex`, which calls the `rex` CLI. It controls the Rex Rune client with the label `omarchy` on each host.
+Knobs 1 and 2 keep the session list of all hosts for 10 s. They skip a host that does not answer in 2 s, or that refuses because remote control is off for it (Rex Rune: Settings → Remote Hosts).
 Rex refuses some client actions while you type. Then a knob step does nothing.
 
 The title above each panel shows the active bank (A, B, or C).

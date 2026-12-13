@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # akai-rex COMMAND [+1|-1]: control the focused Rex Rune window. bin/akai-focus runs it while the MPD218 is locked on Rex Rune.
-#   session       previous or next session on the host of the current tab
+#   host          first session of the previous or next host
+#   session       previous or next session, through the sessions of all hosts in sidebar order
 #   session-move  move the current tab to the previous or next session, and follow it
 #   tab-move      move the current tab one place to the left or right
 #   float         move the focused pane into a floating layer
@@ -19,6 +20,44 @@ srv=() # the local server needs no -S; the other hosts are in `rex hosts`
 rex hosts --json | jq -e --arg h "$host" 'any(.hosts[]; .host.label == $h)' >/dev/null && srv=(-S "$host")
 r() { rex "${srv[@]}" "$@"; }
 
+if [[ $cmd == session || $cmd == host ]]; then
+  # The sessions of all hosts, "HOST<tab>ID<tab>LABEL" per line; "-" is the local host. Kept 10 s, so a turn does not ask each host at each step.
+  list=${XDG_RUNTIME_DIR:-/tmp}/akai-rex-sessions
+  if [[ ! -s $list ]] || (( $(date +%s) - $(stat -c %Y "$list") > 10 )); then
+    hosts=(- $(rex hosts --json | jq -r '.hosts[].host.label'))
+    for i in "${!hosts[@]}"; do # ask all hosts at the same time; a host that does not answer in 2 s is left out
+      ( h=${hosts[i]} s=(); [[ $h == - ]] || s=(-S "$h")
+        timeout 2 rex "${s[@]}" ls --json | jq -r --arg h "$h" '.sessions[] | [$h, .session_id, .label] | @tsv' > "$list.$i" ) &
+    done
+    wait
+    for i in "${!hosts[@]}"; do cat "$list.$i"; rm -f "$list.$i"; done > "$list.tmp" && mv "$list.tmp" "$list"
+  fi
+  mapfile -t rows < "$list"
+  n=${#rows[@]}
+  (( n )) || exit 1
+  me=${srv[1]:--}
+  for i in "${!rows[@]}"; do [[ ${rows[i]} == "$me"$'\t'*$'\t'"$session" ]] && break; done
+  # pick <row>: show that session. It fails when the host refuses, for example with remote control off in Rex Rune.
+  pick() {
+    local h id s=()
+    IFS=$'\t' read -r h id _ <<<"${rows[$1]}"
+    [[ $h == - ]] || s=(-S "$h")
+    rex "${s[@]}" -C "$client" do session.select session_id="$id" 2>/dev/null
+  }
+  if [[ $cmd == session ]]; then
+    for (( k = 1; k < n; k++ )); do pick $(( ((i + d * k) % n + n) % n )) && exit; done # skip refused hosts
+  else
+    mapfile -t hs < <(cut -f1 "$list" | uniq)
+    for hi in "${!hs[@]}"; do [[ ${hs[hi]} == "$me" ]] && break; done
+    for (( k = 1; k < ${#hs[@]}; k++ )); do
+      want=${hs[((hi + d * k) % ${#hs[@]} + ${#hs[@]}) % ${#hs[@]}]}
+      for j in "${!rows[@]}"; do [[ ${rows[j]} == "$want"$'\t'* ]] && break; done
+      pick "$j" && exit
+    done
+  fi
+  exit 1
+fi
+
 sessions=$(r ls --json)
 mapfile -t ids < <(jq -r '.sessions[].session_id' <<<"$sessions")
 cur=$(jq -r --arg s "$session" 'first(.sessions[] | select(.label == $s)).session_id // empty' <<<"$sessions")
@@ -31,7 +70,6 @@ win=$(jq -r '.active_window_id' <<<"$wins")
 here=$(jq -r --arg w "$win" '.windows[] | select(.window_id == $w) | .focused_block_id' <<<"$wins")
 
 case $cmd in
-  session) r -C "$client" do session.select session_id="$next" ;;
   session-move)
     (( n > 1 )) || exit
     r window move "$win" -s "$cur" --to "$next" --focus >/dev/null &&

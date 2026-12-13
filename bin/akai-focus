@@ -409,12 +409,11 @@ lock_pad() {
   if [[ -n $cmd ]]; then akai-rex "$cmd" >/dev/null 2>&1 & else wtype "${keys[@]}"; fi
   return 0
 }
-# lock_knob <cc> <+1|-1>: knob 1 tab across hosts, knob 2 session, knob 3 tab. With MOD, knobs 2 and 3 move the tab.
+# lock_knob <cc> <+1|-1>: knob 1 host, knob 2 session (all hosts), knob 3 tab. With MOD, knobs 2 and 3 move the tab.
 lock_knob() {
   lock_focus || return
   case $1 in
-    3) (( mod )) && return # Rex cannot move a tab to another host
-       if (( $2 > 0 )); then wtype -M ctrl -k Tab -m ctrl; else wtype -M ctrl -M shift -k Tab -m shift -m ctrl; fi ;;
+    3) (( mod )) || akai-rex host "$2" >/dev/null 2>&1 & ;; # Rex cannot move a tab to another host
     9) akai-rex "$( (( mod )) && echo session-move || echo session)" "$2" >/dev/null 2>&1 & ;;
     12) if (( mod )); then akai-rex tab-move "$2" >/dev/null 2>&1 &
         else wtype -M ctrl -k "$( (( $2 > 0 )) && echo Next || echo Prior)" -m ctrl; fi ;;
