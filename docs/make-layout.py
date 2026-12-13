@@ -11,9 +11,9 @@ COLORS = dict(voice="#e5484d", win="#3e63dd", app="#30a46c", media="#f5a524", sy
 NAMES = dict(voice="Voice", win="Windows", app="Apps", media="Media and audio", sys="System", agent="Agent", off="Not used")
 
 # Pads from the top row (pads 13-16) to the bottom row (pads 1-4); None = not used.
-PADS = {"A": [[("TERM", "app"), ("BROWSER", "app"), ("DISCORD|IRSSI", "app"), ("SPOTIFY", "app")],
+PADS = {"A": [[("TERM", "app"), ("BROWSER", "app"), ("DISCORD / IRSSI|MOD: irssi", "app"), ("SPOTIFY", "app")],
               [("PREVIOUS", "media"), ("PLAY/PAUSE", "media"), ("NEXT", "media"), ("CLOSE x2", "win")],
-              [("QUAKE", "win"), ("MONITOR", "win"), ("BACKGROUND", "sys"), ("RING", "win")],
+              [("QUAKE", "win"), ("MOD", "win"), ("BACKGROUND", "sys"), ("RING", "win")],
               [("TALK", "voice"), ("LANG", "voice"), ("ENTER", "voice"), ("HELP", "sys")]],
         "B": [[("TEST", "agent"), ("DIFF", "agent"), ("COMMIT x2", "agent"), ("PUSH x2", "agent")],
               [("SCROLL UP", "sys"), ("SCROLL DOWN", "sys"), None, ("SCREENSAVER", "sys")],
@@ -27,7 +27,7 @@ if handled != shown:
     sys.exit(f"bin/akai-focus and PADS differ. Only in akai-focus: {sorted(handled - shown)}. Only in PADS: {sorted(shown - handled)}.")
 # Knobs by the number printed on the MPD218: 1 and 2 are at the top, 5 and 6 at the bottom.
 KNOBS = {
-    "A": {1: "Focus window|prev/next", 2: "Move window|Hold MONITOR", 3: "Workspace|active screen", 4: "Opacity|focused window", 5: "TV volume|Live level", 6: "Volume|ring: pick|Spotify: seek"},
+    "A": {1: "Focus window|prev/next", 2: "Move window|MOD: next screen", 3: "Workspace|active screen", 4: "Opacity|focused window", 5: "TV volume|Live level", 6: "Volume|ring: pick|Spotify: seek"},
     "B": {1: "Brightness", 2: "Night light", 3: "Theme|prev/next", 4: "Prev / next|track", 5: "Mic volume", 6: "Volume"},
     "C": {1: "Air resistance|above 15 m/s", 2: "Gravity|normal jumps", 3: "Gravity|gold ramps", 4: "Dive strength|Space", 5: "Speed boost|perfect contact", 6: "Angle tolerance|perfect contact"},
 }

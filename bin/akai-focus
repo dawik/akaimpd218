@@ -40,7 +40,7 @@ focus_step() {
 # At the first or last window there is nothing to swap with: move the window to the screen on that side.
 move_step() {
   local w i t
-  if [[ -z $monitor_pad ]]; then
+  if (( ! mod )); then
     window_order "$1"
     (( i >= 0 )) || return
     if (( t >= 0 && t < ${#w[@]} )); then
@@ -329,6 +329,7 @@ save_knobs() {
   printf '%s\n' "${knobs[*]}" > "$game_file.tmp" && mv -f "$game_file.tmp" "$game_file"
 }
 
+mod=0
 help_start
 lights_poll &
 trap 'rm -f "$game_file-dive"; kill $! 2>/dev/null; pkill -f akai-ring/help.qml' EXIT
@@ -358,7 +359,7 @@ while true; do
         37) keyboard-layout-next >/dev/null 2>&1 & ;; # same as Alt+Right Shift: sv <-> en
         39|55|71) help_press ;;
         40) hyprctl dispatch 'hl.dsp.workspace.toggle_special("qconsole")' >/dev/null & ;; # Quake console
-        41) monitor_pad=1; acc[9]=0 ;;
+        41) mod=1; acc[9]=0 ;;
         42) bg_next & ;;
         43) ring_press ;; # pad 8, under pad 12 (close)
         44) omarchy-shell media previous >/dev/null 2>&1 & ;;
@@ -372,7 +373,7 @@ while true; do
         48) pid=$(hyprctl activewindow -j | jq -r '.pid // empty')
             rex-terminal ${pid:+--pid=$pid} >/dev/null 2>&1 & ;;
         49) omarchy-launch-or-focus chromium "omarchy launch browser" >/dev/null 2>&1 & ;;
-        50) if [[ $(hyprctl activewindow -j | jq -r '.class') == *[Dd]iscord* ]]; then # Discord is focused: go to irssi; else go to Discord
+        50) if (( mod )) || [[ $(hyprctl activewindow -j | jq -r '.class') == *[Dd]iscord* ]]; then
               irssi_focus & # not launch-or-focus: it also matches window titles, such as the Quake console title
             else omarchy-launch-or-focus discord "omarchy-launch-webapp https://discord.com/channels/@me" >/dev/null 2>&1 & fi ;;
         51) spotify_pad=tap; seek_at=0 ;;
@@ -398,7 +399,7 @@ while true; do
       case ${cc%,} in
         70) rm -f "$game_file-dive"; pad_set 70 off; continue ;;
         36|52) rm -f "$rt/akai-dictating"; pad_set "${cc%,}" off; dictation_stop & ;;
-        41) monitor_pad=; acc[9]=0 ;;
+        41) mod=0; acc[9]=0 ;;
         51) if [[ $spotify_pad == tap ]]; then omarchy-launch-or-focus spotify >/dev/null 2>&1 & fi
             spotify_pad= ;;
         43) ring_release ;;
