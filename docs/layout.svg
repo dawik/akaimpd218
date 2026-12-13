@@ -100,13 +100,14 @@
 <circle cx="2298" cy="162" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
 <circle cx="2298" cy="162" r="22" fill="#171717"/>
 <line x1="2298" y1="162" x2="2309" y2="144" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
-<text x="2298" y="216" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Rex tab</text>
-<text x="2298" y="230" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">all hosts</text>
+<text x="2298" y="216" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Rex host</text>
+<text x="2298" y="230" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">prev/next</text>
 <circle cx="2406" cy="162" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
 <circle cx="2406" cy="162" r="22" fill="#171717"/>
 <line x1="2406" y1="162" x2="2417" y2="144" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
 <text x="2406" y="216" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Rex session</text>
-<text x="2406" y="230" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">MOD: move tab</text>
+<text x="2406" y="230" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">all hosts</text>
+<text x="2406" y="244" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">MOD: move tab</text>
 <circle cx="2298" cy="302" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
 <circle cx="2298" cy="302" r="22" fill="#171717"/>
 <line x1="2298" y1="302" x2="2309" y2="284" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
