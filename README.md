@@ -23,7 +23,7 @@ Ergonomics:
 ```
 | 13 TERM      | 14 BROWSER   | 15 DISCORD   | 16 SPOTIFY   |
 | 9 PREVIOUS   | 10 PLAY/PAUSE| 11 NEXT      | 12 CLOSE     |
-| 5 QUAKE      | 6 MOD        | 7 BACKGROUND | 8 RING       |
+| 5 QUAKE      | 6 MOD        | 7 LOCK       | 8 RING       |
 | 1 TALK       | 2 LANG       | 3 ENTER      | 4 HELP       |
 ```
 
@@ -34,8 +34,8 @@ Ergonomics:
 | 3 (38) | Turn "enter after dictation" on or off. Lit while on. |
 | 4 (39) | Hold it to see only the current pad and knob banks. Release it to hide help. Tap it for less than 0.3 s to keep help open. Tap it again to close help. |
 | 5 (40) | Show or hide the Quake console terminal. |
-| 6 (41) | Hold MOD to change the action of knob 2 or pad 15 in bank A. A tap alone does nothing. |
-| 7 (42) | Show the next background. The OSD shows its file name. If the background has an intro video (`intros/<name>.mp4` in the theme), the intro plays (not when background intros are off). |
+| 6 (41) | Hold MOD to change the action of knob 2 or pad 15 in bank A, or of the locked Rex controls. A tap alone does nothing. |
+| 7 (42) | Lock bank A on the focused window, or unlock it. See [Lock on a window](#lock-on-a-window). Lit while locked. |
 | 8 (43) | Hold it to open the window ring, turn knob 6, and release to focus the selected window. A short tap keeps the ring open; tap again to focus. |
 | 9 (44) | Previous track. |
 | 10 (45) | Play or pause. Lit while a media player plays. |
@@ -51,7 +51,7 @@ Press PAD BANK on the MPD218 to select bank B. The pads send keys or text to the
 
 ```
 | 13 TEST      | 14 DIFF      | 15 COMMIT x2 | 16 PUSH x2   |
-| 9 SCROLL UP  | 10 SCROLL DN | 11 -         | 12 SCREENSAVER |
+| 9 SCROLL UP  | 10 SCROLL DN | 11 BACKGROUND | 12 SCREENSAVER |
 | 5 NEW        | 6 COMPACT    | 7 CONTINUE   | 8 STOP       |
 | 1 TALK+SEND  | 2 YES        | 3 NO         | 4 HELP       |
 ```
@@ -65,10 +65,42 @@ Press PAD BANK on the MPD218 to select bank B. The pads send keys or text to the
 | 8 (59) | Press Escape. |
 | 12 (63) | Start the screensaver (`omarchy-launch-screensaver force`). Press it again to stop the screensaver. |
 | 9, 10 (60, 61) | Press Shift+Page Up or Shift+Page Down. Whether your terminal scrolls with these keys is [INFERENCE]: not tested. |
+| 11 (62) | Show the next background. The OSD shows its file name. If the background has an intro video (`intros/<name>.mp4` in the theme), the intro plays (not when background intros are off). |
 | 13, 14 (64, 65) | Type "run the tests and fix any failures" or "show the git diff and summarize it", then Enter. |
 | 15, 16 (66, 67) | Double tap (within 0.5 s) to type "commit the changes" or "push the commits", then Enter. |
 
 The keys go to the window that has focus. If the wrong window has focus, the text goes there.
+
+### Lock on a window
+
+Pad 7 of bank A locks bank A on the focused window. Only Rex Rune (class `dev.shuv.rex-rune`) has a locked layout.
+If the lock succeeds, a light sweeps across the bank A pads from side to side. If the window has no locked layout, all pads flash three times and the OSD shows the window class.
+While locked, pad 7 stays lit, and bank A pads and knobs 1-3 control Rex Rune. Each action focuses the locked window first. Press pad 7 again to unlock.
+If the locked window closes, the next locked action unlocks. Banks B and C do not change. Help (pad 4) shows the locked layout.
+
+```
+| 13 NEW TAB   | 14 BROWSER   | 15 DISCORD   | 16 SPOTIFY   |
+| 9 PROMPT UP  | 10 ZOOM      | 11 PROMPT DN | 12 CLOSE x2  |
+| 5 PALETTE    | 6 MOD        | 7 UNLOCK     | 8 NEEDS YOU  |
+| 1 TALK       | 2 LANG       | 3 SIDEBAR    | 4 HELP       |
+```
+
+| Control | Action in Rex Rune |
+| --- | --- |
+| Pad 3 | Show or hide the sidebar (Ctrl+Shift+B). |
+| Pad 5 | Open the command palette (Ctrl+Shift+P). |
+| Pad 8 | Go to the next pane whose program waits for you (state `blocked`). If there is none, go to a program that stopped (`done` or `error`). |
+| Pad 9, 11 | Go to the previous or next prompt in the scrollback (Ctrl+Shift+Up or Down). |
+| Pad 10 | Zoom the pane, or undo the zoom (Ctrl+Shift+Enter). Hold MOD to move the pane into a floating layer. |
+| Pad 12 | Double tap to close the pane (Ctrl+Shift+W). |
+| Pad 13 | New tab (Ctrl+Shift+T). Hold MOD for a new session (Ctrl+Shift+N). |
+| Knob 1 | Previous or next tab across all hosts (Ctrl+Shift+Tab, Ctrl+Tab). With MOD it does nothing: Rex cannot move a tab to another host. |
+| Knob 2 | Previous or next session on the host of the current tab. Hold MOD to move the current tab to that session. |
+| Knob 3 | Previous or next tab (Ctrl+Page Up, Ctrl+Page Down). Hold MOD to move the tab left or right. |
+
+The other bank A pads and knobs keep their usual action. Pads 3, 5, 9-13 and knobs 1 and 3 send the default keys of Rex Rune.
+Pad 8, MOD with pad 10, and knob 2 use `scripts/akai-rex`, which calls the `rex` CLI. It controls the Rex Rune client with the label `omarchy`.
+Rex refuses some client actions while you type. Then a knob step does nothing.
 
 The title above each panel shows the active bank (A, B, or C).
 The MPD218 sends no message when you select a bank. Help updates when you press a pad or turn a knob.
@@ -170,8 +202,9 @@ It does not take mouse input or keyboard focus. There is no cancel action.
 | `akai-ring/shell.qml` | Quickshell overlay for the window ring. |
 | `docs/make-layout.py` | Writes `docs/layout.svg` (the three knob banks and the pads, like the MPD218 front panel). It fails when the pads differ from the pads that `bin/akai-focus` handles. |
 | `docs/make-images.sh` | Runs `make-layout.py`, then cuts the pictures of the panels for the overlay out of `docs/layout.svg` into `~/.config/akai-ring`. `install.sh` runs it. Run it after you change a pad, a knob, or a label. |
-| `akai-ring/help.qml` | The Quickshell overlay shows one pad bank and one knob bank. `bin/akai-focus` writes `off` or two digits to `$XDG_RUNTIME_DIR/akai-bank`. The first digit selects the pads and the second selects the knobs (1 = A, 2 = B, 3 = C). |
+| `akai-ring/help.qml` | The Quickshell overlay shows one pad bank and one knob bank. `bin/akai-focus` writes `off` or two digits to `$XDG_RUNTIME_DIR/akai-bank`. The first digit selects the pads and the second selects the knobs (1 = A, 2 = B, 3 = C, 4 = A while locked on Rex Rune). |
 | `scripts/rex-terminal` | Opens the Rex Rune terminal for a window's directory (pad 13). |
+| `scripts/akai-rex` | Rex actions for the locked layout: session, tab move, float, and the next pane that waits for you. |
 | `scripts/keyboard-layout-next` | Switches the keyboard layout, Swedish and English (pad 2). |
 | `scripts/superwhisper-follow-layout` | Sets the Superwhisper language to match the keyboard layout. |
 | `scripts/superwhisper-kb-sync` | Sets the Superwhisper mode from the language. |
@@ -235,6 +268,7 @@ The pad lights show state (`lights_sync` in `bin/akai-focus`). Pads that have no
 | Pad 2 | The language is Swedish |
 | Pad 3 (A) | "Enter after dictation" is on |
 | Pad 3 (C) | You hold the pad to dive in Slipstream |
+| Pad 7 (A) | Bank A is locked on a window |
 | Pad 4 (A, B, C) | The light stays on until you press the pad. It comes on again when you release it. |
 | Pad 14, 15, 16 (A) | A browser, Discord or Spotify window is open |
 | Pad 10 (A) | A media player is playing |
@@ -253,5 +287,5 @@ Add the number to the `case` statements in `bin/akai-focus`.
 
 - The script waits for the MPD218. If it is not connected, the script tries again every 2 seconds.
 - The ring does not follow the Omarchy theme.
-- Pad 11 of bank B is not used. Knob bank B has no agent function. Bank B pad keys go to whichever window has focus.
+- Knob bank B has no agent function. Bank B pad keys go to whichever window has focus.
 - The pad lights are red only, with no brightness control.

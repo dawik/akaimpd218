@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The MPD218 uses pad banks A (notes 36-51), B (52-67) and C (68-83).
-# Bank A uses CC 3, 9, 12, 13, 14 and 15. Bank B uses CC 16-21. Bank C uses CC 22-27 for Slipstream.
+# Bank A uses CC 3, 9, 12, 13, 14 and 15. Pad A7 locks bank A on a Rex Rune window (lock_pad, lock_knob). Bank B uses CC 16-21. Bank C uses CC 22-27 for Slipstream.
 # Pad lights follow state (lights_sync).
 STEP=2 # knob clicks per move (a smaller number gives more moves per turn, so the knob stop is reached less often)
 declare -A last acc
@@ -108,7 +108,12 @@ help_start() {
   quickshell -n -p ~/.config/akai-ring/help.qml >/dev/null 2>&1 &
   help_pid=$!
 }
-help_update() { echo "$pad_bank$knob_bank" > "$help_file"; }
+# While locked, help shows the Rex pictures (digit 4) in place of bank A.
+help_update() {
+  local p=$pad_bank k=$knob_bank
+  [[ -n $lock ]] && { (( p == 1 )) && p=4; (( k == 1 )) && k=4; }
+  echo "$p$k" > "$help_file"
+}
 help_press() {
   if (( help_shown )); then echo off > "$help_file"; help_shown=0 help_tap=1 # this press hides it: ignore its release
   else
@@ -123,16 +128,18 @@ help_release() {
 }
 
 # Live pad lights (red, on/off only). Pads in $stateless are always lit and go dark while pressed. The others are lit while active:
-#   A1 dictating, A2 Swedish, A3 enter after dictation on, A14-16 browser/Discord/Spotify open,
+#   A1 dictating, A2 Swedish, A3 enter after dictation on, A7 locked, A14-16 browser/Discord/Spotify open,
 #   pad 10 playing.
 # lights_sync sets all of them.
 rt=${XDG_RUNTIME_DIR:-/tmp}
-stateless=" 39 40 41 42 43 44 46 47 48 53 54 55 56 57 58 59 60 61 63 64 65 66 67 68 71 "
+stateless=" 39 40 41 43 44 46 47 48 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 71 "
 lights_sync() {
   local port clients on=$stateless msg= n
+  [[ -e $rt/akai-anim ]] && return # lock_anim owns the lights
   port=$(amidi -l | awk '/MPD218/ {print $2; exit}')
   [[ -n $port ]] || return
   [[ -e $rt/akai-dictating ]] && on+="36 52 "
+  [[ -e $rt/akai-lock ]] && on+="42 "
   [[ -e $rt/akai-slipstream-dive ]] && on+="70 "
   [[ $(cat "$rt/keyboard-layout-index" 2>/dev/null) == 1 ]] && on+="37 "
   klim-dictate status | jq -e .enter >/dev/null && on+="38 "
@@ -321,6 +328,85 @@ tap2() {
   taps[$1]=$now; return 1
 }
 
+# Pad 7 locks the MPD218 on the focused window. While locked, bank A pads and knobs 1-3 control that window
+# (only Rex Rune has a locked layout). Pad 7 again unlocks. $lock is the window address; $rt/akai-lock is for the lights.
+lock=
+# lock_anim <ok|denied>: ok sweeps a column of bank A pads left and right (Knight Rider), denied flashes all pads 3 times.
+lock_anim() {
+  (
+    touch "$rt/akai-anim"
+    port=$(amidi -l | awk '/MPD218/ {print $2; exit}')
+    frame() { # frame <columns...>: only these columns of bank A are lit
+      local n msg=
+      for n in {36..51}; do
+        if [[ " $* " == *" $(( (n - 36) % 4 )) "* ]]; then msg+=$(printf '99 %02X 7F ' "$n"); else msg+=$(printf '89 %02X 00 ' "$n"); fi
+      done
+      amidi -p "$port" -S "$msg"
+    }
+    if [[ -z $port ]]; then :
+    elif [[ $1 == ok ]]; then
+      prev=0
+      for p in 0 1 2 3 2 1 0 1 2 3 2 1 0; do frame "$p" "$prev"; prev=$p; sleep 0.05; done # the previous column is the trail
+    else
+      for _ in 1 2 3; do frame 0 1 2 3; sleep 0.12; frame; sleep 0.12; done
+    fi
+    rm -f "$rt/akai-anim"
+    lights_sync
+  ) &
+}
+lock_on() {
+  local addr class
+  read -r addr class < <(hyprctl activewindow -j | jq -r '"\(.address // "") \(.class // "")"')
+  if [[ $class != dev.shuv.rex-rune ]]; then
+    lock_anim denied
+    omarchy-osd -i "󰌾" -m "No locked layout for ${class:-this window}" &
+    return
+  fi
+  lock_anim ok
+  lock=$addr; echo "$lock" > "$rt/akai-lock"
+  omarchy-osd -i "󰌾" -m "Locked on Rex Rune" &
+  (( help_shown )) && help_update
+}
+lock_off() {
+  lock=; rm -f "$rt/akai-lock"
+  omarchy-osd -i "󰌿" -m "Unlocked" &
+  (( help_shown )) && help_update
+}
+# lock_focus: focus the locked window before a key goes to it. If the window is gone, unlock and fail.
+lock_focus() {
+  hyprctl clients -j | jq -e --arg a "$lock" 'any(.[]; .address == $a)' >/dev/null || { lock_off; return 1; }
+  hyprctl dispatch "hl.dsp.focus({ window = \"address:$lock\" })" >/dev/null
+}
+# lock_pad <note>: the Rex action of a bank A pad. Fails for pads that keep their usual action.
+lock_pad() {
+  local keys=() cmd=
+  case $1 in
+    38) keys=(-M ctrl -M shift -k b -m shift -m ctrl) ;; # pad 3: sidebar
+    40) keys=(-M ctrl -M shift -k p -m shift -m ctrl) ;; # pad 5: command palette
+    43) cmd=needs-you ;; # pad 8
+    44) keys=(-M ctrl -M shift -k Up -m shift -m ctrl) ;; # pad 9: previous prompt
+    45) if (( mod )); then cmd=float; else keys=(-M ctrl -M shift -k Return -m shift -m ctrl); fi ;; # pad 10: zoom pane
+    46) keys=(-M ctrl -M shift -k Down -m shift -m ctrl) ;; # pad 11: next prompt
+    47) tap2 47 || return 0; keys=(-M ctrl -M shift -k w -m shift -m ctrl) ;; # pad 12: close the pane on a double tap
+    48) keys=(-M ctrl -M shift -k "$( (( mod )) && echo n || echo t)" -m shift -m ctrl) ;; # pad 13: new tab, MOD: new session
+    *) return 1 ;;
+  esac
+  lock_focus || return 0
+  if [[ -n $cmd ]]; then akai-rex "$cmd" >/dev/null 2>&1 & else wtype "${keys[@]}"; fi
+  return 0
+}
+# lock_knob <cc> <+1|-1>: knob 1 tab across hosts, knob 2 session, knob 3 tab. With MOD, knobs 2 and 3 move the tab.
+lock_knob() {
+  lock_focus || return
+  case $1 in
+    3) (( mod )) && return # Rex cannot move a tab to another host
+       if (( $2 > 0 )); then wtype -M ctrl -k Tab -m ctrl; else wtype -M ctrl -M shift -k Tab -m shift -m ctrl; fi ;;
+    9) akai-rex "$( (( mod )) && echo session-move || echo session)" "$2" >/dev/null 2>&1 & ;;
+    12) if (( mod )); then akai-rex tab-move "$2" >/dev/null 2>&1 &
+        else wtype -M ctrl -k "$( (( $2 > 0 )) && echo Next || echo Prior)" -m ctrl; fi ;;
+  esac
+}
+
 # Keep all six positions so a new course can read them before the next knob event.
 game_file=$rt/akai-slipstream
 defaults=(25 80 55 86 100 90)
@@ -330,9 +416,10 @@ save_knobs() {
 }
 
 mod=0
+rm -f "$rt/akai-lock" "$rt/akai-anim"
 help_start
 lights_poll &
-trap 'rm -f "$game_file-dive"; kill $! 2>/dev/null; pkill -f akai-ring/help.qml' EXIT
+trap 'rm -f "$game_file-dive" "$rt/akai-lock" "$rt/akai-anim"; kill $! 2>/dev/null; pkill -f akai-ring/help.qml' EXIT
 while true; do
   rm -f "$game_file-dive"
   lights_sync
@@ -351,6 +438,7 @@ while true; do
         if (( help_shown && n != 39 && n != 55 && n != 71 )); then help_update; fi
       fi
       [[ $stateless == *" $n "* ]] && pad_set "$n" off # dark while pressed
+      if [[ -n $lock ]] && (( n <= 51 )) && lock_pad "$n"; then continue; fi
       case $n in
         36|52) touch "$rt/akai-dictating"; pad_set "$n" on # push to talk: stop on release; pad 52 always presses Enter after the paste
             [[ $n == 52 ]] && force_enter=1 || force_enter=
@@ -360,7 +448,7 @@ while true; do
         39|55|71) help_press ;;
         40) hyprctl dispatch 'hl.dsp.workspace.toggle_special("qconsole")' >/dev/null & ;; # Quake console
         41) mod=1; acc[9]=0 ;;
-        42) bg_next & ;;
+        42) if [[ -n $lock ]]; then lock_off; else lock_on; fi ;;
         43) ring_press ;; # pad 8, under pad 12 (close)
         44) omarchy-shell media previous >/dev/null 2>&1 & ;;
         45) omarchy-shell media playPause >/dev/null 2>&1 & ;;
@@ -385,6 +473,7 @@ while true; do
         59) wtype -k Escape & ;; # stop the agent
         60) wtype -M shift -k Prior -m shift & ;; # scroll the terminal
         61) wtype -M shift -k Next -m shift & ;;
+        62) bg_next & ;; # bank B pad 11
         63) { if pgrep -x cmatrix; then pkill -x cmatrix; else omarchy-launch-screensaver force; fi; } >/dev/null 2>&1 & ;; # bank B pad 12: start or stop; the screensaver script closes its windows when cmatrix ends
         64) agent_send "run the tests and fix any failures" & ;;
         65) agent_send "show the git diff and summarize it" & ;;
@@ -464,6 +553,7 @@ while true; do
     (( (a > 0) != (val > prev) )) && a=$(( val - prev ))
     if (( a >= STEP )); then s=1; elif (( a <= -STEP )); then s=-1; else acc[$cc]=$a; continue; fi
     acc[$cc]=0
+    if [[ -n $lock ]] && (( cc == 3 || cc == 9 || cc == 12 )); then lock_knob "$cc" "$s"; continue; fi
     case $cc in
       3) focus_step $s ;;
       9) move_step $s ;;

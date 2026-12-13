@@ -7,19 +7,24 @@ import re
 import sys
 from html import escape
 
-COLORS = dict(voice="#e5484d", win="#3e63dd", app="#30a46c", media="#f5a524", sys="#8e4ec6", agent="#12a594", off="#222")
-NAMES = dict(voice="Voice", win="Windows", app="Apps", media="Media and audio", sys="System", agent="Agent", off="Not used")
+COLORS = dict(voice="#e5484d", win="#3e63dd", app="#30a46c", media="#f5a524", sys="#8e4ec6", agent="#12a594", rex="#e5732e", off="#222")
+NAMES = dict(voice="Voice", win="Windows", app="Apps", media="Media and audio", sys="System", agent="Agent", rex="Rex (locked)", off="Not used")
 
 # Pads from the top row (pads 13-16) to the bottom row (pads 1-4); None = not used.
 PADS = {"A": [[("TERM", "app"), ("BROWSER", "app"), ("DISCORD / IRSSI|MOD: irssi", "app"), ("SPOTIFY", "app")],
               [("PREVIOUS", "media"), ("PLAY/PAUSE", "media"), ("NEXT", "media"), ("CLOSE x2", "win")],
-              [("QUAKE", "win"), ("MOD", "win"), ("BACKGROUND", "sys"), ("RING", "win")],
+              [("QUAKE", "win"), ("MOD", "win"), ("LOCK", "rex"), ("RING", "win")],
               [("TALK", "voice"), ("LANG", "voice"), ("ENTER", "voice"), ("HELP", "sys")]],
         "B": [[("TEST", "agent"), ("DIFF", "agent"), ("COMMIT x2", "agent"), ("PUSH x2", "agent")],
-              [("SCROLL UP", "sys"), ("SCROLL DOWN", "sys"), None, ("SCREENSAVER", "sys")],
+              [("SCROLL UP", "sys"), ("SCROLL DOWN", "sys"), ("BACKGROUND", "sys"), ("SCREENSAVER", "sys")],
               [("NEW", "agent"), ("COMPACT", "agent"), ("CONTINUE", "agent"), ("STOP", "win")],
               [("TALK+SEND", "voice"), ("YES", "agent"), ("NO", "agent"), ("HELP", "sys")]],
-        "C": [[None] * 4 for _ in range(3)] + [[("RESET ALL", "sys"), None, ("HOLD TO|DIVE", "sys"), ("HELP", "sys")]]}
+        "C": [[None] * 4 for _ in range(3)] + [[("RESET ALL", "sys"), None, ("HOLD TO|DIVE", "sys"), ("HELP", "sys")]],
+        # Bank A while pad 7 locks it on Rex Rune (lock_pad in bin/akai-focus). Not checked against the script.
+        "R": [[("NEW TAB|MOD: session", "rex"), ("BROWSER", "app"), ("DISCORD / IRSSI|MOD: irssi", "app"), ("SPOTIFY", "app")],
+              [("PROMPT UP", "rex"), ("ZOOM PANE|MOD: float", "rex"), ("PROMPT DOWN", "rex"), ("CLOSE PANE|x2", "rex")],
+              [("PALETTE", "rex"), ("MOD", "win"), ("UNLOCK", "rex"), ("NEEDS YOU", "rex")],
+              [("TALK", "voice"), ("LANG", "voice"), ("SIDEBAR", "rex"), ("HELP", "sys")]]}
 press = open("bin/akai-focus").read().split("$kind == on", 1)[1].split("esac", 1)[0]
 handled = {int(n) for arm in re.findall(r"^\s+([0-9|]+)\)", press, re.M) for n in arm.split("|")}
 shown = {first + (3 - r) * 4 + c for bank, first in (("A", 36), ("B", 52), ("C", 68)) for r, row in enumerate(PADS[bank]) for c, p in enumerate(row) if p}
@@ -30,12 +35,14 @@ KNOBS = {
     "A": {1: "Focus window|prev/next", 2: "Move window|MOD: next screen", 3: "Workspace|active screen", 4: "Opacity|focused window", 5: "TV volume|Live level", 6: "Volume|ring: pick|Spotify: seek"},
     "B": {1: "Brightness", 2: "Night light", 3: "Theme|prev/next", 4: "Prev / next|track", 5: "Mic volume", 6: "Volume"},
     "C": {1: "Air resistance|above 15 m/s", 2: "Gravity|normal jumps", 3: "Gravity|gold ramps", 4: "Dive strength|Space", 5: "Speed boost|perfect contact", 6: "Angle tolerance|perfect contact"},
+    "R": {1: "Rex tab|all hosts", 2: "Rex session|MOD: move tab", 3: "Rex tab|MOD: move tab", 4: "Opacity|focused window", 5: "TV volume|Live level", 6: "Volume|Spotify: seek"},
 }
+TITLES = dict(A="BANK A", B="BANK B", C="BANK C", R="A: LOCKED REX")
 
 TOP, SIZE = 90, 452  # first row y, panel size
-KNOBS_X = {"A": 30, "B": 282, "C": 534}
-PADS_X = {"A": 798, "B": 1274, "C": 1750}
-W, H = PADS_X["C"] + SIZE + 30, TOP + SIZE + 110
+KNOBS_X = {"A": 30, "B": 282, "C": 534, "R": 2232}
+PADS_X = {"A": 798, "B": 1274, "C": 1750, "R": 2484}
+W, H = PADS_X["R"] + SIZE + 30, TOP + SIZE + 110
 out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="sans-serif">',
        f'<rect width="{W}" height="{H}" fill="#161616"/>']
 
@@ -46,7 +53,7 @@ def text(x, y, s, size=12, fill="#fff", anchor="middle", weight="bold"):
 
 text(30, 40, "Akai MPD218 layout", 26, "#eee", "start")
 for bank, kx in KNOBS_X.items():
-    text(kx + 120, TOP - 12, f"KNOB BANK {bank}", 22)
+    text(kx + 120, TOP - 12, f"KNOB {TITLES[bank]}", 22 if bank != "R" else 15)
     out.append(f'<rect x="{kx}" y="{TOP}" width="240" height="{SIZE}" rx="14" fill="#0c0c0c"/>')
     if bank == "C":
         text(kx + 120, TOP + 22, "C  /  SLIPSTREAM", 13, "#75e9be")
@@ -61,7 +68,7 @@ for bank, kx in KNOBS_X.items():
         for i, line in enumerate((label or "").split("|")):
             text(cx, cy + 54 + i * 14, line, 11)
 for bank, px in PADS_X.items():
-    text(px + SIZE // 2, TOP - 12, f"PAD BANK {bank}", 22)
+    text(px + SIZE // 2, TOP - 12, f"PAD {TITLES[bank]}", 22)
     out.append(f'<rect x="{px}" y="{TOP}" width="{SIZE}" height="{SIZE}" rx="14" fill="#0c0c0c"/>')
     for row, pads in enumerate(PADS[bank]):
         for col, pad in enumerate(pads):

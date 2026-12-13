@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# akai-rex COMMAND [+1|-1]: control the focused Rex Rune window. bin/akai-focus runs it while the MPD218 is locked on Rex Rune.
+#   session       previous or next session on the host of the current tab
+#   session-move  move the current tab to the previous or next session, and follow it
+#   tab-move      move the current tab one place to the left or right
+#   float         move the focused pane into a floating layer
+#   needs-you     go to the next pane whose program waits for you (blocked), or else has stopped (done or error)
+client=omarchy # the label of this Rex Rune client: `rex client ls`
+cmd=$1 d=${2:-1}
+
+# One command at a time, in order. A step that waits more than 0.3 s is dropped, so a fast turn does not queue up.
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/akai-rex.lock"
+flock -w 0.3 9 || exit
+
+# The title of the Rex Rune window ends with " - SESSION · HOST".
+title=$(hyprctl activewindow -j | jq -r '.title')
+host=${title##* · } session=${title% · *} session=${session##* - }
+srv=() # the local server needs no -S; the other hosts are in `rex hosts`
+rex hosts --json | jq -e --arg h "$host" 'any(.hosts[]; .host.label == $h)' >/dev/null && srv=(-S "$host")
+r() { rex "${srv[@]}" "$@"; }
+
+sessions=$(r ls --json)
+mapfile -t ids < <(jq -r '.sessions[].session_id' <<<"$sessions")
+cur=$(jq -r --arg s "$session" 'first(.sessions[] | select(.label == $s)).session_id // empty' <<<"$sessions")
+[[ -n $cur ]] || exit 1
+n=${#ids[@]}
+for i in "${!ids[@]}"; do [[ ${ids[i]} == "$cur" ]] && break; done
+next=${ids[(i + d + n) % n]}
+wins=$(r window ls -s "$cur" --json)
+win=$(jq -r '.active_window_id' <<<"$wins")
+here=$(jq -r --arg w "$win" '.windows[] | select(.window_id == $w) | .focused_block_id' <<<"$wins")
+
+case $cmd in
+  session) r -C "$client" do session.select session_id="$next" ;;
+  session-move)
+    (( n > 1 )) || exit
+    r window move "$win" -s "$cur" --to "$next" --focus >/dev/null &&
+      r -C "$client" do session.select session_id="$next" window_id="$win" ;;
+  tab-move)
+    i=$(jq -r --arg w "$win" '.windows | map(.window_id) | index($w)' <<<"$wins")
+    (( i + d >= 0 )) && r window move "$win" -s "$cur" --index $(( i + d + 1 )) >/dev/null ;;
+  float) r api call -s "$cur" session.float_block "$(jq -nc --arg b "$here" '{block_id: $b, bounds: [0.15, 0.1, 0.7, 0.8]}')" >/dev/null ;;
+  needs-you)
+    # All panes on this host, by session and then by tab.
+    found=()
+    for want in blocked 'done|error'; do
+      for s in "${ids[@]}"; do
+        while read -r b w; do
+          r block call -s "$s" -b "$b" program_status 2>/dev/null |
+            jq -e --arg re "^($want)$" 'any(.records[]?; .state | test($re))' >/dev/null && found+=("$s $w $b")
+        done < <(r block ls -s "$s" --json | jq -r '.blocks[] | "\(.block_id) \(.window_id)"')
+      done
+      (( ${#found[@]} )) && break
+    done
+    (( ${#found[@]} )) || { omarchy-osd -i "󰂚" -m "Rex: nothing waits for you"; exit; }
+    pick=${found[0]}
+    for i in "${!found[@]}"; do # the pane after the focused one, so each press goes to the next pane
+      [[ ${found[i]##* } == "$here" ]] && pick=${found[(i + 1) % ${#found[@]}]}
+    done
+    read -r s w b <<<"$pick"
+    r -C "$client" do session.select session_id="$s" window_id="$w" &&
+      r api call -s "$s" session.focus_block "$(jq -nc --arg b "$b" '{block_id: $b}')" >/dev/null ;;
+  *) echo "akai-rex: unknown command: $cmd" >&2; exit 2 ;;
+esac
