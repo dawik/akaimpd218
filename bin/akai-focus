@@ -98,9 +98,8 @@ ring_close_selected() {
   echo $(( sel >= n ? n - 1 : sel )) > "$ring_dir/sel"
 }
 
-# Pad 4 (note 39) shows the knob banks and the pads; the bank of the last turned knob (or none) is bright. Hold it to show them while held. A short tap (under 0.3 s) keeps them shown; tap again to hide.
-# The overlay runs all the time and is hidden; the file $XDG_RUNTIME_DIR/akai-bank tells it what to show ("off" or the knob bank).
-knob_bank=0 help_pid= help_t0=0 help_tap=1 help_shown=0
+# The MPD218 sends no bank selection message. Use the last pad and knob events.
+pad_bank=1 knob_bank=1 help_pid= help_t0=0 help_tap=1 help_shown=0
 help_file=${XDG_RUNTIME_DIR:-/tmp}/akai-bank
 help_alive() { [[ -n $help_pid ]] && kill -0 "$help_pid" 2>/dev/null; }
 help_start() {
@@ -109,11 +108,12 @@ help_start() {
   quickshell -n -p ~/.config/akai-ring/help.qml >/dev/null 2>&1 &
   help_pid=$!
 }
+help_update() { echo "$pad_bank$knob_bank" > "$help_file"; }
 help_press() {
   if (( help_shown )); then echo off > "$help_file"; help_shown=0 help_tap=1 # this press hides it: ignore its release
   else
     help_alive || help_start
-    echo "$knob_bank" > "$help_file"
+    help_update
     help_shown=1 help_tap=0 help_t0=${EPOCHREALTIME/./}
   fi
 }
@@ -324,6 +324,12 @@ while true; do
     # pad 12 (note 47) closes the window on a double tap
     if [[ $ev == Note && $kind == on && $val != 0 ]]; then
       n=${cc%,}
+      (( n >= 36 && n <= 83 )) || continue
+      bank=$(( (n - 36) / 16 + 1 ))
+      if (( bank != pad_bank )); then
+        pad_bank=$bank
+        if (( help_shown && n != 39 && n != 55 )); then help_update; fi
+      fi
       [[ $stateless == *" $n "* ]] && pad_set "$n" off # dark while pressed
       case $n in
         36|52) touch "$rt/akai-dictating"; pad_set "$n" on # push to talk: stop on release; pad 52 always presses Enter after the paste
@@ -331,7 +337,7 @@ while true; do
             superwhisper start >/dev/null 2>&1 & ;;
         38) klim-dictate toggle enter >/dev/null 2>&1 & ;; # the bar's "enter after dictation" setting
         37) keyboard-layout-next >/dev/null 2>&1 & ;; # same as Alt+Right Shift: sv <-> en
-        39|55) help_press ;; # pad 4: hold to show the knob banks and the pads, or tap to keep them shown (tap again to hide)
+        39|55) help_press ;;
         40) hyprctl dispatch 'hl.dsp.workspace.toggle_special("qconsole")' >/dev/null & ;; # Quake console
         41) monitor_pad=1; acc[9]=0 ;;
         42) bg_next & ;;
@@ -383,14 +389,14 @@ while true; do
     [[ $ev == Control ]] || continue
     cc=${cc%,}
     case $cc in
-      3|9|12|13|15) bank=1 ;;
+      3|9|12|13|14|15) bank=1 ;;
       1[6-9]|2[01]) bank=2 ;;
       2[2-7]) bank=3 ;;
       *) continue ;;
     esac
     if (( bank != knob_bank )); then
       knob_bank=$bank
-      if (( help_shown )); then echo "$bank" > "$help_file"; fi
+      if (( help_shown )); then help_update; fi
     fi
     if (( bank == 3 )); then
       knobs[cc-22]=$val

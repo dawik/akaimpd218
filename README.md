@@ -32,7 +32,7 @@ Ergonomics:
 | 1 (36) | Push to talk. Hold it to dictate with Superwhisper, release it to stop and paste. It presses Enter after the paste when the "enter" setting is on. |
 | 2 (37) | Switch between Swedish and English (`keyboard-layout-next`). |
 | 3 (38) | Turn "enter after dictation" on or off. Lit while on. |
-| 4 (39) | Hold it to show the three knob banks and the pads over the screen (`akai-ring/help.qml`), cut out of the layout picture. The MPD218 sends no knob bank message, so the bank of the last turned knob is bright and the other two are dim. Release it to hide the picture. A short tap (under 0.3 s) keeps the picture shown; tap again to hide it. |
+| 4 (39) | Hold it to see only the current pad and knob banks. Release it to hide help. Tap it for less than 0.3 s to keep help open. Tap it again to close help. |
 | 5 (40) | Show or hide the Quake console terminal. |
 | 6 (41) | Hold it and turn knob 2 in bank A to move the window between monitors. A tap alone does nothing. |
 | 7 (42) | Show the next background. The OSD shows its file name. If the background has an intro video (`intros/<name>.mp4` in the theme), the intro plays (not when background intros are off). |
@@ -70,6 +70,9 @@ Press PAD BANK on the MPD218 to select bank B. The pads send keys or text to the
 
 The keys go to the window that has focus. If the wrong window has focus, the text goes there.
 
+The MPD218 sends no message when you select a bank. Help updates when you press a pad or turn a knob.
+Until you turn a knob, help shows knob bank A. To see pad bank C, keep help open and press a pad in C.
+
 ### Knobs
 
 | Knob | Bank A: navigate | Bank B: audio and display |
@@ -83,7 +86,7 @@ The keys go to the window that has focus. If the wrong window has focus, the tex
 
 ### Knob bank C: Slipstream
 
-Select C with KNOB BANK. On pad bank A or B, press pad 4 for the layout.
+Select C with KNOB BANK. Turn a knob in C. On pad bank A or B, press pad 4 for the layout.
 Turn a knob or press F1 to compare the live values with the values at course start.
 Each knob sends an absolute position. Press C1 to restore the values below.
 
@@ -154,7 +157,7 @@ It does not take mouse input or keyboard focus. There is no cancel action.
 | `akai-ring/shell.qml` | Quickshell overlay for the window ring. |
 | `docs/make-layout.py` | Writes `docs/layout.svg` (the three knob banks and the pads, like the MPD218 front panel). It fails when the pads differ from the pads that `bin/akai-focus` handles. |
 | `docs/make-images.sh` | Runs `make-layout.py`, then cuts the pictures of the panels for the overlay out of `docs/layout.svg` into `~/.config/akai-ring`. `install.sh` runs it. Run it after you change a pad, a knob, or a label. |
-| `akai-ring/help.qml` | Quickshell overlay that shows the three knob banks and the pads while pad 4 is held or after a tap. It runs all the time and is hidden, so it shows at once. `bin/akai-focus` writes `off` or the knob bank to `$XDG_RUNTIME_DIR/akai-bank`. `docs/make-images.sh` cuts the pictures of the panels out of `docs/layout.svg`. |
+| `akai-ring/help.qml` | The Quickshell overlay shows one pad bank and one knob bank. `bin/akai-focus` writes `off` or two digits to `$XDG_RUNTIME_DIR/akai-bank`. The first digit selects the pads and the second selects the knobs (1 = A, 2 = B, 3 = C). |
 | `scripts/rex-terminal` | Opens the Rex Rune terminal for a window's directory (pad 13). |
 | `scripts/keyboard-layout-next` | Switches the keyboard layout, Swedish and English (pad 2). |
 | `scripts/superwhisper-follow-layout` | Sets the Superwhisper language to match the keyboard layout. |
