@@ -10,14 +10,18 @@ for f in "$here"/akai-ring/*.qml; do install -Dm644 "$f" ~/.config/akai-ring/"$(
 for f in "$here"/plugins/klim-dictate/*; do install -Dm644 "$f" ~/.config/omarchy/plugins/klim-dictate/"$(basename "$f")"; done
 for f in "$here"/systemd/*; do install -Dm644 "$f" ~/.config/systemd/user/"$(basename "$f")"; done
 systemctl --user daemon-reload
-systemctl --user enable klim-dictate.service superwhisper-kb-sync.path
+systemctl --user enable akai-focus.service klim-dictate.service superwhisper-kb-sync.path
 
-# Hyprland autostart: add the two lines when they are missing.
+# Remove only the startup command that the previous installer added.
 autostart=~/.config/hypr/autostart.lua
-for cmd in superwhisper-follow-layout akai-focus; do
-  line="o.launch_on_start(\"$HOME/.local/bin/$cmd\")"
-  grep -qF "$line" "$autostart" || echo "$line" >> "$autostart"
-done
+old="o.launch_on_start(\"$HOME/.local/bin/akai-focus\")"
+if grep -Fxq "$old" "$autostart"; then
+  grep -Fxv "$old" "$autostart" > "$autostart.tmp" || [[ $? == 1 ]]
+  mv "$autostart.tmp" "$autostart"
+fi
+line="o.launch_on_start(\"$HOME/.local/bin/superwhisper-follow-layout\")"
+grep -qF "$line" "$autostart" || echo "$line" >> "$autostart"
 
-echo "Installed. Restart the script with: pkill -f akai-focus; pkill aseqdump; setsid ~/.local/bin/akai-focus &"
+systemctl --user try-restart akai-focus.service
+echo "At the next login, systemd will start the Akai service."
 echo "To see the KLIM toggle in the bar, add the plugin davve.klim-dictate to ~/.config/omarchy/shell.json."

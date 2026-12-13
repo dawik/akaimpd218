@@ -1,0 +1,12 @@
+[Unit]
+Description=Akai MPD218 desktop controls
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/akai-focus
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

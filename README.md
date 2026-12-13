@@ -178,18 +178,14 @@ It does not take mouse input or keyboard focus. There is no cancel action.
 Requirements: Hyprland (Lua config), Quickshell, Omarchy, Superwhisper, Rex, `aseqdump` and `amidi` (alsa-utils), `jq`, `pactl`, `busctl`, `wtype` and `parec`.
 The MPD218 must use its default controller and note numbers (preset 1).
 
-1. Run `./install.sh`. It copies all files, enables the two user units, and adds the autostart lines for `akai-focus` and `superwhisper-follow-layout` to `~/.config/hypr/autostart.lua` if they are missing.
+1. Run `./install.sh`. It enables the user units and replaces the old Hyprland startup command for `akai-focus`.
 2. Add the plugin `davve.klim-dictate` to the bar in `~/.config/omarchy/shell.json` (optional, for the bar toggle).
-3. Run `hyprctl reload`, or log out and in again.
+3. After the first installation or the change from Hyprland startup, log out and log in again.
 
-To restart the script by hand, use these commands:
+The `akai-focus.service` user unit starts at desktop login. If the controller process exits, systemd restarts it after two seconds.
+Use `systemctl --user status akai-focus` to check the service. For the log, use `journalctl --user -u akai-focus`.
 
-```bash
-pkill -f akai-focus; pkill aseqdump
-setsid ~/.local/bin/akai-focus >/dev/null 2>&1 &
-```
-
-After you change a file in this repository, run `./install.sh` again and restart the script.
+After a change, run `./install.sh` again. It restarts the active service.
 
 ## Pad banks
 
