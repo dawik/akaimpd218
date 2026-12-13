@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The MPD218 uses pad banks A (notes 36-51) and B (notes 52-67).
+# The MPD218 uses pad banks A (notes 36-51), B (52-67) and C (68 and 70).
 # Bank A uses CC 3, 9, 12, 13, 14 and 15. Bank B uses CC 16-21. Bank C uses CC 22-27 for Slipstream.
 # Pad lights follow state (lights_sync).
 STEP=2 # knob clicks per move (a smaller number gives more moves per turn, so the knob stop is reached less often)
@@ -127,12 +127,13 @@ help_release() {
 #   pad 10 playing.
 # lights_sync sets all of them.
 rt=${XDG_RUNTIME_DIR:-/tmp}
-stateless=" 39 40 41 42 43 44 46 47 48 53 54 55 56 57 58 59 60 61 63 64 65 66 67 "
+stateless=" 39 40 41 42 43 44 46 47 48 53 54 55 56 57 58 59 60 61 63 64 65 66 67 68 "
 lights_sync() {
   local port clients on=$stateless msg= n
   port=$(amidi -l | awk '/MPD218/ {print $2; exit}')
   [[ -n $port ]] || return
   [[ -e $rt/akai-dictating ]] && on+="36 52 "
+  [[ -e $rt/akai-slipstream-dive ]] && on+="70 "
   [[ $(cat "$rt/keyboard-layout-index" 2>/dev/null) == 1 ]] && on+="37 "
   klim-dictate status | jq -e .enter >/dev/null && on+="38 "
   clients=$(hyprctl clients -j | jq -r '[.[].class] | join(" ")')
@@ -142,7 +143,7 @@ lights_sync() {
   busctl --user list --no-legend | awk '/org.mpris.MediaPlayer2/ {print $1}' |
     while read -r name; do busctl --user get-property "$name" /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player PlaybackStatus; done |
     grep -q Playing && on+="45 "
-  for n in {36..67}; do
+  for n in {36..68} 70; do
     if [[ $on == *" $n "* || $on == "$n "* || $on == *" $n" ]]; then msg+=$(printf '99 %02X 7F ' "$n"); else msg+=$(printf '89 %02X 00 ' "$n"); fi
   done
   amidi -p "$port" -S "$msg"
@@ -303,12 +304,17 @@ tap2() {
 
 # Keep all six positions so a new course can read them before the next knob event.
 game_file=$rt/akai-slipstream
-knobs=(64 64 64 64 64 64)
+defaults=(64 64 64 64 64 64)
+knobs=("${defaults[@]}")
+save_knobs() {
+  printf '%s\n' "${knobs[*]}" > "$game_file.tmp" && mv -f "$game_file.tmp" "$game_file"
+}
 
 help_start
 lights_poll &
-trap 'kill $! 2>/dev/null; pkill -f akai-ring/help.qml' EXIT
+trap 'rm -f "$game_file-dive"; kill $! 2>/dev/null; pkill -f akai-ring/help.qml' EXIT
 while true; do
+  rm -f "$game_file-dive"
   lights_sync
   if [[ -f $game_file ]]; then read -ra knobs < "$game_file"; fi
   aseqdump -p MPD218 2>/dev/null | while true; do
@@ -358,11 +364,14 @@ while true; do
         65) agent_send "show the git diff and summarize it" & ;;
         66) tap2 66 && { agent_send "commit the changes" & } ;; # double tap
         67) tap2 67 && { agent_send "push the commits" & } ;;
+        68) knobs=("${defaults[@]}"); save_knobs ;;
+        70) : > "$game_file-dive"; pad_set 70 on ;;
       esac
       continue
     fi
-    if [[ $ev == Note && $kind == off ]]; then
+    if [[ $ev == Note && ( $kind == off || ( $kind == on && $val == 0 ) ) ]]; then
       case ${cc%,} in
+        70) rm -f "$game_file-dive"; pad_set 70 off; continue ;;
         36|52) rm -f "$rt/akai-dictating"; pad_set "${cc%,}" off; dictation_stop & ;;
         41) monitor_pad=; acc[9]=0 ;;
         43) ring_release ;;
@@ -385,7 +394,7 @@ while true; do
     fi
     if (( bank == 3 )); then
       knobs[cc-22]=$val
-      printf '%s\n' "${knobs[*]}" > "$game_file.tmp" && mv -f "$game_file.tmp" "$game_file"
+      save_knobs
       continue
     fi
     prev=${last[$cc]:-$val}; last[$cc]=$val
@@ -432,5 +441,6 @@ while true; do
       19) omarchy-shell media "$([[ $s -gt 0 ]] && echo next || echo previous)" >/dev/null 2>&1 & ;; # bank B knob 4
     esac
   done
+  rm -f "$game_file-dive"
   sleep 2 # device unplugged: retry
 done

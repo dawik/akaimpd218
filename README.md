@@ -7,8 +7,8 @@ A small bash script reads the MIDI events and sends commands to Hyprland.
 
 ![MPD218 layout](docs/layout.svg)
 
-The MPD218 has 3 pad banks (PAD BANK button) and 3 knob banks (KNOB BANK button). This project uses pad banks A and B and all three knob banks.
-Pad notes (channel 10): bank A 36-51, bank B 52-67. Pad 1 is at the bottom left. Pads of bank C do nothing.
+The MPD218 has 3 pad banks (PAD BANK button) and 3 knob banks (KNOB BANK button).
+Pad notes (channel 10): bank A 36-51, bank B 52-67, bank C 68-83. Pad 1 is at the bottom left.
 Knob controllers (CC): bank A 3, 9, 12, 13, 14, 15. Bank B 16-21. The CC numbers of bank B are [INFERENCE] from the MPD218 default preset: check them with `aseqdump -p MPD218`. Bank C (22-27) controls Slipstream.
 
 Ergonomics:
@@ -83,8 +83,8 @@ The keys go to the window that has focus. If the wrong window has focus, the tex
 
 ### Knob bank C: Slipstream
 
-Select C with KNOB BANK. Keep PAD BANK on A or B. Press pad 4 for the layout.
-Turn a knob to show the values in the game. Press F1 to show or hide them.
+Select C with KNOB BANK. On pad bank A or B, press pad 4 for the layout.
+Turn a knob or press F1 to compare the live values with the values at course start.
 Each knob sends an absolute position. The center (64) gives the default value.
 
 | Knob | Control | Default |
@@ -184,7 +184,14 @@ After you change a file in this repository, run `./install.sh` again and restart
 
 ## Pad banks
 
-Use pad bank A or B on the device. The pads of bank C do nothing. The computer cannot select a bank: press PAD BANK. See Layout above.
+Press PAD BANK to select a bank. The computer cannot select a bank.
+
+### Pads, bank C
+
+| Pad | Action |
+| --- | --- |
+| 1 (note 68) | Reset all six Slipstream knobs to position 64. |
+| 3 (note 70) | Start Slipstream gameplay. Hold the pad downhill to dive. Release it uphill. |
 
 ## Pad lights
 
@@ -213,7 +220,8 @@ The pad lights show state (`lights_sync` in `bin/akai-focus`). Pads that have no
 | --- | --- |
 | Pad 1 (A and B) | Dictation is recording (you hold the pad) |
 | Pad 2 | The language is Swedish |
-| Pad 3 | "Enter after dictation" is on |
+| Pad 3 (A) | "Enter after dictation" is on |
+| Pad 3 (C) | You hold the pad to dive in Slipstream |
 | Pad 14, 15, 16 (A) | A browser, Discord or Spotify window is open |
 | Pad 10 (A) | A media player is playing |
 | All other used pads | Always |

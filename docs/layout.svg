@@ -63,6 +63,7 @@
 <text x="534" y="78" font-size="16" fill="#aaa" text-anchor="start" font-weight="bold">Knob bank C</text>
 <rect x="534" y="90" width="240" height="452" rx="14" fill="#0c0c0c"/>
 <text x="654" y="112" font-size="13" fill="#75e9be" text-anchor="middle" font-weight="bold">C  /  SLIPSTREAM</text>
+<text x="654" y="527" font-size="11" fill="#75e9be" text-anchor="middle" font-weight="bold">C1: RESET ALL  /  C3: HOLD TO DIVE</text>
 <circle cx="600" cy="162" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
 <circle cx="600" cy="162" r="22" fill="#171717"/>
 <line x1="600" y1="162" x2="611" y2="144" stroke="#eee" stroke-width="4" stroke-linecap="round"/>

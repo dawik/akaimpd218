@@ -23,6 +23,7 @@ PADS = {"A": [[("TERM", "app"), ("BROWSER", "app"), ("DISCORD|IRSSI", "app"), ("
 press = open("bin/akai-focus").read().split("$kind == on", 1)[1].split("esac", 1)[0]
 handled = {int(n) for arm in re.findall(r"^\s+([0-9|]+)\)", press, re.M) for n in arm.split("|")}
 shown = {first + (3 - r) * 4 + c for bank, first in (("A", 36), ("B", 52)) for r, row in enumerate(PADS[bank]) for c, p in enumerate(row) if p}
+shown.update((68, 70))  # The Slipstream panel shows pads C1 and C3.
 if handled != shown:
     sys.exit(f"bin/akai-focus and PADS differ. Only in akai-focus: {sorted(handled - shown)}. Only in PADS: {sorted(shown - handled)}.")
 # Knobs by the number printed on the MPD218: 1 and 2 are at the top, 5 and 6 at the bottom.
@@ -50,6 +51,7 @@ for bank, kx in KNOBS_X.items():
     out.append(f'<rect x="{kx}" y="{TOP}" width="240" height="{SIZE}" rx="14" fill="#0c0c0c"/>')
     if bank == "C":
         text(kx + 120, TOP + 22, "C  /  SLIPSTREAM", 13, "#75e9be")
+        text(kx + 120, TOP + 437, "C1: RESET ALL  /  C3: HOLD TO DIVE", 11, "#75e9be")
     for n in range(1, 7):  # knob n: column (n-1)%2, row (n-1)//2 counted from the top
         cx = kx + 66 + (n - 1) % 2 * 108
         cy = TOP + 72 + (n - 1) // 2 * 140
