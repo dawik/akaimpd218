@@ -1,0 +1,61 @@
+#!/usr/bin/env node
+const { readFileSync } = require('node:fs');
+const { createInterface } = require('node:readline');
+
+let control, remote, timer, pending = 0;
+
+function disconnect() {
+  clearTimeout(timer);
+  pending = 0;
+  for (const socket of [remote, control]) {
+    if (!socket) continue;
+    socket.onclose = socket.onmessage = socket.onopen = null;
+    socket.close();
+  }
+  remote = control = null;
+}
+
+function sendButtons() {
+  const name = pending > 0 ? 'VOLUMEUP' : 'VOLUMEDOWN';
+  for (let i = 0; i < Math.abs(pending); i++) {
+    remote.send(`type:button\nname:${name}\n\n`);
+  }
+  pending = 0;
+  clearTimeout(timer);
+  timer = setTimeout(disconnect, 30000);
+}
+
+function connect() {
+  const key = readFileSync(`${process.env.HOME}/.local/state/akai-tv-key`, 'utf8').trim();
+  timer = setTimeout(disconnect, 1500);
+  control = new WebSocket('ws://192.168.0.176:3000');
+  control.onclose = disconnect;
+  control.onopen = () => control.send(JSON.stringify({
+    type: 'register', id: 'reg', payload: {
+      'client-key': key, manifest: { manifestVersion: 1, permissions: ['CONTROL_MOUSE_AND_KEYBOARD'] }
+    }
+  }));
+  control.onmessage = ({ data }) => {
+    const message = JSON.parse(data);
+    if (message.type === 'registered') {
+      control.send(JSON.stringify({ type: 'request', id: 'pointer',
+        uri: 'ssap://com.webos.service.networkinput/getPointerInputSocket' }));
+    } else if (message.payload?.socketPath) {
+      remote = new WebSocket(message.payload.socketPath);
+      remote.onclose = disconnect;
+      remote.onopen = sendButtons;
+    } else {
+      console.error('The TV rejected the remote control request.', message.error);
+      disconnect();
+    }
+  };
+}
+
+createInterface({ input: process.stdin }).on('line', step => {
+  pending += Number(step);
+  if (remote?.readyState === WebSocket.OPEN) sendButtons();
+  else if (!control) {
+    try { connect(); }
+    catch (error) { console.error(error.message); disconnect(); }
+  }
+}).on('close', disconnect);

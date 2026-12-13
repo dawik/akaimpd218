@@ -442,6 +442,9 @@ while true; do
       3) focus_step $s ;;
       9) move_step $s ;;
       12) workspace_step $s ;;
+      14) # Start the TV client only when knob 5 moves.
+          if [[ -z $tv_fd ]]; then exec {tv_fd}> >(akai-tv-volume); fi
+          echo "$s" >&"$tv_fd" ;;
       15) ring_step $s ;;
       18) theme_step $s ;; # bank B knob 3
       19) omarchy-shell media "$([[ $s -gt 0 ]] && echo next || echo previous)" >/dev/null 2>&1 & ;; # bank B knob 4

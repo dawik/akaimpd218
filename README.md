@@ -82,7 +82,7 @@ Until you turn a knob, help shows knob bank A.
 | 2 | Move the window to the previous or next place. Hold MONITOR to move it directly between monitors (CC9). | Night light, 3000 K to 6500 K; the top is off (CC17) |
 | 3 | Previous or next workspace on the active screen (CC12) | Previous or next theme; the OSD shows the theme name (CC18) |
 | 4 | Opacity of the focused window, 30% to 100% (CC13) | Previous or next track (CC19) |
-| 5 | | Microphone volume, with the volume OSD (CC20) |
+| 5 | LG TV volume (CC14) | Microphone volume, with the volume OSD (CC20) |
 | 6 | Volume, or the window ring while it is open (CC15) | Volume (CC21) |
 
 ### Knob bank C: Slipstream
@@ -116,6 +116,10 @@ The knobs send absolute values, not relative steps.
 The script treats a rising value as clockwise and a falling value as counter-clockwise.
 One move needs `STEP` clicks (3 by default). A full turn of a knob gives about 40 moves. Change `STEP` at the top of `bin/akai-focus`.
 When a knob reaches an end stop, it sends no more events. Turn it back to go the other way.
+
+Knob 5 in bank A sends volume button presses to the LG TV at `192.168.0.176`.
+For this control, install Node.js 22.4 or later. Save the TV SSAP client key in `~/.local/state/akai-tv-key` with mode `600`.
+For an external ARC device, enable SIMPLINK (HDMI-CEC) on the TV. The device must support CEC volume control.
 
 Knob 6 of bank A (when the ring is closed) and knob 6 of bank B change the volume relative to its last position, so it does not make the volume jump.
 The script sums the clicks and sends them about every 100 ms, so a fast turn does not queue many slow volume commands.
