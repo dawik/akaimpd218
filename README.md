@@ -82,7 +82,7 @@ Until you turn a knob, help shows knob bank A.
 | 2 | Move the window to the previous or next place. Hold MONITOR to move it directly between monitors (CC9). | Night light, 3000 K to 6500 K; the top is off (CC17) |
 | 3 | Previous or next workspace on the active screen (CC12) | Previous or next theme; the OSD shows the theme name (CC18) |
 | 4 | Opacity of the focused window, 30% to 100% (CC13) | Previous or next track (CC19) |
-| 5 | LG TV volume (CC14) | Microphone volume, with the volume OSD (CC20) |
+| 5 | LG TV volume and live level (CC14) | Microphone volume, with the volume OSD (CC20) |
 | 6 | Volume, window selection in the ring, or Spotify seek with pad 16 (CC15) | Volume (CC21) |
 
 ### Knob bank C: Slipstream
@@ -122,7 +122,9 @@ Each click moves two seconds. Turn clockwise to go forward or counterclockwise t
 The desktop OSD shows the target time. Release the pad to restore volume control. Tap the pad to open Spotify.
 
 Knob 5 in bank A sends volume button presses to the LG TV at `192.168.0.176`.
-The desktop OSD shows the direction of the change. If the TV reports an adjustable volume, the OSD also shows the level.
+The desktop OSD shows the soundbar level as you turn the knob.
+The TV script `webos/70-arc-volume` accepts requests from `192.168.0.190` on UDP port `41218`.
+If no ARC report arrives, the OSD shows the direction and any adjustable level from the TV.
 For this control, install Node.js 22.4 or later. Save the TV SSAP client key in `~/.local/state/akai-tv-key` with mode `600`.
 For an external ARC device, enable SIMPLINK (HDMI-CEC) on the TV. The device must support CEC volume control.
 

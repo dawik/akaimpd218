@@ -467,7 +467,7 @@ while true; do
       3) focus_step $s ;;
       9) move_step $s ;;
       12) workspace_step $s ;;
-      14) # Start the TV client only when knob 5 moves.
+      14) # Knob 5 starts the TV client and its live ARC display.
           if [[ -z $tv_fd ]]; then exec {tv_fd}> >(akai-tv-volume); fi
           echo "$s" >&"$tv_fd" ;;
       15) ring_step $s ;;

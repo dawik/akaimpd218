@@ -1,18 +1,31 @@
 #!/usr/bin/env node
 const { execFile } = require('node:child_process');
+const { createSocket } = require('node:dgram');
 const { readFileSync } = require('node:fs');
 const { createInterface } = require('node:readline');
 
+const tv = '192.168.0.176';
+const feedback = createSocket('udp4');
+feedback.unref();
 let control, remote, timer, pending = 0;
+let lastStep = 0, lastReport = 0;
 let volumeTimer, lastButton, lastDisplay = 0, request = 0;
 
-function show(message, level) {
-  const args = ['-i', 'volume-high', '-m', message];
-  if (level !== undefined) args.push('-p', String(level));
-  execFile('omarchy-osd', args, error => {
+function show(message) {
+  execFile('omarchy-osd', ['-i', 'volume-high', '-m', message], error => {
     if (error) console.error(error.message);
   });
 }
+
+feedback.on('error', error => console.error(error.message));
+feedback.on('message', (data, source) => {
+  if (source.address !== tv || source.port !== 41218 || Date.now() - lastStep > 2000) return;
+  const text = data.toString();
+  if (!/^(?:100|[1-9]?[0-9])%$|^Muted$/.test(text)) return;
+  lastReport = Date.now();
+  clearTimeout(volumeTimer);
+  show(`TV ${text}`);
+});
 
 function disconnect() {
   clearTimeout(timer);
@@ -30,22 +43,26 @@ function disconnect() {
 
 function sendButtons() {
   const name = pending > 0 ? 'VOLUMEUP' : 'VOLUMEDOWN';
+  if (pending) {
+    lastStep = Date.now();
+    feedback.send('volume', 41218, tv);
+  }
   for (let i = 0; i < Math.abs(pending); i++) {
     remote.send(`type:button\nname:${name}\n\n`);
   }
   if (pending) {
-    if (name !== lastButton || Date.now() - lastDisplay > 500) {
+    if (lastStep - lastReport > 1500 && (name !== lastButton || lastStep - lastDisplay > 500)) {
       show(pending > 0 ? 'TV volume +' : 'TV volume −');
       lastButton = name;
       lastDisplay = Date.now();
     }
-    // Read the level after the last button press. Optical output can report a fixed level.
+    // Use SSAP for the TV speakers if no ARC report arrives.
     const id = `volume-${++request}`;
     clearTimeout(volumeTimer);
     volumeTimer = setTimeout(() => {
       if (control.readyState === WebSocket.OPEN)
         control.send(JSON.stringify({ type: 'request', id, uri: 'ssap://audio/getVolume' }));
-    }, 200);
+    }, 500);
     pending = 0;
   }
   clearTimeout(timer);
@@ -55,7 +72,7 @@ function sendButtons() {
 function connect() {
   const key = readFileSync(`${process.env.HOME}/.local/state/akai-tv-key`, 'utf8').trim();
   timer = setTimeout(disconnect, 1500);
-  control = new WebSocket('ws://192.168.0.176:3000');
+  control = new WebSocket(`ws://${tv}:3000`);
   control.onclose = disconnect;
   control.onopen = () => control.send(JSON.stringify({
     type: 'register', id: 'reg', payload: {
@@ -70,7 +87,7 @@ function connect() {
     } else if (message.id?.startsWith('volume-')) {
       const status = message.payload?.volumeStatus;
       if (message.id === `volume-${request}` && status?.adjustVolume && Number.isInteger(status.volume)) {
-        show('TV', status.volume);
+        show(`TV ${status.volume}%`);
         lastButton = null;
       }
     } else if (message.payload?.socketPath) {
