@@ -19,7 +19,7 @@ PADS = {"A": [[("TERM", "app"), ("BROWSER", "app"), ("DISCORD|IRSSI", "app"), ("
               [("SCROLL UP", "sys"), ("SCROLL DOWN", "sys"), None, ("SCREENSAVER", "sys")],
               [("NEW", "agent"), ("COMPACT", "agent"), ("CONTINUE", "agent"), ("STOP", "win")],
               [("TALK+SEND", "voice"), ("YES", "agent"), ("NO", "agent"), ("HELP", "sys")]],
-        "C": [[None] * 4 for _ in range(3)] + [[("RESET ALL", "sys"), None, ("HOLD TO|DIVE", "sys"), None]]}
+        "C": [[None] * 4 for _ in range(3)] + [[("RESET ALL", "sys"), None, ("HOLD TO|DIVE", "sys"), ("HELP", "sys")]]}
 press = open("bin/akai-focus").read().split("$kind == on", 1)[1].split("esac", 1)[0]
 handled = {int(n) for arm in re.findall(r"^\s+([0-9|]+)\)", press, re.M) for n in arm.split("|")}
 shown = {first + (3 - r) * 4 + c for bank, first in (("A", 36), ("B", 52), ("C", 68)) for r, row in enumerate(PADS[bank]) for c, p in enumerate(row) if p}

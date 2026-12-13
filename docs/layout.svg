@@ -181,7 +181,8 @@
 <rect x="1982" y="430" width="96" height="96" rx="8" fill="#8e4ec6"/>
 <text x="2030" y="475.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">HOLD TO</text>
 <text x="2030" y="491.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">DIVE</text>
-<rect x="2090" y="430" width="96" height="96" rx="8" fill="#222"/>
+<rect x="2090" y="430" width="96" height="96" rx="8" fill="#8e4ec6"/>
+<text x="2138" y="483.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">HELP</text>
 <rect x="30" y="562" width="20" height="20" rx="5" fill="#e5484d"/>
 <text x="58" y="577" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">Voice</text>
 <rect x="230" y="562" width="20" height="20" rx="5" fill="#3e63dd"/>

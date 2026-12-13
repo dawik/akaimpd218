@@ -72,7 +72,7 @@ The keys go to the window that has focus. If the wrong window has focus, the tex
 
 The title above each panel shows the active bank (A, B, or C).
 The MPD218 sends no message when you select a bank. Help updates when you press a pad or turn a knob.
-Until you turn a knob, help shows knob bank A. To see pad bank C, keep help open and press a pad in C.
+Until you turn a knob, help shows knob bank A.
 
 ### Knobs
 
@@ -87,7 +87,7 @@ Until you turn a knob, help shows knob bank A. To see pad bank C, keep help open
 
 ### Knob bank C: Slipstream
 
-Select C with KNOB BANK. Turn a knob in C. On pad bank A or B, press pad 4 for the layout.
+Select C with KNOB BANK. Turn a knob in C. Press pad 4 in any pad bank for the layout.
 Turn a knob or press F1 to compare the live values with the values at course start.
 Each knob sends an absolute position. Press C1 to restore the values below.
 
@@ -196,6 +196,7 @@ Press PAD BANK to select a bank. The computer cannot select a bank.
 | --- | --- |
 | 1 (note 68) | Restore all six Slipstream defaults. |
 | 3 (note 70) | Start Slipstream gameplay. Hold the pad downhill to dive. Release it uphill. |
+| 4 (note 71) | Hold it to show help. Tap it to keep help open. Tap it again to close help. |
 
 ## Pad lights
 
@@ -226,6 +227,7 @@ The pad lights show state (`lights_sync` in `bin/akai-focus`). Pads that have no
 | Pad 2 | The language is Swedish |
 | Pad 3 (A) | "Enter after dictation" is on |
 | Pad 3 (C) | You hold the pad to dive in Slipstream |
+| Pad 4 (A, B, C) | The light stays on until you press the pad. It comes on again when you release it. |
 | Pad 14, 15, 16 (A) | A browser, Discord or Spotify window is open |
 | Pad 10 (A) | A media player is playing |
 | All other used pads | Always |
