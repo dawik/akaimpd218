@@ -70,6 +70,7 @@ Press PAD BANK on the MPD218 to select bank B. The pads send keys or text to the
 
 The keys go to the window that has focus. If the wrong window has focus, the text goes there.
 
+The title above each panel shows the active bank (A, B, or C).
 The MPD218 sends no message when you select a bank. Help updates when you press a pad or turn a knob.
 Until you turn a knob, help shows knob bank A. To see pad bank C, keep help open and press a pad in C.
 

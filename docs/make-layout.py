@@ -46,7 +46,7 @@ def text(x, y, s, size=12, fill="#fff", anchor="middle", weight="bold"):
 
 text(30, 40, "Akai MPD218 layout", 26, "#eee", "start")
 for bank, kx in KNOBS_X.items():
-    text(kx, TOP - 12, f"Knob bank {bank}", 16, "#aaa", "start")
+    text(kx + 120, TOP - 12, f"KNOB BANK {bank}", 22)
     out.append(f'<rect x="{kx}" y="{TOP}" width="240" height="{SIZE}" rx="14" fill="#0c0c0c"/>')
     if bank == "C":
         text(kx + 120, TOP + 22, "C  /  SLIPSTREAM", 13, "#75e9be")
@@ -61,7 +61,7 @@ for bank, kx in KNOBS_X.items():
         for i, line in enumerate((label or "").split("|")):
             text(cx, cy + 54 + i * 14, line, 11)
 for bank, px in PADS_X.items():
-    text(px, TOP - 12, f"Pad bank {bank}", 16, "#aaa", "start")
+    text(px + SIZE // 2, TOP - 12, f"PAD BANK {bank}", 22)
     out.append(f'<rect x="{px}" y="{TOP}" width="{SIZE}" height="{SIZE}" rx="14" fill="#0c0c0c"/>')
     for row, pads in enumerate(PADS[bank]):
         for col, pad in enumerate(pads):

@@ -20,7 +20,7 @@ ShellRoot {
     property string mode: bankFile.text().trim() || "off"
     visible: mode !== "off"
     readonly property string dir: "file://" + Quickshell.env("HOME") + "/.config/akai-ring/"
-    readonly property real k: Math.min((width - 96) / (240 + 24 + 452), (height - 96) / 452)
+    readonly property real k: Math.min((width - 96) / (240 + 24 + 452), (height - 96) / 492)
 
     screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
     anchors { top: true; bottom: true; left: true; right: true }
@@ -36,12 +36,12 @@ ShellRoot {
       anchors.centerIn: parent
       spacing: 24 * win.k
       Image {
-        width: 240 * win.k; height: 452 * win.k
+        width: 240 * win.k; height: 492 * win.k
         sourceSize: Qt.size(width, height)
         source: win.visible ? win.dir + "knobs-" + "ABC"[win.mode[1] - 1] + ".svg" : ""
       }
       Image {
-        width: 452 * win.k; height: 452 * win.k
+        width: 452 * win.k; height: 492 * win.k
         sourceSize: Qt.size(width, height)
         source: win.visible ? win.dir + "pads-" + "ABC"[win.mode[0] - 1] + ".svg" : ""
       }
