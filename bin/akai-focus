@@ -331,7 +331,7 @@ tap2() {
 # Pad 7 locks the MPD218 on the focused window. While locked, bank A pads and knobs 1-3 control that window
 # (only Rex Rune has a locked layout). Pad 7 again unlocks. $lock is the window address; $rt/akai-lock is for the lights.
 lock=
-# lock_anim <ok|denied>: ok sweeps a column of bank A pads left and right (Knight Rider), denied flashes all pads 3 times.
+# lock_anim <ok|denied>: ok sweeps a column of bank A pads left and back once (Knight Rider), denied flashes all pads 3 times.
 lock_anim() {
   (
     touch "$rt/akai-anim"
@@ -346,13 +346,25 @@ lock_anim() {
     if [[ -z $port ]]; then :
     elif [[ $1 == ok ]]; then
       prev=0
-      for p in 0 1 2 3 2 1 0 1 2 3 2 1 0; do frame "$p" "$prev"; prev=$p; sleep 0.05; done # the previous column is the trail
+      for p in 0 1 2 3 2 1 0; do frame "$p" "$prev"; prev=$p; sleep 0.12; done # the previous column is the trail
     else
       for _ in 1 2 3; do frame 0 1 2 3; sleep 0.12; frame; sleep 0.12; done
     fi
     rm -f "$rt/akai-anim"
     lights_sync
   ) &
+}
+# lock_border <address> <on|off>: on gives the window a red and black border (the borderangle animation turns it),
+# off sets the border back to the current general:col.* values.
+# shortcut: off is a copy of the config, not a release, because Hyprland 0.56 cannot unset a border prop; a later theme change skips this window until it closes.
+lock_border() {
+  local p v
+  for p in active inactive; do
+    if [[ $2 == on ]]; then v="0xffff0000 0xff000000 0xffff0000 0xff000000 0xffff0000 0xff000000 0xffff0000 0xff000000 0xffff0000 45deg"
+    else v=$(hyprctl getoption "general:col.${p}_border" | sed -n 's/^gradient data: //p' | sed -E 's/\b([0-9a-f]{8})\b/0x\1/g'); fi
+    # set_prop ignores the first word of a gradient, so "_" fills it
+    hyprctl dispatch "hl.dsp.window.set_prop({ window = \"address:$1\", prop = \"${p}_border_color\", value = \"_ $v\" })" >/dev/null
+  done
 }
 lock_on() {
   local addr class
@@ -364,10 +376,12 @@ lock_on() {
   fi
   lock_anim ok
   lock=$addr; echo "$lock" > "$rt/akai-lock"
+  lock_border "$lock" on
   omarchy-osd -i "󰌾" -m "Locked on Rex Rune" &
   (( help_shown )) && help_update
 }
 lock_off() {
+  lock_border "$lock" off
   lock=; rm -f "$rt/akai-lock"
   omarchy-osd -i "󰌿" -m "Unlocked" &
   (( help_shown )) && help_update
@@ -419,7 +433,7 @@ mod=0
 rm -f "$rt/akai-lock" "$rt/akai-anim"
 help_start
 lights_poll &
-trap 'rm -f "$game_file-dive" "$rt/akai-lock" "$rt/akai-anim"; kill $! 2>/dev/null; pkill -f akai-ring/help.qml' EXIT
+trap '[[ -s $rt/akai-lock ]] && lock_border "$(<"$rt/akai-lock")" off; rm -f "$game_file-dive" "$rt/akai-lock" "$rt/akai-anim"; kill $! 2>/dev/null; pkill -f akai-ring/help.qml' EXIT
 while true; do
   rm -f "$game_file-dive"
   lights_sync

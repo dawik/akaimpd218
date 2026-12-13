@@ -74,9 +74,10 @@ The keys go to the window that has focus. If the wrong window has focus, the tex
 ### Lock on a window
 
 Pad 7 of bank A locks bank A on the focused window. Only Rex Rune (class `dev.shuv.rex-rune`) has a locked layout.
-If the lock succeeds, a light sweeps across the bank A pads from side to side. If the window has no locked layout, all pads flash three times and the OSD shows the window class.
+If the lock succeeds, a light sweeps across the bank A pads to the right and back once, and the window border turns red and black. If the window has no locked layout, all pads flash three times and the OSD shows the window class.
 While locked, pad 7 stays lit, and bank A pads and knobs 1-3 control Rex Rune. Each action focuses the locked window first. Press pad 7 again to unlock.
 If the locked window closes, the next locked action unlocks. Banks B and C do not change. Help (pad 4) shows the locked layout.
+The unlock sets the border back to the `general:col.active_border` and `general:col.inactive_border` values of that time. After a theme change, that window keeps the old border until it closes.
 
 ```
 | 13 NEW TAB   | 14 BROWSER   | 15 DISCORD   | 16 SPOTIFY   |
