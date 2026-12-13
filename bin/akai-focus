@@ -304,7 +304,7 @@ tap2() {
 
 # Keep all six positions so a new course can read them before the next knob event.
 game_file=$rt/akai-slipstream
-defaults=(64 64 64 64 64 64)
+defaults=(25 80 55 86 100 90)
 knobs=("${defaults[@]}")
 save_knobs() {
   printf '%s\n' "${knobs[*]}" > "$game_file.tmp" && mv -f "$game_file.tmp" "$game_file"

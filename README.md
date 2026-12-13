@@ -85,16 +85,16 @@ The keys go to the window that has focus. If the wrong window has focus, the tex
 
 Select C with KNOB BANK. On pad bank A or B, press pad 4 for the layout.
 Turn a knob or press F1 to compare the live values with the values at course start.
-Each knob sends an absolute position. The center (64) gives the default value.
+Each knob sends an absolute position. Press C1 to restore the values below.
 
-| Knob | Control | Default |
-| --- | --- | --- |
-| 1 (CC22) | Air resistance above 15 m/s | 3.00 |
-| 2 (CC23) | Gravity on the rail and in normal jumps | 11.76 m/s² |
-| 3 (CC24) | Gravity in jumps from gold ramps | 5.67 m/s² |
-| 4 (CC25) | Gravity multiplier while you hold Space | 3.40 |
-| 5 (CC26) | Speed boost on perfect contact | 1.50 m/s |
-| 6 (CC27) | Angle tolerance for perfect contact | 15° |
+| Knob | Control | Default | MIDI |
+| --- | --- | --- | --- |
+| 1 (CC22) | Air resistance above 15 m/s | 1.17 | 25 |
+| 2 (CC23) | Gravity on the rail and in normal jumps | 13.23 m/s² | 80 |
+| 3 (CC24) | Gravity in jumps from gold ramps | 5.27 m/s² | 55 |
+| 4 (CC25) | Gravity multiplier while you hold Space | 4.225 | 86 |
+| 5 (CC26) | Speed boost on perfect contact | 2.34 m/s | 100 |
+| 6 (CC27) | Angle tolerance for perfect contact | 21.1° | 90 |
 
 The script writes all six positions to `$XDG_RUNTIME_DIR/akai-slipstream`. New courses use the same positions until logout.
 
@@ -190,7 +190,7 @@ Press PAD BANK to select a bank. The computer cannot select a bank.
 
 | Pad | Action |
 | --- | --- |
-| 1 (note 68) | Reset all six Slipstream knobs to position 64. |
+| 1 (note 68) | Restore all six Slipstream defaults. |
 | 3 (note 70) | Start Slipstream gameplay. Hold the pad downhill to dive. Release it uphill. |
 
 ## Pad lights
