@@ -354,7 +354,7 @@ lock_anim() {
     lights_sync
   ) &
 }
-# lock_border <address> <on|off>: on gives the window a red and black border (the borderangle animation turns it),
+# lock_border <address> <on|off>: on gives the window a static red and black border,
 # off sets the border back to the current general:col.* values.
 # shortcut: off is a copy of the config, not a release, because Hyprland 0.56 cannot unset a border prop; a later theme change skips this window until it closes.
 lock_border() {
