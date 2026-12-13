@@ -13,8 +13,9 @@ crop() {
       docs/layout.svg | install -Dm644 /dev/stdin "$dir/$1.svg"
 }
 # The positions are in docs/make-layout.py (TOP, KNOBS_X, PADS_X, SIZE)
-crop knobs-A 30 90 240 452;  crop knobs-B 282 90 240 452;  crop pads-A 546 90 452 452;  crop pads-B 1022 90 452 452
-# Delete pictures that are not made any more (for example the old knob bank C).
+crop knobs-A 30 90 240 452;  crop knobs-B 282 90 240 452;  crop knobs-C 534 90 240 452
+crop pads-A 798 90 452 452;  crop pads-B 1274 90 452 452
+# Delete obsolete pictures.
 for f in "$dir"/*.svg; do
-  case $(basename "$f") in pads-[AB].svg|knobs-[AB].svg) ;; *) rm -f "$f" ;; esac
+  case $(basename "$f") in pads-[AB].svg|knobs-[ABC].svg) ;; *) rm -f "$f" ;; esac
 done

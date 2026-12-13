@@ -1,7 +1,4 @@
-// Fullscreen picture of the two knob banks and the two pad banks, for akai-focus, laid out like the MPD218 (knobs left, pads right).
-// $XDG_RUNTIME_DIR/akai-bank holds "off" (hidden) or the knob bank (1 to 2; 0 = not known). The overlay runs all the time. The MPD218 sends no knob
-// bank message, so both knob banks show; the bank of the last turned knob is bright and the other is dim.
-// docs/make-images.sh cuts pads-A/B.svg and knobs-A/B.svg out of docs/layout.svg.
+// The MPD218 sends no bank selection message. Highlight the bank of the last knob event.
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -26,7 +23,7 @@ ShellRoot {
     visible: mode !== "off"
     readonly property string dir: "file://" + Quickshell.env("HOME") + "/.config/akai-ring/"
     // the pictures are 240 x 452 (knobs) and 452 x 452 (pads) units, with a gap of 12 between knob banks and 24 before and between the pad banks
-    readonly property real k: Math.min((width - 96) / (2 * 240 + 12 + 2 * (24 + 452)), (height - 96) / 452)
+    readonly property real k: Math.min((width - 96) / (3 * 240 + 24 + 2 * (24 + 452)), (height - 96) / 452)
 
     screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
     anchors { top: true; bottom: true; left: true; right: true }
@@ -40,11 +37,11 @@ ShellRoot {
 
     Item {
       anchors.centerIn: parent
-      width: (2 * 240 + 12 + 2 * (24 + 452)) * win.k
+      width: (3 * 240 + 24 + 2 * (24 + 452)) * win.k
       height: 452 * win.k
 
       Repeater {
-        model: 2
+        model: 3
         Image {
           x: index * (240 + 12) * win.k
           width: 240 * win.k; height: 452 * win.k
@@ -56,7 +53,7 @@ ShellRoot {
       Repeater {
         model: 2
         Image {
-          x: (2 * 240 + 12 + 24 + index * (452 + 24)) * win.k
+          x: (3 * 240 + 24 + 24 + index * (452 + 24)) * win.k
           width: 452 * win.k; height: 452 * win.k
           sourceSize: Qt.size(width, height)
           source: win.dir + "pads-" + "AB".charAt(index) + ".svg"

@@ -7,9 +7,9 @@ A small bash script reads the MIDI events and sends commands to Hyprland.
 
 ![MPD218 layout](docs/layout.svg)
 
-The MPD218 has 3 pad banks (PAD BANK button) and 3 knob banks (KNOB BANK button). This project uses pad banks A and B and knob banks A and B only.
+The MPD218 has 3 pad banks (PAD BANK button) and 3 knob banks (KNOB BANK button). This project uses pad banks A and B and all three knob banks.
 Pad notes (channel 10): bank A 36-51, bank B 52-67. Pad 1 is at the bottom left. Pads of bank C do nothing.
-Knob controllers (CC): bank A 3, 9, 12, 13, 14, 15. Bank B 16-21. The CC numbers of bank B are [INFERENCE] from the MPD218 default preset: check them with `aseqdump -p MPD218`. Bank C (22-27) is not used.
+Knob controllers (CC): bank A 3, 9, 12, 13, 14, 15. Bank B 16-21. The CC numbers of bank B are [INFERENCE] from the MPD218 default preset: check them with `aseqdump -p MPD218`. Bank C (22-27) controls Slipstream.
 
 Ergonomics:
 - Push to talk is pad 1, in the corner.
@@ -32,7 +32,7 @@ Ergonomics:
 | 1 (36) | Push to talk. Hold it to dictate with Superwhisper, release it to stop and paste. It presses Enter after the paste when the "enter" setting is on. |
 | 2 (37) | Switch between Swedish and English (`keyboard-layout-next`). |
 | 3 (38) | Turn "enter after dictation" on or off. Lit while on. |
-| 4 (39) | Hold it to show the two knob banks and the pads over the screen (`akai-ring/help.qml`), cut out of the layout picture. The MPD218 sends no knob bank message, so the bank of the last turned knob is bright and the other is dim. Release it to hide the picture. A short tap (under 0.3 s) keeps the picture shown; tap again to hide it. |
+| 4 (39) | Hold it to show the three knob banks and the pads over the screen (`akai-ring/help.qml`), cut out of the layout picture. The MPD218 sends no knob bank message, so the bank of the last turned knob is bright and the other two are dim. Release it to hide the picture. A short tap (under 0.3 s) keeps the picture shown; tap again to hide it. |
 | 5 (40) | Show or hide the Quake console terminal. |
 | 6 (41) | Hold it and turn knob 2 in bank A to move the window between monitors. A tap alone does nothing. |
 | 7 (42) | Show the next background. The OSD shows its file name. If the background has an intro video (`intros/<name>.mp4` in the theme), the intro plays (not when background intros are off). |
@@ -80,6 +80,23 @@ The keys go to the window that has focus. If the wrong window has focus, the tex
 | 4 | Opacity of the focused window, 30% to 100% (CC13) | Previous or next track (CC19) |
 | 5 | | Microphone volume, with the volume OSD (CC20) |
 | 6 | Volume, or the window ring while it is open (CC15) | Volume (CC21) |
+
+### Knob bank C: Slipstream
+
+Select C with KNOB BANK. Keep PAD BANK on A or B. Press pad 4 for the layout.
+Turn a knob to show the values in the game. Press F1 to show or hide them.
+Each knob sends an absolute position. The center (64) gives the default value.
+
+| Knob | Control | Default |
+| --- | --- | --- |
+| 1 (CC22) | Air resistance above 15 m/s | 3.00 |
+| 2 (CC23) | Gravity on the rail and in normal jumps | 11.76 m/s² |
+| 3 (CC24) | Gravity in jumps from gold ramps | 5.67 m/s² |
+| 4 (CC25) | Gravity multiplier while you hold Space | 3.40 |
+| 5 (CC26) | Speed boost on perfect contact | 1.50 m/s |
+| 6 (CC27) | Angle tolerance for perfect contact | 15° |
+
+The script writes all six positions to `$XDG_RUNTIME_DIR/akai-slipstream`. New courses use the same positions until logout.
 
 ## Dictation and language
 
@@ -135,9 +152,9 @@ It does not take mouse input or keyboard focus. There is no cancel action.
 | --- | --- |
 | `bin/akai-focus` | Main script. It reads MIDI events with `aseqdump`, runs the actions and sets the pad lights. |
 | `akai-ring/shell.qml` | Quickshell overlay for the window ring. |
-| `docs/make-layout.py` | Writes `docs/layout.svg` (the two knob banks and the pads, like the MPD218 front panel). It fails when the pads differ from the pads that `bin/akai-focus` handles. |
+| `docs/make-layout.py` | Writes `docs/layout.svg` (the three knob banks and the pads, like the MPD218 front panel). It fails when the pads differ from the pads that `bin/akai-focus` handles. |
 | `docs/make-images.sh` | Runs `make-layout.py`, then cuts the pictures of the panels for the overlay out of `docs/layout.svg` into `~/.config/akai-ring`. `install.sh` runs it. Run it after you change a pad, a knob, or a label. |
-| `akai-ring/help.qml` | Quickshell overlay that shows the two knob banks and the pads while pad 4 is held or after a tap. It runs all the time and is hidden, so it shows at once. `bin/akai-focus` writes `off` or the knob bank to `$XDG_RUNTIME_DIR/akai-bank`. `docs/make-images.sh` cuts the pictures of the panels out of `docs/layout.svg`. |
+| `akai-ring/help.qml` | Quickshell overlay that shows the three knob banks and the pads while pad 4 is held or after a tap. It runs all the time and is hidden, so it shows at once. `bin/akai-focus` writes `off` or the knob bank to `$XDG_RUNTIME_DIR/akai-bank`. `docs/make-images.sh` cuts the pictures of the panels out of `docs/layout.svg`. |
 | `scripts/rex-terminal` | Opens the Rex Rune terminal for a window's directory (pad 13). |
 | `scripts/keyboard-layout-next` | Switches the keyboard layout, Swedish and English (pad 2). |
 | `scripts/superwhisper-follow-layout` | Sets the Superwhisper language to match the keyboard layout. |

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes docs/layout.svg: the two knob banks (left) and the two pad banks (right) like the MPD218 front panel.
+"""Write docs/layout.svg with three knob banks on the left and two pad banks on the right.
 Run it from the repository root: python3 docs/make-layout.py
 docs/make-images.sh cuts the single panels out of the picture with the fixed positions below (TOP, KNOBS_X, PADS_X, SIZE).
 It fails when the pads below differ from the pads that bin/akai-focus handles."""
@@ -29,11 +29,12 @@ if handled != shown:
 KNOBS = {
     "A": {1: "Focus window|prev/next", 2: "Move window|Hold MONITOR", 3: "Workspace|active screen", 4: "Opacity|focused window", 6: "Volume|ring: pick"},
     "B": {1: "Brightness", 2: "Night light", 3: "Theme|prev/next", 4: "Prev / next|track", 5: "Mic volume", 6: "Volume"},
+    "C": {1: "Air resistance|above 15 m/s", 2: "Gravity|normal jumps", 3: "Gravity|gold ramps", 4: "Dive strength|Space", 5: "Speed boost|perfect contact", 6: "Angle tolerance|perfect contact"},
 }
 
 TOP, SIZE = 90, 452  # first row y, panel size
-KNOBS_X = {"A": 30, "B": 282}  # the knob panels are 240 wide with a gap of 12
-PADS_X = {"A": 546, "B": 1022}  # the pad panels are 452 wide with a gap of 24
+KNOBS_X = {"A": 30, "B": 282, "C": 534}
+PADS_X = {"A": 798, "B": 1274}
 W, H = PADS_X["B"] + SIZE + 30, TOP + SIZE + 110
 out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="sans-serif">',
        f'<rect width="{W}" height="{H}" fill="#161616"/>']
@@ -47,6 +48,8 @@ text(30, 40, "Akai MPD218 layout", 26, "#eee", "start")
 for bank, kx in KNOBS_X.items():
     text(kx, TOP - 12, f"Knob bank {bank}", 16, "#aaa", "start")
     out.append(f'<rect x="{kx}" y="{TOP}" width="240" height="{SIZE}" rx="14" fill="#0c0c0c"/>')
+    if bank == "C":
+        text(kx + 120, TOP + 22, "C  /  SLIPSTREAM", 13, "#75e9be")
     for n in range(1, 7):  # knob n: column (n-1)%2, row (n-1)//2 counted from the top
         cx = kx + 66 + (n - 1) % 2 * 108
         cy = TOP + 72 + (n - 1) // 2 * 140

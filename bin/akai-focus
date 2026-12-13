@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# MPD218 layout (see README). Two pad banks: A (notes 36-51) and B, the agent bank (notes 52-67). Knob banks: A navigate, B audio and display.
-# Knob bank A CC 3 9 12 13 14 15, bank B CC 16-21 (the same knob position keeps the same job type). Knob bank C is not used.
+# The MPD218 uses pad banks A (notes 36-51) and B (notes 52-67).
+# Bank A uses CC 3, 9, 12, 13, 14 and 15. Bank B uses CC 16-21. Bank C uses CC 22-27 for Slipstream.
 # Pad lights follow state (lights_sync).
 STEP=2 # knob clicks per move (a smaller number gives more moves per turn, so the knob stop is reached less often)
 declare -A last acc
@@ -301,11 +301,16 @@ tap2() {
   taps[$1]=$now; return 1
 }
 
+# Keep all six positions so a new course can read them before the next knob event.
+game_file=$rt/akai-slipstream
+knobs=(64 64 64 64 64 64)
+
 help_start
 lights_poll &
 trap 'kill $! 2>/dev/null; pkill -f akai-ring/help.qml' EXIT
 while true; do
   lights_sync
+  if [[ -f $game_file ]]; then read -ra knobs < "$game_file"; fi
   aseqdump -p MPD218 2>/dev/null | while true; do
     read -r -t 0.05 _ ev kind _ _ cc _ val; rc=$?
     (( rc == 1 )) && break # device gone
@@ -368,8 +373,21 @@ while true; do
     fi
     [[ $ev == Control ]] || continue
     cc=${cc%,}
-    case $cc in 3|9|12|13|15|1[6-9]|2[01]) ;; *) continue ;; esac
-    knob_bank=$(( cc >= 16 ? 2 : 1 )) # knob bank of the last turned knob (the MPD218 sends no bank message)
+    case $cc in
+      3|9|12|13|15) bank=1 ;;
+      1[6-9]|2[01]) bank=2 ;;
+      2[2-7]) bank=3 ;;
+      *) continue ;;
+    esac
+    if (( bank != knob_bank )); then
+      knob_bank=$bank
+      if (( help_shown )); then echo "$bank" > "$help_file"; fi
+    fi
+    if (( bank == 3 )); then
+      knobs[cc-22]=$val
+      printf '%s\n' "${knobs[*]}" > "$game_file.tmp" && mv -f "$game_file.tmp" "$game_file"
+      continue
+    fi
     prev=${last[$cc]:-$val}; last[$cc]=$val
     # knob 6 in bank A (CC15) is the volume, but it picks a window while the ring is open; knob 6 in bank B (CC21) is the volume
     if [[ $cc == 21 ]] || { [[ $cc == 15 ]] && ! ring_alive; }; then # 1% volume per click
