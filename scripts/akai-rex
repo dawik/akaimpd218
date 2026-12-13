@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # akai-rex COMMAND [+1|-1]: control the focused Rex Rune window. bin/akai-focus runs it while the MPD218 is locked on Rex Rune.
-#   host          first session of the previous or next host
 #   session       previous or next session, through the sessions of all hosts in sidebar order
 #   session-move  move the current tab to the previous or next session, and follow it
 #   tab-move      move the current tab one place to the left or right
@@ -14,13 +13,13 @@ exec 9>"${XDG_RUNTIME_DIR:-/tmp}/akai-rex.lock"
 flock -w 0.3 9 || exit
 
 # The title of the Rex Rune window ends with " - SESSION · HOST".
-title=$(hyprctl activewindow -j | jq -r '.title')
+title=$(hyprctl clients -j | jq -r 'first(.[] | select(.class == "dev.shuv.rex-rune")).title')
 host=${title##* · } session=${title% · *} session=${session##* - }
 srv=() # the local server needs no -S; the other hosts are in `rex hosts`
 rex hosts --json | jq -e --arg h "$host" 'any(.hosts[]; .host.label == $h)' >/dev/null && srv=(-S "$host")
 r() { rex "${srv[@]}" "$@"; }
 
-if [[ $cmd == session || $cmd == host ]]; then
+if [[ $cmd == session ]]; then
   # The sessions of all hosts, "HOST<tab>ID<tab>LABEL" per line; "-" is the local host. Kept 10 s, so a turn does not ask each host at each step.
   list=${XDG_RUNTIME_DIR:-/tmp}/akai-rex-sessions
   if [[ ! -s $list ]] || (( $(date +%s) - $(stat -c %Y "$list") > 10 )); then
@@ -44,17 +43,7 @@ if [[ $cmd == session || $cmd == host ]]; then
     [[ $h == - ]] || s=(-S "$h")
     rex "${s[@]}" -C "$client" do session.select session_id="$id" 2>/dev/null
   }
-  if [[ $cmd == session ]]; then
-    for (( k = 1; k < n; k++ )); do pick $(( ((i + d * k) % n + n) % n )) && exit; done # skip refused hosts
-  else
-    mapfile -t hs < <(cut -f1 "$list" | uniq)
-    for hi in "${!hs[@]}"; do [[ ${hs[hi]} == "$me" ]] && break; done
-    for (( k = 1; k < ${#hs[@]}; k++ )); do
-      want=${hs[((hi + d * k) % ${#hs[@]} + ${#hs[@]}) % ${#hs[@]}]}
-      for j in "${!rows[@]}"; do [[ ${rows[j]} == "$want"$'\t'* ]] && break; done
-      pick "$j" && exit
-    done
-  fi
+  for (( k = 1; k < n; k++ )); do pick $(( ((i + d * k) % n + n) % n )) && exit; done # skip refused hosts
   exit 1
 fi
 
