@@ -1,11 +1,24 @@
 #!/usr/bin/env node
+const { execFile } = require('node:child_process');
 const { readFileSync } = require('node:fs');
 const { createInterface } = require('node:readline');
 
 let control, remote, timer, pending = 0;
+let volumeTimer, lastButton, lastDisplay = 0, request = 0;
+
+function show(message, level) {
+  const args = ['-i', 'volume-high', '-m', message];
+  if (level !== undefined) args.push('-p', String(level));
+  execFile('omarchy-osd', args, error => {
+    if (error) console.error(error.message);
+  });
+}
 
 function disconnect() {
   clearTimeout(timer);
+  clearTimeout(volumeTimer);
+  if (pending) show('TV unavailable');
+  lastButton = null;
   pending = 0;
   for (const socket of [remote, control]) {
     if (!socket) continue;
@@ -20,7 +33,21 @@ function sendButtons() {
   for (let i = 0; i < Math.abs(pending); i++) {
     remote.send(`type:button\nname:${name}\n\n`);
   }
-  pending = 0;
+  if (pending) {
+    if (name !== lastButton || Date.now() - lastDisplay > 500) {
+      show(pending > 0 ? 'TV volume +' : 'TV volume −');
+      lastButton = name;
+      lastDisplay = Date.now();
+    }
+    // Read the level after the last button press. Optical output can report a fixed level.
+    const id = `volume-${++request}`;
+    clearTimeout(volumeTimer);
+    volumeTimer = setTimeout(() => {
+      if (control.readyState === WebSocket.OPEN)
+        control.send(JSON.stringify({ type: 'request', id, uri: 'ssap://audio/getVolume' }));
+    }, 200);
+    pending = 0;
+  }
   clearTimeout(timer);
   timer = setTimeout(disconnect, 30000);
 }
@@ -32,7 +59,7 @@ function connect() {
   control.onclose = disconnect;
   control.onopen = () => control.send(JSON.stringify({
     type: 'register', id: 'reg', payload: {
-      'client-key': key, manifest: { manifestVersion: 1, permissions: ['CONTROL_MOUSE_AND_KEYBOARD'] }
+      'client-key': key, manifest: { manifestVersion: 1, permissions: ['CONTROL_MOUSE_AND_KEYBOARD', 'CONTROL_AUDIO'] }
     }
   }));
   control.onmessage = ({ data }) => {
@@ -40,6 +67,12 @@ function connect() {
     if (message.type === 'registered') {
       control.send(JSON.stringify({ type: 'request', id: 'pointer',
         uri: 'ssap://com.webos.service.networkinput/getPointerInputSocket' }));
+    } else if (message.id?.startsWith('volume-')) {
+      const status = message.payload?.volumeStatus;
+      if (message.id === `volume-${request}` && status?.adjustVolume && Number.isInteger(status.volume)) {
+        show('TV', status.volume);
+        lastButton = null;
+      }
     } else if (message.payload?.socketPath) {
       remote = new WebSocket(message.payload.socketPath);
       remote.onclose = disconnect;

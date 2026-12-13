@@ -118,6 +118,7 @@ One move needs `STEP` clicks (3 by default). A full turn of a knob gives about 4
 When a knob reaches an end stop, it sends no more events. Turn it back to go the other way.
 
 Knob 5 in bank A sends volume button presses to the LG TV at `192.168.0.176`.
+The desktop OSD shows the direction of the change. If the TV reports an adjustable volume, the OSD also shows the level.
 For this control, install Node.js 22.4 or later. Save the TV SSAP client key in `~/.local/state/akai-tv-key` with mode `600`.
 For an external ARC device, enable SIMPLINK (HDMI-CEC) on the TV. The device must support CEC volume control.
 
