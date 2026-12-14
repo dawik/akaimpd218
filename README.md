@@ -168,8 +168,9 @@ Set both banks to A. Hold the Spotify pad (16) and turn knob 6 to move through t
 Each click moves two seconds. Turn clockwise to go forward or counterclockwise to go back.
 The desktop OSD shows the target time. Release the pad to restore volume control. Tap the pad to open Spotify.
 
-Knob 5 in bank A sends volume button presses to the LG TV at `192.168.0.176`.
-The desktop OSD shows the soundbar level as you turn the knob.
+Knob 5 in bank A sends two or three volume button presses per step to the LG TV at `192.168.0.176`.
+On the SDK-A802 ARC extractor, this alternates 4- and 6-point steps for an average of 5 percentage points per step.
+The desktop OSD shows the ARC volume as you turn the knob.
 The TV script `webos/70-arc-volume` accepts requests from `192.168.0.190` on UDP port `41218`.
 If no ARC report arrives, the OSD shows the direction and any adjustable level from the TV.
 For this control, install Node.js 22.4 or later. Save the TV SSAP client key in `~/.local/state/akai-tv-key` with mode `600`.

@@ -7,7 +7,7 @@ const { createInterface } = require('node:readline');
 const tv = '192.168.0.176';
 const feedback = createSocket('udp4');
 feedback.unref();
-let control, remote, timer, pending = 0;
+let control, remote, timer, pressTimer, pending = 0, halfStep = 0;
 let lastStep = 0, lastReport = 0;
 let volumeTimer, lastButton, lastDisplay = 0, request = 0;
 
@@ -30,6 +30,8 @@ feedback.on('message', (data, source) => {
 function disconnect() {
   clearTimeout(timer);
   clearTimeout(volumeTimer);
+  clearTimeout(pressTimer);
+  pressTimer = null;
   if (pending) show('TV unavailable');
   lastButton = null;
   pending = 0;
@@ -42,17 +44,21 @@ function disconnect() {
 }
 
 function sendButtons() {
-  const name = pending > 0 ? 'VOLUMEUP' : 'VOLUMEDOWN';
+  if (pressTimer) return;
   if (pending) {
+    const direction = Math.sign(pending);
+    const name = direction > 0 ? 'VOLUMEUP' : 'VOLUMEDOWN';
     lastStep = Date.now();
     feedback.send('volume', 41218, tv);
-  }
-  for (let i = 0; i < Math.abs(pending); i++) {
     remote.send(`type:button\nname:${name}\n\n`);
-  }
-  if (pending) {
+    pending -= direction;
+    // The TV can combine volume presses that arrive too close together.
+    pressTimer = setTimeout(() => {
+      pressTimer = null;
+      if (pending) sendButtons();
+    }, 350);
     if (lastStep - lastReport > 1500 && (name !== lastButton || lastStep - lastDisplay > 500)) {
-      show(pending > 0 ? 'TV volume +' : 'TV volume −');
+      show(direction > 0 ? 'TV volume +' : 'TV volume −');
       lastButton = name;
       lastDisplay = Date.now();
     }
@@ -63,7 +69,6 @@ function sendButtons() {
       if (control.readyState === WebSocket.OPEN)
         control.send(JSON.stringify({ type: 'request', id, uri: 'ssap://audio/getVolume' }));
     }, 500);
-    pending = 0;
   }
   clearTimeout(timer);
   timer = setTimeout(disconnect, 30000);
@@ -102,7 +107,11 @@ function connect() {
 }
 
 createInterface({ input: process.stdin }).on('line', step => {
-  pending += Number(step);
+  // Five points need two and a half CEC presses. Keep the remainder so a reversal cancels the last step.
+  const total = halfStep + 5 * Number(step);
+  const presses = Math.floor(total / 2);
+  halfStep = total - 2 * presses;
+  pending += presses;
   if (remote?.readyState === WebSocket.OPEN) sendButtons();
   else if (!control) {
     try { connect(); }
