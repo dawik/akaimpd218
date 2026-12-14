@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The MPD218 uses pad banks A (notes 36-51), B (52-67) and C (68-83).
-# A7 locks bank A on Rex Rune or Slipstream. Bank B uses CC 16-21. Bank C uses CC 22-27.
+# A7 locks bank A on Rex Rune, Slipstream or a template game. Bank B uses CC 16-21. Bank C uses CC 22-27.
 # Pad lights follow state (lights_sync).
 STEP=2 # knob clicks per move (a smaller number gives more moves per turn, so the knob stop is reached less often)
 declare -A last acc
@@ -160,6 +160,13 @@ lights_sync() {
     while read -r name; do busctl --user get-property "$name" /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player PlaybackStatus; done |
     grep -q Playing && on+="45 "
   for n in {36..68} 70 71; do
+    if [[ $mode == 6 && $n -le 51 ]]; then
+      case $n in
+        38|39|42) msg+=$(printf '99 %02X 7F ' "$n") ;;
+        *) msg+=$(printf '89 %02X 00 ' "$n") ;;
+      esac
+      continue
+    fi
     if [[ $on == *" $n "* || $on == "$n "* || $on == *" $n" ]]; then msg+=$(printf '99 %02X 7F ' "$n"); else msg+=$(printf '89 %02X 00 ' "$n"); fi
   done
   amidi -p "$port" -S "$msg"
@@ -337,7 +344,7 @@ tap2() {
   taps[$1]=$now; return 1
 }
 
-# The help overlay uses 1 for the desktop, 4 for Rex Rune and 5 for Slipstream.
+# The help overlay uses 1 for the desktop, 4 for Rex Rune, 5 for Slipstream and 6 for template games.
 lock= layout=1
 # lock_anim <ok|denied>: ok sweeps a column of bank A pads left and back once (Knight Rider), denied flashes all pads 3 times.
 lock_anim() {
@@ -374,13 +381,29 @@ lock_border() {
     hyprctl dispatch "hl.dsp.window.set_prop({ window = \"address:$1\", prop = \"${p}_border_color\", value = \"_ $v\" })" >/dev/null
   done
 }
+# A new game process replaces this file when the development host switches revisions.
+game_endpoint() {
+  local pid
+  [[ -s $endpoint ]] && read -r pid game_port game_token < "$endpoint" &&
+    [[ $pid =~ ^[0-9]+$ && $game_port =~ ^[0-9]{1,5}$ && $game_token =~ ^[a-f0-9]{32}$ ]] &&
+    (( game_port > 0 && game_port <= 65535 )) && kill -0 "$pid" 2>/dev/null
+}
+game_send() {
+  game_endpoint || { lock_off; return 1; }
+  printf '%s %s %d %d' "$game_token" "$1" "$2" "$3" > "/dev/udp/127.0.0.1/$game_port"
+}
 lock_on() {
-  local addr class title name
-  read -r addr class title < <(hyprctl activewindow -j | jq -r '[.address, .class, .title] | @tsv')
+  local addr class title name hash
+  IFS=$'\t' read -r addr class title < <(hyprctl activewindow -j | jq -r '[.address, .class, .title] | @tsv')
+  name=${title% (DEBUG)}
+  hash=$(printf %s "$name" | sha256sum)
+  endpoint=$rt/akai-game-${hash%% *}
   if [[ $class == dev.shuv.rex-rune ]]; then
     layout=4 name="Rex Rune"
   elif [[ $class == Godot && $title == Test2 || $class == Test2 ]]; then
     layout=5 name=Slipstream
+  elif [[ $class == Godot || $class == "$name" ]] && game_endpoint; then
+    layout=6
   else
     lock_anim denied
     omarchy-osd -i "󰌾" -m "No locked layout for ${class:-this window}" &
@@ -405,6 +428,15 @@ lock_focus() {
   hyprctl dispatch "hl.dsp.focus({ window = \"address:$lock\" })" >/dev/null
 }
 lock_pad() {
+  if (( layout == 6 )); then
+    (( $1 == 39 || $1 == 42 )) && return 1
+    game_down[$1]=1
+    if lock_focus; then
+      game_send pad "$(($1 - 35))" 1
+      (( $1 == 38 )) && pad_set 38 off
+    fi
+    return 0
+  fi
   if (( layout == 5 )); then
     case $1 in
       36) reset_down=1; lock_focus && { knobs=("${defaults[@]}"); save_knobs; pad_set 36 off; } ;;
@@ -462,6 +494,7 @@ clear_lock() {
 }
 trap 'clear_lock; rm -f "$rt/akai-anim"; kill $! 2>/dev/null; pkill -f akai-ring/help.qml' EXIT
 declare -A game_knob=([3]=0 [9]=1 [12]=2 [13]=3 [14]=4 [15]=5)
+declare -A game_down
 while true; do
   rm -f "$game_file-dive"
   lights_sync
@@ -525,6 +558,15 @@ while true; do
       continue
     fi
     if [[ $ev == Note && ( $kind == off || ( $kind == on && $val == 0 ) ) ]]; then
+      n=${cc%,}
+      if [[ -n ${game_down[$n]} ]]; then
+        unset 'game_down[$n]'
+        if (( layout == 6 )); then
+          game_send pad "$((n - 35))" 0
+          (( n == 38 )) && pad_set 38 on
+        fi
+        continue
+      fi
       if [[ ${cc%,} == 36 && $reset_down == 1 ]]; then
         reset_down=0
         (( layout == 5 )) && pad_set 36 on
@@ -556,14 +598,23 @@ while true; do
     fi
     (( bank == 3 )) && continue
     prev=${last[$cc]:-$val}; last[$cc]=$val
-    if (( layout == 5 && bank == 1 )) && ! { [[ $cc == 15 ]] && { ring_alive || [[ -n $spotify_pad ]]; }; }; then
+    game_control=0
+    if (( bank == 1 && (layout == 5 || layout == 6) )); then
+      game_control=1
+      if (( layout == 5 && cc == 15 )) && { ring_alive || [[ -n $spotify_pad ]]; }; then game_control=0; fi
+    fi
+    if (( game_control )); then
       if [[ $game_focus_at != "$SECONDS" ]]; then
         lock_focus || continue
         game_focus_at=$SECONDS
       fi
       acc[$cc]=0
-      knobs[${game_knob[$cc]}]=$val
-      save_knobs
+      if (( layout == 6 )); then
+        game_send knob "$((game_knob[$cc] + 1))" "$val"
+      else
+        knobs[${game_knob[$cc]}]=$val
+        save_knobs
+      fi
       continue
     fi
     if [[ $cc == 15 && -n $spotify_pad ]]; then

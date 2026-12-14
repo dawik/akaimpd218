@@ -29,6 +29,10 @@ PADS["S"] = [row.copy() for row in PADS["A"]]
 PADS["S"][2][2] = ("UNLOCK", "rex")
 PADS["S"][3][0] = ("RESET ALL", "sys")
 PADS["S"][3][2] = ("HOLD TO|DIVE", "sys")
+PADS["G"] = [[None] * 4 for _ in range(4)]
+PADS["G"][2][2] = ("UNLOCK", "rex")
+PADS["G"][3][2] = ("BUG REPORT|DEV", "sys")
+PADS["G"][3][3] = ("HELP", "sys")
 press = open("bin/akai-focus").read().split("$kind == on", 1)[1].split("esac", 1)[0]
 handled = {int(n) for arm in re.findall(r"^\s+([0-9|]+)\)", press, re.M) for n in arm.split("|")}
 shown = {first + (3 - r) * 4 + c for bank, first in (("A", 36), ("B", 52), ("C", 68)) for r, row in enumerate(PADS[bank]) for c, p in enumerate(row) if p}
@@ -39,15 +43,16 @@ KNOBS = {
     "A": {1: "Focus window|prev/next", 2: "Move window|MOD: next screen", 3: "Workspace|active screen", 4: "Opacity|focused window", 5: "TV volume|Live level", 6: "Volume|ring: pick|Spotify: seek"},
     "B": {1: "Brightness", 2: "Night light", 3: "Theme|prev/next", 4: "Prev / next|track", 5: "Mic volume", 6: "Volume"},
     "C": {},
+    "G": {6: "Game volume"},
     "S": {1: "Air resistance|above 15 m/s", 2: "Gravity|normal jumps", 3: "Gravity|gold ramps", 4: "Dive strength|Space", 5: "Speed boost|perfect contact", 6: "Angle tolerance|perfect contact"},
     "R": {1: "Rex session|all hosts|MOD: move tab", 2: "Rex tab|MOD: move tab", 3: "Workspace|active screen", 4: "Opacity|focused window", 5: "TV volume|Live level", 6: "Volume|Spotify: seek"},
 }
-TITLES = dict(A="BANK A", B="BANK B", C="BANK C", R="A: LOCKED REX", S="A: SLIPSTREAM")
+TITLES = dict(A="BANK A", B="BANK B", C="BANK C", R="A: LOCKED REX", S="A: SLIPSTREAM", G="A: GAME")
 
 TOP, SIZE = 90, 452  # first row y, panel size
-KNOBS_X = {"A": 30, "B": 282, "C": 534, "R": 2232, "S": 2966}
-PADS_X = {"A": 798, "B": 1274, "C": 1750, "R": 2484, "S": 3218}
-W, H = PADS_X["S"] + SIZE + 30, TOP + SIZE + 110
+KNOBS_X = {"A": 30, "B": 282, "C": 534, "R": 2232, "S": 2966, "G": 3700}
+PADS_X = {"A": 798, "B": 1274, "C": 1750, "R": 2484, "S": 3218, "G": 3952}
+W, H = PADS_X["G"] + SIZE + 30, TOP + SIZE + 110
 out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="sans-serif">',
        f'<rect width="{W}" height="{H}" fill="#161616"/>']
 

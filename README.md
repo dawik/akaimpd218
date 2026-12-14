@@ -73,7 +73,7 @@ The keys go to the window that has focus. If the wrong window has focus, the tex
 
 ### Lock on a window
 
-Pad 7 locks bank A on the active Rex Rune or Slipstream window.
+Pad 7 locks bank A on the active Rex Rune, Slipstream or Godot template game window.
 If the lock succeeds, a light sweeps across the bank A pads to the right and back once, and the window border turns red and black. If the window has no locked layout, all pads flash three times and the OSD shows the window class.
 Pad 7 stays lit until you unlock the window. Press pad 7 again to unlock.
 For Rex Rune, the lock changes the pads and knobs 1 and 2. For Slipstream, it changes pads 1 and 3 and all six knobs.
@@ -118,6 +118,18 @@ Until you turn a knob, help shows knob bank A.
 | 4 | Opacity of the focused window, 30% to 100% (CC13) | Previous or next track (CC19) |
 | 5 | LG TV volume and live level (CC14) | Microphone volume, with the volume OSD (CC20) |
 | 6 | Volume, window selection in the ring, or Spotify seek with pad 16 (CC15) | Volume (CC21) |
+
+### Bank A: Godot template games
+
+Select bank A for the pads and knobs. Focus the game and press A7. The lock selects that game's controls.
+The other bank A controls have no default action. Banks B and C keep their desktop actions.
+
+| Control | Action |
+| --- | --- |
+| Pad 3 | Open a bug report in `make dev`. |
+| Pad 4 | Show the default game layout. |
+| Pad 7 | Release the lock. |
+| Knob 6 | Set the master volume for this game, from 0 to 100%. |
 
 ### Bank A: Slipstream
 
@@ -205,7 +217,7 @@ It does not take mouse input or keyboard focus. There is no cancel action.
 | `akai-ring/shell.qml` | Quickshell overlay for the window ring. |
 | `docs/make-layout.py` | Writes `docs/layout.svg` (the three knob banks and the pads, like the MPD218 front panel). It fails when the pads differ from the pads that `bin/akai-focus` handles. |
 | `docs/make-images.sh` | Runs `make-layout.py`, then cuts the pictures of the panels for the overlay out of `docs/layout.svg` into `~/.config/akai-ring`. `install.sh` runs it. Run it after you change a pad, a knob, or a label. |
-| `akai-ring/help.qml` | The overlay reads `$XDG_RUNTIME_DIR/akai-bank`. The first digit selects pads and the second selects knobs. 1 = A, 2 = B, 3 = C, 4 = Rex Rune, 5 = Slipstream. `off` hides the overlay. |
+| `akai-ring/help.qml` | The overlay reads `$XDG_RUNTIME_DIR/akai-bank`. The first digit selects pads and the second selects knobs. 1 = A, 2 = B, 3 = C, 4 = Rex Rune, 5 = Slipstream, 6 = template game. `off` hides the overlay. |
 | `scripts/rex-terminal` | Opens the Rex Rune terminal for a window's directory (pad 13). |
 | `scripts/akai-rex` | Rex actions for the locked layout: session, tab move, float, and the next pane that waits for you. |
 | `scripts/keyboard-layout-next` | Switches the keyboard layout, Swedish and English (pad 2). |
@@ -270,6 +282,7 @@ The pad lights show state (`lights_sync` in `bin/akai-focus`). Pads that have no
 | Pad 3 (A) | "Enter after dictation" is on |
 | Pad 1 (A, Slipstream) | The reset pad is available. The light goes off when you press it. |
 | Pad 3 (A, Slipstream) | You hold the pad to dive. |
+| Pads 3, 4 and 7 (A, template game) | The report, help and unlock pads have lights. The other bank A pads stay dark. |
 | Pad 7 (A) | Bank A is locked on a window |
 | Pad 4 (A, B, C) | The light stays on until you press the pad. It comes on again when you release it. |
 | Pad 14, 15, 16 (A) | A browser, Discord or Spotify window is open |
