@@ -5,7 +5,9 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 
 ShellRoot {
-  // The first digit selects the pads. The second digit selects the knobs. 4 = bank A while locked on Rex Rune.
+  // The digits select the pads and knobs. Layouts 4 and 5 use bank A.
+  readonly property string layouts: "ABCRS"
+  id: root
   FileView {
     id: bankFile
     path: Quickshell.env("XDG_RUNTIME_DIR") + "/akai-bank"
@@ -38,12 +40,12 @@ ShellRoot {
       Image {
         width: 240 * win.k; height: 492 * win.k
         sourceSize: Qt.size(width, height)
-        source: win.visible ? win.dir + "knobs-" + "ABCR"[win.mode[1] - 1] + ".svg" : ""
+        source: win.visible ? win.dir + "knobs-" + root.layouts[win.mode[1] - 1] + ".svg" : ""
       }
       Image {
         width: 452 * win.k; height: 492 * win.k
         sourceSize: Qt.size(width, height)
-        source: win.visible ? win.dir + "pads-" + "ABCR"[win.mode[0] - 1] + ".svg" : ""
+        source: win.visible ? win.dir + "pads-" + root.layouts[win.mode[0] - 1] + ".svg" : ""
       }
     }
   }

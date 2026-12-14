@@ -9,7 +9,7 @@ A small bash script reads the MIDI events and sends commands to Hyprland.
 
 The MPD218 has 3 pad banks (PAD BANK button) and 3 knob banks (KNOB BANK button).
 Pad notes (channel 10): bank A 36-51, bank B 52-67, bank C 68-83. Pad 1 is at the bottom left.
-Knob controllers (CC): bank A 3, 9, 12, 13, 14, 15. Bank B 16-21. The CC numbers of bank B are [INFERENCE] from the MPD218 default preset: check them with `aseqdump -p MPD218`. Bank C (22-27) controls Slipstream.
+Knob controllers (CC): bank A 3, 9, 12, 13, 14, 15. Bank B 16-21. The CC numbers of bank B are [INFERENCE] from the MPD218 default preset: check them with `aseqdump -p MPD218`. Bank C (22-27) is free.
 
 Ergonomics:
 - Push to talk is pad 1, in the corner.
@@ -73,9 +73,10 @@ The keys go to the window that has focus. If the wrong window has focus, the tex
 
 ### Lock on a window
 
-Pad 7 of bank A locks bank A on the focused window. Only Rex Rune (class `dev.shuv.rex-rune`) has a locked layout.
+Pad 7 locks bank A on the active Rex Rune or Slipstream window.
 If the lock succeeds, a light sweeps across the bank A pads to the right and back once, and the window border turns red and black. If the window has no locked layout, all pads flash three times and the OSD shows the window class.
-While locked, pad 7 stays lit, and bank A pads and knobs 1-2 control Rex Rune. Each action focuses the locked window first. Press pad 7 again to unlock.
+Pad 7 stays lit until you unlock the window. Press pad 7 again to unlock.
+For Rex Rune, the lock changes the pads and knobs 1 and 2. For Slipstream, it changes pads 1 and 3 and all six knobs.
 If the locked window closes, the next locked action unlocks. Banks B and C do not change. Help (pad 4) shows the locked layout.
 The unlock sets the border back to the `general:col.active_border` and `general:col.inactive_border` values of that time. After a theme change, that window keeps the old border until it closes.
 
@@ -118,20 +119,21 @@ Until you turn a knob, help shows knob bank A.
 | 5 | LG TV volume and live level (CC14) | Microphone volume, with the volume OSD (CC20) |
 | 6 | Volume, window selection in the ring, or Spotify seek with pad 16 (CC15) | Volume (CC21) |
 
-### Knob bank C: Slipstream
+### Bank A: Slipstream
 
-Select C with KNOB BANK. Turn a knob in C. Press pad 4 in any pad bank for the layout.
+Select bank A for the pads and knobs. Focus the game and press A7. Press A4 for the layout.
+Hold A3 to dive downhill. Release it uphill. Press A1 to restore all six defaults.
 Turn a knob or press F1 to compare the live values with the values at course start.
-Each knob sends an absolute position. Press C1 to restore the values below.
+Each knob sends an absolute position.
 
 | Knob | Control | Default | MIDI |
 | --- | --- | --- | --- |
-| 1 (CC22) | Air resistance above 15 m/s | 1.17 | 25 |
-| 2 (CC23) | Gravity on the rail and in normal jumps | 13.23 m/s² | 80 |
-| 3 (CC24) | Gravity in jumps from gold ramps | 5.27 m/s² | 55 |
-| 4 (CC25) | Gravity multiplier while you hold Space | 4.225 | 86 |
-| 5 (CC26) | Speed boost on perfect contact | 2.34 m/s | 100 |
-| 6 (CC27) | Angle tolerance for perfect contact | 21.1° | 90 |
+| 1 (CC3) | Air resistance above 15 m/s | 1.17 | 25 |
+| 2 (CC9) | Gravity on the rail and in normal jumps | 13.23 m/s² | 80 |
+| 3 (CC12) | Gravity in jumps from gold ramps | 5.27 m/s² | 55 |
+| 4 (CC13) | Gravity multiplier while you hold Space | 4.225 | 86 |
+| 5 (CC14) | Speed boost on perfect contact | 2.34 m/s | 100 |
+| 6 (CC15) | Angle tolerance for perfect contact | 21.1° | 90 |
 
 The script writes all six positions to `$XDG_RUNTIME_DIR/akai-slipstream`. New courses use the same positions until logout.
 
@@ -203,7 +205,7 @@ It does not take mouse input or keyboard focus. There is no cancel action.
 | `akai-ring/shell.qml` | Quickshell overlay for the window ring. |
 | `docs/make-layout.py` | Writes `docs/layout.svg` (the three knob banks and the pads, like the MPD218 front panel). It fails when the pads differ from the pads that `bin/akai-focus` handles. |
 | `docs/make-images.sh` | Runs `make-layout.py`, then cuts the pictures of the panels for the overlay out of `docs/layout.svg` into `~/.config/akai-ring`. `install.sh` runs it. Run it after you change a pad, a knob, or a label. |
-| `akai-ring/help.qml` | The Quickshell overlay shows one pad bank and one knob bank. `bin/akai-focus` writes `off` or two digits to `$XDG_RUNTIME_DIR/akai-bank`. The first digit selects the pads and the second selects the knobs (1 = A, 2 = B, 3 = C, 4 = A while locked on Rex Rune). |
+| `akai-ring/help.qml` | The overlay reads `$XDG_RUNTIME_DIR/akai-bank`. The first digit selects pads and the second selects knobs. 1 = A, 2 = B, 3 = C, 4 = Rex Rune, 5 = Slipstream. `off` hides the overlay. |
 | `scripts/rex-terminal` | Opens the Rex Rune terminal for a window's directory (pad 13). |
 | `scripts/akai-rex` | Rex actions for the locked layout: session, tab move, float, and the next pane that waits for you. |
 | `scripts/keyboard-layout-next` | Switches the keyboard layout, Swedish and English (pad 2). |
@@ -236,8 +238,6 @@ Press PAD BANK to select a bank. The computer cannot select a bank.
 
 | Pad | Action |
 | --- | --- |
-| 1 (note 68) | Restore all six Slipstream defaults. |
-| 3 (note 70) | Start Slipstream gameplay. Hold the pad downhill to dive. Release it uphill. |
 | 4 (note 71) | Hold it to show help. Tap it to keep help open. Tap it again to close help. |
 
 ## Pad lights
@@ -268,7 +268,8 @@ The pad lights show state (`lights_sync` in `bin/akai-focus`). Pads that have no
 | Pad 1 (A and B) | Dictation is recording (you hold the pad) |
 | Pad 2 | The language is Swedish |
 | Pad 3 (A) | "Enter after dictation" is on |
-| Pad 3 (C) | You hold the pad to dive in Slipstream |
+| Pad 1 (A, Slipstream) | The reset pad is available. The light goes off when you press it. |
+| Pad 3 (A, Slipstream) | You hold the pad to dive. |
 | Pad 7 (A) | Bank A is locked on a window |
 | Pad 4 (A, B, C) | The light stays on until you press the pad. It comes on again when you release it. |
 | Pad 14, 15, 16 (A) | A browser, Discord or Spotify window is open |

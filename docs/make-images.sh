@@ -16,7 +16,8 @@ crop() {
 crop knobs-A 30 50 240 492;  crop knobs-B 282 50 240 492;  crop knobs-C 534 50 240 492
 crop pads-A 798 50 452 492;  crop pads-B 1274 50 452 492;  crop pads-C 1750 50 452 492
 crop knobs-R 2232 50 240 492; crop pads-R 2484 50 452 492 # bank A while locked on Rex Rune
+crop knobs-S 2966 50 240 492; crop pads-S 3218 50 452 492
 # Delete obsolete pictures.
 for f in "$dir"/*.svg; do
-  case $(basename "$f") in pads-[ABCR].svg|knobs-[ABCR].svg) ;; *) rm -f "$f" ;; esac
+  case $(basename "$f") in pads-[ABCRS].svg|knobs-[ABCRS].svg) ;; *) rm -f "$f" ;; esac
 done

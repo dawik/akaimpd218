@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The MPD218 uses pad banks A (notes 36-51), B (52-67) and C (68-83).
-# Bank A uses CC 3, 9, 12, 13, 14 and 15. Pad A7 locks bank A on a Rex Rune window (lock_pad, lock_knob). Bank B uses CC 16-21. Bank C uses CC 22-27 for Slipstream.
+# A7 locks bank A on Rex Rune or Slipstream. Bank B uses CC 16-21. Bank C uses CC 22-27.
 # Pad lights follow state (lights_sync).
 STEP=2 # knob clicks per move (a smaller number gives more moves per turn, so the knob stop is reached less often)
 declare -A last acc
@@ -108,10 +108,10 @@ help_start() {
   quickshell -n -p ~/.config/akai-ring/help.qml >/dev/null 2>&1 &
   help_pid=$!
 }
-# While locked, help shows the Rex pictures (digit 4) in place of bank A.
 help_update() {
   local p=$pad_bank k=$knob_bank
-  [[ -n $lock ]] && { (( p == 1 )) && p=4; (( k == 1 )) && k=4; }
+  (( p == 1 )) && p=$layout
+  (( k == 1 )) && k=$layout
   echo "$p$k" > "$help_file"
 }
 help_press() {
@@ -132,17 +132,26 @@ help_release() {
 #   pad 10 playing.
 # lights_sync sets all of them.
 rt=${XDG_RUNTIME_DIR:-/tmp}
-stateless=" 39 40 41 43 44 46 47 48 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 71 "
+stateless=" 39 40 41 43 44 46 47 48 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 71 "
 lights_sync() {
   local port clients on=$stateless msg= n
   [[ -e $rt/akai-anim ]] && return # lock_anim owns the lights
   port=$(amidi -l | awk '/MPD218/ {print $2; exit}')
   [[ -n $port ]] || return
-  [[ -e $rt/akai-dictating ]] && on+="36 52 "
-  [[ -e $rt/akai-lock ]] && on+="42 "
-  [[ -e $rt/akai-slipstream-dive ]] && on+="70 "
+  local address mode
+  if [[ -s $rt/akai-lock ]]; then
+    read -r address mode < "$rt/akai-lock"
+    on+="42 "
+  fi
+  [[ -e $rt/akai-dictating ]] && on+="52 "
+  if [[ $mode == 5 ]]; then
+    on+="36 "
+    [[ -e $game_file-dive ]] && on+="38 "
+  else
+    [[ -e $rt/akai-dictating ]] && on+="36 "
+    klim-dictate status | jq -e .enter >/dev/null && on+="38 "
+  fi
   [[ $(cat "$rt/keyboard-layout-index" 2>/dev/null) == 1 ]] && on+="37 "
-  klim-dictate status | jq -e .enter >/dev/null && on+="38 "
   clients=$(hyprctl clients -j | jq -r '[.[].class] | join(" ")')
   [[ $clients == *chromium* ]] && on+="49 "
   [[ $clients == *discord* ]] && on+="50 "
@@ -328,9 +337,8 @@ tap2() {
   taps[$1]=$now; return 1
 }
 
-# Pad 7 locks the MPD218 on the focused window. While locked, bank A pads and knobs 1-2 control that window
-# (only Rex Rune has a locked layout). Pad 7 again unlocks. $lock is the window address; $rt/akai-lock is for the lights.
-lock=
+# The help overlay uses 1 for the desktop, 4 for Rex Rune and 5 for Slipstream.
+lock= layout=1
 # lock_anim <ok|denied>: ok sweeps a column of bank A pads left and back once (Knight Rider), denied flashes all pads 3 times.
 lock_anim() {
   (
@@ -367,22 +375,27 @@ lock_border() {
   done
 }
 lock_on() {
-  local addr class
-  read -r addr class < <(hyprctl activewindow -j | jq -r '"\(.address // "") \(.class // "")"')
-  if [[ $class != dev.shuv.rex-rune ]]; then
+  local addr class title name
+  read -r addr class title < <(hyprctl activewindow -j | jq -r '[.address, .class, .title] | @tsv')
+  if [[ $class == dev.shuv.rex-rune ]]; then
+    layout=4 name="Rex Rune"
+  elif [[ $class == Godot && $title == Test2 || $class == Test2 ]]; then
+    layout=5 name=Slipstream
+  else
     lock_anim denied
     omarchy-osd -i "󰌾" -m "No locked layout for ${class:-this window}" &
     return
   fi
   lock_anim ok
-  lock=$addr; echo "$lock" > "$rt/akai-lock"
+  lock=$addr; echo "$lock $layout" > "$rt/akai-lock"
   lock_border "$lock" on
-  omarchy-osd -i "󰌾" -m "Locked on Rex Rune" &
+  omarchy-osd -i "󰌾" -m "Locked on $name" &
   (( help_shown )) && help_update
 }
 lock_off() {
+  rm -f "$game_file-dive" "$rt/akai-lock"
   lock_border "$lock" off
-  lock=; rm -f "$rt/akai-lock"
+  lock= layout=1
   omarchy-osd -i "󰌿" -m "Unlocked" &
   (( help_shown )) && help_update
 }
@@ -391,8 +404,15 @@ lock_focus() {
   hyprctl clients -j | jq -e --arg a "$lock" 'any(.[]; .address == $a)' >/dev/null || { lock_off; return 1; }
   hyprctl dispatch "hl.dsp.focus({ window = \"address:$lock\" })" >/dev/null
 }
-# lock_pad <note>: the Rex action of a bank A pad. Fails for pads that keep their usual action.
 lock_pad() {
+  if (( layout == 5 )); then
+    case $1 in
+      36) reset_down=1; lock_focus && { knobs=("${defaults[@]}"); save_knobs; pad_set 36 off; } ;;
+      38) lock_focus && { : > "$game_file-dive"; pad_set 38 on; } ;;
+      *) return 1 ;;
+    esac
+    return 0
+  fi
   local keys=() cmd=
   case $1 in
     38) keys=(-M ctrl -M shift -k b -m shift -m ctrl) ;; # pad 3: sidebar
@@ -431,7 +451,17 @@ mod=0
 rm -f "$rt/akai-lock" "$rt/akai-anim"
 help_start
 lights_poll &
-trap '[[ -s $rt/akai-lock ]] && lock_border "$(<"$rt/akai-lock")" off; rm -f "$game_file-dive" "$rt/akai-lock" "$rt/akai-anim"; kill $! 2>/dev/null; pkill -f akai-ring/help.qml' EXIT
+clear_lock() {
+  local addr mode
+  rm -f "$game_file-dive"
+  if [[ -s $rt/akai-lock ]]; then
+    read -r addr mode < "$rt/akai-lock"
+    lock_border "$addr" off
+    rm -f "$rt/akai-lock"
+  fi
+}
+trap 'clear_lock; rm -f "$rt/akai-anim"; kill $! 2>/dev/null; pkill -f akai-ring/help.qml' EXIT
+declare -A game_knob=([3]=0 [9]=1 [12]=2 [13]=3 [14]=4 [15]=5)
 while true; do
   rm -f "$game_file-dive"
   lights_sync
@@ -491,14 +521,17 @@ while true; do
         65) agent_send "show the git diff and summarize it" & ;;
         66) tap2 66 && { agent_send "commit the changes" & } ;; # double tap
         67) tap2 67 && { agent_send "push the commits" & } ;;
-        68) knobs=("${defaults[@]}"); save_knobs ;;
-        70) : > "$game_file-dive"; pad_set 70 on ;;
       esac
       continue
     fi
     if [[ $ev == Note && ( $kind == off || ( $kind == on && $val == 0 ) ) ]]; then
+      if [[ ${cc%,} == 36 && $reset_down == 1 ]]; then
+        reset_down=0
+        (( layout == 5 )) && pad_set 36 on
+        continue
+      fi
       case ${cc%,} in
-        70) rm -f "$game_file-dive"; pad_set 70 off; continue ;;
+        38) if [[ -e $game_file-dive ]]; then rm -f "$game_file-dive"; pad_set 38 off; continue; fi ;;
         36|52) rm -f "$rt/akai-dictating"; pad_set "${cc%,}" off; dictation_stop & ;;
         41) mod=0; acc[9]=0 ;;
         51) if [[ $spotify_pad == tap ]]; then omarchy-launch-or-focus spotify >/dev/null 2>&1 & fi
@@ -521,12 +554,18 @@ while true; do
       knob_bank=$bank
       if (( help_shown )); then help_update; fi
     fi
-    if (( bank == 3 )); then
-      knobs[cc-22]=$val
+    (( bank == 3 )) && continue
+    prev=${last[$cc]:-$val}; last[$cc]=$val
+    if (( layout == 5 && bank == 1 )) && ! { [[ $cc == 15 ]] && { ring_alive || [[ -n $spotify_pad ]]; }; }; then
+      if [[ $game_focus_at != "$SECONDS" ]]; then
+        lock_focus || continue
+        game_focus_at=$SECONDS
+      fi
+      acc[$cc]=0
+      knobs[${game_knob[$cc]}]=$val
       save_knobs
       continue
     fi
-    prev=${last[$cc]:-$val}; last[$cc]=$val
     if [[ $cc == 15 && -n $spotify_pad ]]; then
       spotify_pad=seek
       (( val != prev )) && spotify_seek "$(( val - prev ))"
@@ -578,6 +617,6 @@ while true; do
       19) omarchy-shell media "$([[ $s -gt 0 ]] && echo next || echo previous)" >/dev/null 2>&1 & ;; # bank B knob 4
     esac
   done
-  rm -f "$game_file-dive"
+  clear_lock
   sleep 2 # device unplugged: retry
 done
