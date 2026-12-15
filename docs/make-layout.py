@@ -34,9 +34,9 @@ PADS["G"][2][2] = ("UNLOCK", "rex")
 PADS["G"][3][2] = ("BUG REPORT|DEV", "sys")
 PADS["G"][3][3] = ("HELP", "sys")
 # Bank A while locked on The Last Foundry (Rush2). The game reads these pads. Not checked against the script.
-PADS["F"] = [[("PREV|TARGET", "game"), ("NEXT|TARGET", "game"), ("RESET|GROUP", "game"), ("SAVE|BALANCE", "game")],
-             [("ECONOMY", "game"), ("WAVES", "game"), ("ABILITIES", "game"), ("GLOBAL", "game")],
-             [("TOWERS", "game"), ("ENEMIES", "game"), ("UNLOCK", "rex"), ("BARRACKS", "game")],
+PADS["F"] = [[("PREV|TARGET", "game"), ("NEXT|TARGET", "game"), ("RESET|CATEGORY", "game"), ("SAVE|BALANCE", "game")],
+             [None] * 4,
+             [("NEXT|VALUES", "game"), ("HOLD:|FINE", "game"), ("UNLOCK", "rex"), ("SHOW / HIDE|CONSOLE", "game")],
              [("SLOW|MOTION", "game"), ("REPLAY WAVE|HOLD: RESTART", "game"), ("BUG REPORT|DEV", "sys"), ("HELP", "sys")]]
 press = open("bin/akai-focus").read().split("$kind == on", 1)[1].split("esac", 1)[0]
 handled = {int(n) for arm in re.findall(r"^\s+([0-9|]+)\)", press, re.M) for n in arm.split("|")}
@@ -49,7 +49,7 @@ KNOBS = {
     "B": {1: "Brightness", 2: "Night light", 3: "Theme|prev/next", 4: "Prev / next|track", 5: "Mic volume", 6: "Volume"},
     "C": {},
     "G": {6: "Game volume"},
-    "F": {1: "Value 1|of the group", 2: "Value 2|of the group", 3: "Value 3|of the group", 4: "Value 4|of the group", 5: "Value 5|of the group", 6: "Target|other groups:|volume"},
+    "F": {1: "Category", 2: "Target", 3: "Game speed|0-200%", 4: "Value 1|A5: next set", 5: "Value 2|A5: next set", 6: "Value 3|A5: next set"},
     "S": {1: "Air resistance|above 15 m/s", 2: "Gravity|normal jumps", 3: "Gravity|gold ramps", 4: "Dive strength|Space", 5: "Speed boost|perfect contact", 6: "Angle tolerance|perfect contact"},
     "R": {1: "Rex session|all hosts|MOD: move tab", 2: "Rex tab|MOD: move tab", 3: "Workspace|active screen", 4: "Opacity|focused window", 5: "TV volume|Live level", 6: "Volume|Spotify: seek"},
 }

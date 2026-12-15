@@ -134,18 +134,22 @@ The other bank A controls have no default action. Banks B and C keep their deskt
 ### Bank A: The Last Foundry
 
 The Last Foundry (the `Rush2` window) uses the template game controls. A4 shows its own layout.
-In `make dev`, the pads select the balance group and the target. Knobs 1-5 change the values of the selected group. The game console shows the names.
+In `make run` or `make dev`, the knobs select the category and the target and change the values. The game console shows the names. The game documents all controls in `docs/akai.md`.
 
 | Control | Action |
 | --- | --- |
+| Knob 1 | Select the category. |
+| Knob 2 | Select the target in the category. |
+| Knob 3 | Set the game speed, from 0% to 200%. |
+| Knobs 4-6 | Change three values of the target. |
 | Pad 1 | Turn slow motion (10% speed) on or off. |
 | Pad 2 | Replay the wave. Hold it to restart the battle. |
-| Pads 5, 6, 8-12 | Select towers, enemies, barracks, economy, waves, abilities or global values. Tap again for the next page. |
+| Pad 5 | Show the next three values. |
+| Pad 6 | Hold for small steps. |
+| Pad 8 | Show or hide the console. |
 | Pads 13 and 14 | Select the previous or next target. |
-| Pad 15 | Reset the group. |
+| Pad 15 | Reset the category. |
 | Pad 16 | Save the balance. |
-| Knobs 1-5 | Change the values of the group. Hold the group pad for small steps. |
-| Knob 6 | Select the target in Towers, Enemies and Abilities. In the other groups, set the game volume. |
 
 ### Bank A: Slipstream
 
@@ -299,7 +303,7 @@ The pad lights show state (`lights_sync` in `bin/akai-focus`). Pads that have no
 | Pad 3 (A) | "Enter after dictation" is on |
 | Pad 1 (A, Slipstream) | The reset pad is available. The light goes off when you press it. |
 | Pad 3 (A, Slipstream) | You hold the pad to dive. |
-| Pads 1-16 (A, The Last Foundry) | The lock is on. Each pad goes dark while you hold it. |
+| Pads 1-8 and 13-16 (A, The Last Foundry) | The lock is on. Each pad goes dark while you hold it. Pads 9-12 have no action and stay dark. |
 | Pads 3, 4 and 7 (A, template game) | The report, help and unlock pads have lights. The other bank A pads stay dark. |
 | Pad 7 (A) | Bank A is locked on a window |
 | Pad 4 (A, B, C) | The light stays on until you press the pad. It comes on again when you release it. |
