@@ -110,8 +110,8 @@ help_start() {
 }
 help_update() {
   local p=$pad_bank k=$knob_bank
-  (( p == 1 )) && p=$layout
-  (( k == 1 )) && k=$layout
+  (( p == 1 )) && p=${page:-$layout}
+  (( k == 1 )) && k=${page:-$layout}
   echo "$p$k" > "$help_file"
 }
 help_press() {
@@ -345,7 +345,8 @@ tap2() {
 }
 
 # The help overlay uses 1 for the desktop, 4 for Rex Rune, 5 for Slipstream and 6 for template games.
-lock= layout=1
+# page selects a game's own help page (7 = The Last Foundry). Empty = the page of the layout.
+lock= layout=1 page=
 # lock_anim <ok|denied>: ok sweeps a column of bank A pads left and back once (Knight Rider), denied flashes all pads 3 times.
 lock_anim() {
   (
@@ -403,7 +404,8 @@ lock_on() {
   elif [[ $class == Godot && $title == Test2 || $class == Test2 ]]; then
     layout=5 name=Slipstream
   elif [[ $class == Godot || $class == "$name" ]] && game_endpoint; then
-    layout=6
+    layout=6 page=
+    [[ $name == Rush2 ]] && page=7 name="The Last Foundry"
   else
     lock_anim denied
     omarchy-osd -i "󰌾" -m "No locked layout for ${class:-this window}" &
@@ -418,7 +420,7 @@ lock_on() {
 lock_off() {
   rm -f "$game_file-dive" "$rt/akai-lock"
   lock_border "$lock" off
-  lock= layout=1
+  lock= layout=1 page=
   omarchy-osd -i "󰌿" -m "Unlocked" &
   (( help_shown )) && help_update
 }

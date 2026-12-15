@@ -18,7 +18,8 @@ crop pads-A 798 50 452 492;  crop pads-B 1274 50 452 492;  crop pads-C 1750 50 4
 crop knobs-R 2232 50 240 492; crop pads-R 2484 50 452 492 # bank A while locked on Rex Rune
 crop knobs-S 2966 50 240 492; crop pads-S 3218 50 452 492
 crop knobs-G 3700 50 240 492; crop pads-G 3952 50 452 492
+crop knobs-F 4434 50 240 492; crop pads-F 4686 50 452 492 # bank A while locked on The Last Foundry
 # Delete obsolete pictures.
 for f in "$dir"/*.svg; do
-  case $(basename "$f") in pads-[ABCRSG].svg|knobs-[ABCRSG].svg) ;; *) rm -f "$f" ;; esac
+    case $(basename "$f") in pads-[ABCRSGF].svg|knobs-[ABCRSGF].svg) ;; *) rm -f "$f" ;; esac
 done

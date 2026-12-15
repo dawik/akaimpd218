@@ -131,6 +131,21 @@ The other bank A controls have no default action. Banks B and C keep their deskt
 | Pad 7 | Release the lock. |
 | Knob 6 | Set the master volume for this game, from 0 to 100%. |
 
+### Bank A: The Last Foundry
+
+The Last Foundry (the `Rush2` window) uses the template game controls. A4 shows its own layout.
+In `make dev`, the pads select the balance group and the target. Knobs 1-5 change the values of the selected group. The game console shows the names.
+
+| Control | Action |
+| --- | --- |
+| Pad 1 | Pause or resume the battle. |
+| Pad 2 | Replay the wave. Hold it to restart the battle. |
+| Pads 5, 6, 8-12 | Select towers, enemies, barracks, economy, waves, abilities or global values. Tap again for the next page. |
+| Pads 13 and 14 | Select the previous or next target. |
+| Pad 15 | Reset the group. |
+| Pad 16 | Save the balance. |
+| Knobs 1-5 | Change the values of the group. Hold the group pad for small steps. |
+
 ### Bank A: Slipstream
 
 Select bank A for the pads and knobs. Focus the game and press A7. Press A4 for the layout.
@@ -218,7 +233,7 @@ It does not take mouse input or keyboard focus. There is no cancel action.
 | `akai-ring/shell.qml` | Quickshell overlay for the window ring. |
 | `docs/make-layout.py` | Writes `docs/layout.svg` (the three knob banks and the pads, like the MPD218 front panel). It fails when the pads differ from the pads that `bin/akai-focus` handles. |
 | `docs/make-images.sh` | Runs `make-layout.py`, then cuts the pictures of the panels for the overlay out of `docs/layout.svg` into `~/.config/akai-ring`. `install.sh` runs it. Run it after you change a pad, a knob, or a label. |
-| `akai-ring/help.qml` | The overlay reads `$XDG_RUNTIME_DIR/akai-bank`. The first digit selects pads and the second selects knobs. 1 = A, 2 = B, 3 = C, 4 = Rex Rune, 5 = Slipstream, 6 = template game. `off` hides the overlay. |
+| `akai-ring/help.qml` | The overlay reads `$XDG_RUNTIME_DIR/akai-bank`. The first digit selects pads and the second selects knobs. 1 = A, 2 = B, 3 = C, 4 = Rex Rune, 5 = Slipstream, 6 = template game, 7 = The Last Foundry. `off` hides the overlay. |
 | `scripts/rex-terminal` | Opens the Rex Rune terminal for a window's directory (pad 13). |
 | `scripts/akai-rex` | Rex actions for the locked layout: session, tab move, float, and the next pane that waits for you. |
 | `scripts/keyboard-layout-next` | Switches the keyboard layout, Swedish and English (pad 2). |

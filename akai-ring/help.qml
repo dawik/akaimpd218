@@ -5,8 +5,8 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 
 ShellRoot {
-  // The digits select the pads and knobs. Layouts 4 to 6 use bank A.
-  readonly property string layouts: "ABCRSG"
+  // The digits select the pads and knobs. Layouts 4 to 7 use bank A.
+  readonly property string layouts: "ABCRSGF"
   id: root
   FileView {
     id: bankFile

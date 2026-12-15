@@ -7,8 +7,8 @@ import re
 import sys
 from html import escape
 
-COLORS = dict(voice="#e5484d", win="#3e63dd", app="#30a46c", media="#f5a524", sys="#8e4ec6", agent="#12a594", rex="#e5732e", off="#222")
-NAMES = dict(voice="Voice", win="Windows", app="Apps", media="Media and audio", sys="System", agent="Agent", rex="Rex (locked)", off="Not used")
+COLORS = dict(voice="#e5484d", win="#3e63dd", app="#30a46c", media="#f5a524", sys="#8e4ec6", agent="#12a594", rex="#e5732e", game="#1f8a9e", off="#222")
+NAMES = dict(voice="Voice", win="Windows", app="Apps", media="Media and audio", sys="System", agent="Agent", rex="Rex (locked)", game="Game (locked)", off="Not used")
 
 # Pads from the top row (pads 13-16) to the bottom row (pads 1-4); None = not used.
 PADS = {"A": [[("TERM", "app"), ("BROWSER", "app"), ("DISCORD / IRSSI|MOD: irssi", "app"), ("SPOTIFY", "app")],
@@ -33,6 +33,11 @@ PADS["G"] = [[None] * 4 for _ in range(4)]
 PADS["G"][2][2] = ("UNLOCK", "rex")
 PADS["G"][3][2] = ("BUG REPORT|DEV", "sys")
 PADS["G"][3][3] = ("HELP", "sys")
+# Bank A while locked on The Last Foundry (Rush2). The game reads these pads. Not checked against the script.
+PADS["F"] = [[("PREV|TARGET", "game"), ("NEXT|TARGET", "game"), ("RESET|GROUP", "game"), ("SAVE|BALANCE", "game")],
+             [("ECONOMY", "game"), ("WAVES", "game"), ("ABILITIES", "game"), ("GLOBAL", "game")],
+             [("TOWERS", "game"), ("ENEMIES", "game"), ("UNLOCK", "rex"), ("BARRACKS", "game")],
+             [("PAUSE", "game"), ("REPLAY WAVE|HOLD: RESTART", "game"), ("BUG REPORT|DEV", "sys"), ("HELP", "sys")]]
 press = open("bin/akai-focus").read().split("$kind == on", 1)[1].split("esac", 1)[0]
 handled = {int(n) for arm in re.findall(r"^\s+([0-9|]+)\)", press, re.M) for n in arm.split("|")}
 shown = {first + (3 - r) * 4 + c for bank, first in (("A", 36), ("B", 52), ("C", 68)) for r, row in enumerate(PADS[bank]) for c, p in enumerate(row) if p}
@@ -44,15 +49,16 @@ KNOBS = {
     "B": {1: "Brightness", 2: "Night light", 3: "Theme|prev/next", 4: "Prev / next|track", 5: "Mic volume", 6: "Volume"},
     "C": {},
     "G": {6: "Game volume"},
+    "F": {1: "Value 1|of the group", 2: "Value 2|of the group", 3: "Value 3|of the group", 4: "Value 4|of the group", 5: "Value 5|of the group", 6: "Game volume"},
     "S": {1: "Air resistance|above 15 m/s", 2: "Gravity|normal jumps", 3: "Gravity|gold ramps", 4: "Dive strength|Space", 5: "Speed boost|perfect contact", 6: "Angle tolerance|perfect contact"},
     "R": {1: "Rex session|all hosts|MOD: move tab", 2: "Rex tab|MOD: move tab", 3: "Workspace|active screen", 4: "Opacity|focused window", 5: "TV volume|Live level", 6: "Volume|Spotify: seek"},
 }
-TITLES = dict(A="BANK A", B="BANK B", C="BANK C", R="A: LOCKED REX", S="A: SLIPSTREAM", G="A: GAME")
+TITLES = dict(A="BANK A", B="BANK B", C="BANK C", R="A: LOCKED REX", S="A: SLIPSTREAM", G="A: GAME", F="A: LAST FOUNDRY")
 
 TOP, SIZE = 90, 452  # first row y, panel size
-KNOBS_X = {"A": 30, "B": 282, "C": 534, "R": 2232, "S": 2966, "G": 3700}
-PADS_X = {"A": 798, "B": 1274, "C": 1750, "R": 2484, "S": 3218, "G": 3952}
-W, H = PADS_X["G"] + SIZE + 30, TOP + SIZE + 110
+KNOBS_X = {"A": 30, "B": 282, "C": 534, "R": 2232, "S": 2966, "G": 3700, "F": 4434}
+PADS_X = {"A": 798, "B": 1274, "C": 1750, "R": 2484, "S": 3218, "G": 3952, "F": 4686}
+W, H = PADS_X["F"] + SIZE + 30, TOP + SIZE + 110
 out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="sans-serif">',
        f'<rect width="{W}" height="{H}" fill="#161616"/>']
 
@@ -63,7 +69,7 @@ def text(x, y, s, size=12, fill="#fff", anchor="middle", weight="bold"):
 
 text(30, 40, "Akai MPD218 layout", 26, "#eee", "start")
 for bank, kx in KNOBS_X.items():
-    text(kx + 120, TOP - 12, f"KNOB {TITLES[bank]}", 15 if bank in ("R", "S") else 22)
+    text(kx + 120, TOP - 12, f"KNOB {TITLES[bank]}", 15 if bank in ("R", "S", "F") else 22)
     out.append(f'<rect x="{kx}" y="{TOP}" width="240" height="{SIZE}" rx="14" fill="#0c0c0c"/>')
     for n in range(1, 7):  # knob n: column (n-1)%2, row (n-1)//2 counted from the top
         cx = kx + 66 + (n - 1) % 2 * 108
