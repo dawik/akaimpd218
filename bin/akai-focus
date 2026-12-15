@@ -138,9 +138,9 @@ lights_sync() {
   [[ -e $rt/akai-anim ]] && return # lock_anim owns the lights
   port=$(amidi -l | awk '/MPD218/ {print $2; exit}')
   [[ -n $port ]] || return
-  local address mode
+  local address mode lock_page
   if [[ -s $rt/akai-lock ]]; then
-    read -r address mode < "$rt/akai-lock"
+    read -r address mode lock_page < "$rt/akai-lock"
     on+="42 "
   fi
   [[ -e $rt/akai-dictating ]] && on+="52 "
@@ -161,6 +161,8 @@ lights_sync() {
     grep -q Playing && on+="45 "
   for n in {36..68} 70 71; do
     if [[ $mode == 6 && $n -le 51 ]]; then
+      # The Last Foundry uses all 16 pads, so all are lit. Other games light only report, help and unlock.
+      if [[ $lock_page == 7 ]]; then msg+=$(printf '99 %02X 7F ' "$n"); continue; fi
       case $n in
         38|39|42) msg+=$(printf '99 %02X 7F ' "$n") ;;
         *) msg+=$(printf '89 %02X 00 ' "$n") ;;
@@ -412,7 +414,7 @@ lock_on() {
     return
   fi
   lock_anim ok
-  lock=$addr; echo "$lock $layout" > "$rt/akai-lock"
+  lock=$addr; echo "$lock $layout $page" > "$rt/akai-lock"
   lock_border "$lock" on
   omarchy-osd -i "󰌾" -m "Locked on $name" &
   (( help_shown )) && help_update
@@ -435,7 +437,7 @@ lock_pad() {
     game_down[$1]=1
     if lock_focus; then
       game_send pad "$(($1 - 35))" 1
-      (( $1 == 38 )) && pad_set 38 off
+      (( $1 == 38 || page == 7 )) && pad_set "$1" off # dark while pressed
     fi
     return 0
   fi
@@ -565,7 +567,7 @@ while true; do
         unset 'game_down[$n]'
         if (( layout == 6 )); then
           game_send pad "$((n - 35))" 0
-          (( n == 38 )) && pad_set 38 on
+          (( n == 38 || page == 7 )) && pad_set "$n" on
         fi
         continue
       fi

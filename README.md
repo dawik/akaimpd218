@@ -298,6 +298,7 @@ The pad lights show state (`lights_sync` in `bin/akai-focus`). Pads that have no
 | Pad 3 (A) | "Enter after dictation" is on |
 | Pad 1 (A, Slipstream) | The reset pad is available. The light goes off when you press it. |
 | Pad 3 (A, Slipstream) | You hold the pad to dive. |
+| Pads 1-16 (A, The Last Foundry) | The lock is on. Each pad goes dark while you hold it. |
 | Pads 3, 4 and 7 (A, template game) | The report, help and unlock pads have lights. The other bank A pads stay dark. |
 | Pad 7 (A) | Bank A is locked on a window |
 | Pad 4 (A, B, C) | The light stays on until you press the pad. It comes on again when you release it. |
