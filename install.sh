@@ -22,6 +22,10 @@ fi
 line="o.launch_on_start(\"$HOME/.local/bin/superwhisper-follow-layout\")"
 grep -qF "$line" "$autostart" || echo "$line" >> "$autostart"
 
-systemctl --user try-restart akai-focus.service
+# A router from the old Hyprland startup command also reads the pads, so each pad acts two times.
+systemctl --user stop akai-focus.service
+pkill -f "^bash $HOME/.local/bin/akai-focus" || true
+pkill -x aseqdump || true
+systemctl --user start akai-focus.service
 echo "At the next login, systemd will start the Akai service."
 echo "To see the KLIM toggle in the bar, add the plugin davve.klim-dictate to ~/.config/omarchy/shell.json."
