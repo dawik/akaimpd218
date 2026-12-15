@@ -138,13 +138,14 @@ In `make dev`, the pads select the balance group and the target. Knobs 1-5 chang
 
 | Control | Action |
 | --- | --- |
-| Pad 1 | Pause or resume the battle. |
+| Pad 1 | Turn slow motion (10% speed) on or off. |
 | Pad 2 | Replay the wave. Hold it to restart the battle. |
 | Pads 5, 6, 8-12 | Select towers, enemies, barracks, economy, waves, abilities or global values. Tap again for the next page. |
 | Pads 13 and 14 | Select the previous or next target. |
 | Pad 15 | Reset the group. |
 | Pad 16 | Save the balance. |
 | Knobs 1-5 | Change the values of the group. Hold the group pad for small steps. |
+| Knob 6 | Select the target in Towers, Enemies and Abilities. In the other groups, set the game volume. |
 
 ### Bank A: Slipstream
 

@@ -37,7 +37,7 @@ PADS["G"][3][3] = ("HELP", "sys")
 PADS["F"] = [[("PREV|TARGET", "game"), ("NEXT|TARGET", "game"), ("RESET|GROUP", "game"), ("SAVE|BALANCE", "game")],
              [("ECONOMY", "game"), ("WAVES", "game"), ("ABILITIES", "game"), ("GLOBAL", "game")],
              [("TOWERS", "game"), ("ENEMIES", "game"), ("UNLOCK", "rex"), ("BARRACKS", "game")],
-             [("PAUSE", "game"), ("REPLAY WAVE|HOLD: RESTART", "game"), ("BUG REPORT|DEV", "sys"), ("HELP", "sys")]]
+             [("SLOW|MOTION", "game"), ("REPLAY WAVE|HOLD: RESTART", "game"), ("BUG REPORT|DEV", "sys"), ("HELP", "sys")]]
 press = open("bin/akai-focus").read().split("$kind == on", 1)[1].split("esac", 1)[0]
 handled = {int(n) for arm in re.findall(r"^\s+([0-9|]+)\)", press, re.M) for n in arm.split("|")}
 shown = {first + (3 - r) * 4 + c for bank, first in (("A", 36), ("B", 52), ("C", 68)) for r, row in enumerate(PADS[bank]) for c, p in enumerate(row) if p}
@@ -49,7 +49,7 @@ KNOBS = {
     "B": {1: "Brightness", 2: "Night light", 3: "Theme|prev/next", 4: "Prev / next|track", 5: "Mic volume", 6: "Volume"},
     "C": {},
     "G": {6: "Game volume"},
-    "F": {1: "Value 1|of the group", 2: "Value 2|of the group", 3: "Value 3|of the group", 4: "Value 4|of the group", 5: "Value 5|of the group", 6: "Game volume"},
+    "F": {1: "Value 1|of the group", 2: "Value 2|of the group", 3: "Value 3|of the group", 4: "Value 4|of the group", 5: "Value 5|of the group", 6: "Target|other groups:|volume"},
     "S": {1: "Air resistance|above 15 m/s", 2: "Gravity|normal jumps", 3: "Gravity|gold ramps", 4: "Dive strength|Space", 5: "Speed boost|perfect contact", 6: "Angle tolerance|perfect contact"},
     "R": {1: "Rex session|all hosts|MOD: move tab", 2: "Rex tab|MOD: move tab", 3: "Workspace|active screen", 4: "Opacity|focused window", 5: "TV volume|Live level", 6: "Volume|Spotify: seek"},
 }
