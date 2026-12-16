@@ -2,7 +2,12 @@
 """Write docs/layout.svg with the knobs on the left and the pads on the right.
 Run it from the repository root: python3 docs/make-layout.py
 docs/make-images.sh cuts the single panels out of the picture with the fixed positions below (TOP, KNOBS_X, PADS_X, SIZE).
-It fails when the pads below differ from the pads that bin/akai-focus handles."""
+It fails when the pads below differ from the pads that bin/akai-focus handles.
+
+A locked Godot game writes its own layout (<endpoint>.layout, autoload/akai.gd in the template):
+  make-layout.py --game LAYOUT DIR  writes DIR/knobs-G.svg and DIR/pads-G.svg for the help overlay.
+  A missing or bad LAYOUT gives the router pads only."""
+import json
 import re
 import sys
 from html import escape
@@ -29,73 +34,92 @@ PADS["S"] = [row.copy() for row in PADS["A"]]
 PADS["S"][2][2] = ("UNLOCK", "rex")
 PADS["S"][3][0] = ("RESET ALL", "sys")
 PADS["S"][3][2] = ("HOLD TO|DIVE", "sys")
-# Bank A while locked on a template game: the tuning console (autoload/tuning.gd in the template). Not checked against the script.
-PADS["G"] = [[("PREV|ENTITY", "game"), ("NEXT|ENTITY", "game"), ("RESET|CATEGORY", "game"), ("SAVE|VALUES", "game")],
-             [None] * 4,
-             [("NEXT|VALUES", "game"), ("HOLD:|FINE", "game"), ("UNLOCK", "rex"), ("SHOW / HIDE|CONSOLE", "game")],
-             [("SLOW|MOTION", "game"), None, ("BUG REPORT|DEV", "sys"), ("HELP", "sys")]]
-# Bank A while locked on The Last Foundry (Rush2). The game reads these pads. Not checked against the script.
-PADS["F"] = [[("PREV|TARGET", "game"), ("NEXT|TARGET", "game"), ("RESET|CATEGORY", "game"), ("SAVE|BALANCE", "game")],
-             [None] * 4,
-             [("NEXT|VALUES", "game"), ("HOLD:|FINE", "game"), ("UNLOCK", "rex"), ("SHOW / HIDE|CONSOLE", "game")],
-             [("SLOW|MOTION", "game"), ("REPLAY WAVE|HOLD: RESTART", "game"), ("BUG REPORT|DEV", "sys"), ("HELP", "sys")]]
-press = open("bin/akai-focus").read().split("$kind == on", 1)[1].split("esac", 1)[0]
-handled = {int(n) for arm in re.findall(r"^\s+([0-9|]+)\)", press, re.M) for n in arm.split("|")}
-shown = {first + (3 - r) * 4 + c for bank, first in (("A", 36), ("B", 52), ("C", 68)) for r, row in enumerate(PADS[bank]) for c, p in enumerate(row) if p}
-if handled != shown:
-    sys.exit(f"bin/akai-focus and PADS differ. Only in akai-focus: {sorted(handled - shown)}. Only in PADS: {sorted(shown - handled)}.")
 # Knobs by the number printed on the MPD218: 1 and 2 are at the top, 5 and 6 at the bottom.
 KNOBS = {
     "A": {1: "Focus window|prev/next", 2: "Move window|MOD: next screen", 3: "Workspace|active screen", 4: "Opacity|focused window", 5: "TV volume|Live level", 6: "Volume|ring: pick|Spotify: seek"},
     "B": {1: "Brightness", 2: "Night light", 3: "Theme|prev/next", 4: "Prev / next|track", 5: "Mic volume", 6: "Volume"},
     "C": {},
-    "G": {1: "Category", 2: "Entity", 3: "Game speed|0-200%", 4: "Value 1|A5: next set", 5: "Value 2|A5: next set", 6: "Value 3|no console:|game volume"},
-    "F": {1: "Category", 2: "Target", 3: "Game speed|0-200%", 4: "Value 1|A5: next set", 5: "Value 2|A5: next set", 6: "Value 3|A5: next set"},
     "S": {1: "Air resistance|above 15 m/s", 2: "Gravity|normal jumps", 3: "Gravity|gold ramps", 4: "Dive strength|Space", 5: "Speed boost|perfect contact", 6: "Angle tolerance|perfect contact"},
     "R": {1: "Rex session|all hosts|MOD: move tab", 2: "Rex tab|MOD: move tab", 3: "Workspace|active screen", 4: "Opacity|focused window", 5: "TV volume|Live level", 6: "Volume|Spotify: seek"},
 }
-TITLES = dict(A="BANK A", B="BANK B", C="BANK C", R="A: LOCKED REX", S="A: SLIPSTREAM", G="A: GAME", F="A: LAST FOUNDRY")
+TITLES = dict(A="BANK A", B="BANK B", C="BANK C", R="A: LOCKED REX", S="A: SLIPSTREAM")
 
 TOP, SIZE = 90, 452  # first row y, panel size
-KNOBS_X = {"A": 30, "B": 282, "C": 534, "R": 2232, "S": 2966, "G": 3700, "F": 4434}
-PADS_X = {"A": 798, "B": 1274, "C": 1750, "R": 2484, "S": 3218, "G": 3952, "F": 4686}
-W, H = PADS_X["F"] + SIZE + 30, TOP + SIZE + 110
-out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="sans-serif">',
-       f'<rect width="{W}" height="{H}" fill="#161616"/>']
+KNOBS_X = {"A": 30, "B": 282, "C": 534, "R": 2232, "S": 2966}
+PADS_X = {"A": 798, "B": 1274, "C": 1750, "R": 2484, "S": 3218}
+out = []
 
 
 def text(x, y, s, size=12, fill="#fff", anchor="middle", weight="bold"):
     out.append(f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}" text-anchor="{anchor}" font-weight="{weight}">{escape(s)}</text>')
 
 
-text(30, 40, "Akai MPD218 layout", 26, "#eee", "start")
-for bank, kx in KNOBS_X.items():
-    text(kx + 120, TOP - 12, f"KNOB {TITLES[bank]}", 15 if bank in ("R", "S", "F") else 22)
+def knob_panel(kx, title, labels):
+    text(kx + 120, TOP - 12, f"KNOB {title}", 22 if len(title) <= 8 else 15)
     out.append(f'<rect x="{kx}" y="{TOP}" width="240" height="{SIZE}" rx="14" fill="#0c0c0c"/>')
     for n in range(1, 7):  # knob n: column (n-1)%2, row (n-1)//2 counted from the top
         cx = kx + 66 + (n - 1) % 2 * 108
         cy = TOP + 72 + (n - 1) // 2 * 140
-        label = KNOBS[bank].get(n)
+        label = labels.get(n)
         edge, tick = ("#666", "#eee") if label else ("#333", "#444")
         out.append(f'<circle cx="{cx}" cy="{cy}" r="32" fill="#242424" stroke="{edge}" stroke-width="3"/>')
         out.append(f'<circle cx="{cx}" cy="{cy}" r="22" fill="#171717"/>')
         out.append(f'<line x1="{cx}" y1="{cy}" x2="{cx + 11}" y2="{cy - 18}" stroke="{tick}" stroke-width="4" stroke-linecap="round"/>')
         for i, line in enumerate((label or "").split("|")):
             text(cx, cy + 54 + i * 14, line, 11)
-for bank, px in PADS_X.items():
-    text(px + SIZE // 2, TOP - 12, f"PAD {TITLES[bank]}", 22)
+
+
+def pad_panel(px, title, grid):
+    text(px + SIZE // 2, TOP - 12, f"PAD {title}", 22 if len(title) <= 20 else 15)
     out.append(f'<rect x="{px}" y="{TOP}" width="{SIZE}" height="{SIZE}" rx="14" fill="#0c0c0c"/>')
-    for row, pads in enumerate(PADS[bank]):
+    for row, pads in enumerate(grid):
         for col, pad in enumerate(pads):
             x, y = px + 16 + col * 108, TOP + 16 + row * 108
             fill = COLORS[pad[1]] if pad else "#222"
             out.append(f'<rect x="{x}" y="{y}" width="96" height="96" rx="8" fill="{fill}"/>')
             for i, line in enumerate(pad[0].split("|") if pad else []):
                 text(x + 48, y + 53 + (i - (pad[0].count("|")) / 2) * 16, line, 12 if len(line) <= 9 else 11)
+
+
+def svg(x, y, w, h):
+    return "\n".join([f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x} {y} {w} {h}" width="{w}" height="{h}" font-family="sans-serif">',
+                      f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#161616"/>', *out, "</svg>\n"])
+
+
+def game(path, folder):
+    try:
+        layout = json.load(open(path))
+        knobs = {int(n): str(v) for n, v in layout["knobs"].items() if 1 <= int(n) <= 6}
+        pads = {int(n): (str(v), "game") for n, v in layout["pads"].items() if 1 <= int(n) <= 16}
+        title = f"A: {str(layout['name']).upper()}"
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        knobs, pads, title = {}, {}, "A: GAME"
+    pads[4], pads[7] = ("HELP", "sys"), ("UNLOCK", "rex")  # bin/akai-focus keeps these two pads
+    knob_panel(0, title, knobs)
+    open(f"{folder}/knobs-G.svg", "w").write(svg(0, 50, 240, 492))
+    out.clear()
+    pad_panel(0, title, [[pads.get(r * 4 + c + 1) for c in range(4)] for r in range(3, -1, -1)])
+    open(f"{folder}/pads-G.svg", "w").write(svg(0, 50, SIZE, 492))
+
+
+if sys.argv[1:2] == ["--game"]:
+    game(*sys.argv[2:4])
+    sys.exit()
+
+press = open("bin/akai-focus").read().split("$kind == on", 1)[1].split("esac", 1)[0]
+handled = {int(n) for arm in re.findall(r"^\s+([0-9|]+)\)", press, re.M) for n in arm.split("|")}
+shown = {first + (3 - r) * 4 + c for bank, first in (("A", 36), ("B", 52), ("C", 68)) for r, row in enumerate(PADS[bank]) for c, p in enumerate(row) if p}
+if handled != shown:
+    sys.exit(f"bin/akai-focus and PADS differ. Only in akai-focus: {sorted(handled - shown)}. Only in PADS: {sorted(shown - handled)}.")
+
+text(30, 40, "Akai MPD218 layout", 26, "#eee", "start")
+for bank, kx in KNOBS_X.items():
+    knob_panel(kx, TITLES[bank], KNOBS[bank])
+for bank, px in PADS_X.items():
+    pad_panel(px, TITLES[bank], PADS[bank])
 ly = TOP + SIZE + 20
 for i, (k, v) in enumerate(NAMES.items()):
     x, y = 30 + i % 3 * 200, ly + i // 3 * 30
     out.append(f'<rect x="{x}" y="{y}" width="20" height="20" rx="5" fill="{COLORS[k]}"/>')
     text(x + 28, y + 15, v, 13, "#eee", "start", "normal")
-out.append("</svg>")
-open("docs/layout.svg", "w").write("\n".join(out))
+open("docs/layout.svg", "w").write(svg(0, 0, PADS_X["S"] + SIZE + 30, TOP + SIZE + 110))

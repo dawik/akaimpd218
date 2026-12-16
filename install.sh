@@ -4,6 +4,7 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 
 install -Dm755 "$here/bin/akai-focus" ~/.local/bin/akai-focus
+install -Dm755 "$here/docs/make-layout.py" ~/.local/bin/akai-layout
 for f in "$here"/scripts/*; do install -Dm755 "$f" ~/.local/bin/"$(basename "$f")"; done
 for f in "$here"/akai-ring/*.qml; do install -Dm644 "$f" ~/.config/akai-ring/"$(basename "$f")"; done
 "$here/docs/make-images.sh"

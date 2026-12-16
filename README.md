@@ -121,46 +121,19 @@ Until you turn a knob, help shows knob bank A.
 
 ### Bank A: Godot template games
 
-Select bank A for the pads and knobs. Focus the game and press A7. The lock selects that game's controls.
-The knobs and pads control the tuning console of the game (`autoload/tuning.gd` in the template). Banks B and C keep their desktop actions.
+Select bank A for the pads and knobs. Focus the game and press A7. The lock sends bank A to that game. Banks B and C keep their desktop actions.
+Each game sends its own layout, and it changes the layout with the scene. A4 shows the layout. The pads in the layout have lights.
+The router keeps only these two pads:
 
 | Control | Action |
 | --- | --- |
-| Knob 1 | Select the category. |
-| Knob 2 | Select the entity in the category. |
-| Knob 3 | Set the game speed, from 0% to 200%. |
-| Knobs 4-6 | Change three values of the entity. |
-| Knob 6 | If the scene has no console, set the master volume for this game, from 0 to 100%. |
-| Pad 1 | Turn slow motion (10% speed) on or off. |
-| Pad 3 | Open a bug report in `make dev`. |
-| Pad 4 | Show the game layout. |
-| Pad 5 | Show the next three values. |
-| Pad 6 | Hold for small steps. |
+| Pad 4 | Show the layout of the game. |
 | Pad 7 | Release the lock. |
-| Pad 8 | Show or hide the console. |
-| Pads 13 and 14 | Select the previous or next entity. |
-| Pad 15 | Reset the category. |
-| Pad 16 | Save the values. |
 
-### Bank A: The Last Foundry
-
-The Last Foundry (the `Rush2` window) uses the template game controls. A4 shows its own layout.
-In `make run` or `make dev`, the knobs select the category and the target and change the values. The game console shows the names. The game documents all controls in `docs/akai.md`.
-
-| Control | Action |
-| --- | --- |
-| Knob 1 | Select the category. |
-| Knob 2 | Select the target in the category. |
-| Knob 3 | Set the game speed, from 0% to 200%. |
-| Knobs 4-6 | Change three values of the target. |
-| Pad 1 | Turn slow motion (10% speed) on or off. |
-| Pad 2 | Replay the wave. Hold it to restart the battle. |
-| Pad 5 | Show the next three values. |
-| Pad 6 | Hold for small steps. |
-| Pad 8 | Show or hide the console. |
-| Pads 13 and 14 | Select the previous or next target. |
-| Pad 15 | Reset the category. |
-| Pad 16 | Save the balance. |
+The game writes the layout to `$XDG_RUNTIME_DIR/akai-game-<sha256 of the game name>.layout`, next to its endpoint file:
+`{"name": "Survivors", "knobs": {"6": "Game volume"}, "pads": {"3": "BUG|REPORT"}}`. A `|` starts a new line.
+In a game, call `Akai.show_controls(owner, knobs, pads)` and `Akai.hide_controls(owner)` (`autoload/akai.gd` in the template).
+`akai-layout --game <layout> <folder>` (`docs/make-layout.py`) draws the pictures for the overlay.
 
 ### Bank A: Slipstream
 
@@ -249,7 +222,7 @@ It does not take mouse input or keyboard focus. There is no cancel action.
 | `akai-ring/shell.qml` | Quickshell overlay for the window ring. |
 | `docs/make-layout.py` | Writes `docs/layout.svg` (the three knob banks and the pads, like the MPD218 front panel). It fails when the pads differ from the pads that `bin/akai-focus` handles. |
 | `docs/make-images.sh` | Runs `make-layout.py`, then cuts the pictures of the panels for the overlay out of `docs/layout.svg` into `~/.config/akai-ring`. `install.sh` runs it. Run it after you change a pad, a knob, or a label. |
-| `akai-ring/help.qml` | The overlay reads `$XDG_RUNTIME_DIR/akai-bank`. The first digit selects pads and the second selects knobs. 1 = A, 2 = B, 3 = C, 4 = Rex Rune, 5 = Slipstream, 6 = template game, 7 = The Last Foundry. `off` hides the overlay. |
+| `akai-ring/help.qml` | The overlay reads `$XDG_RUNTIME_DIR/akai-bank`. The first digit selects pads and the second selects knobs. 1 = A, 2 = B, 3 = C, 4 = Rex Rune, 5 = Slipstream, 6 = Godot game (the pictures in `$XDG_RUNTIME_DIR/akai-help`). `off` hides the overlay. |
 | `scripts/rex-terminal` | Opens the Rex Rune terminal for a window's directory (pad 13). |
 | `scripts/akai-rex` | Rex actions for the locked layout: session, tab move, float, and the next pane that waits for you. |
 | `scripts/keyboard-layout-next` | Switches the keyboard layout, Swedish and English (pad 2). |
@@ -314,8 +287,7 @@ The pad lights show state (`lights_sync` in `bin/akai-focus`). Pads that have no
 | Pad 3 (A) | "Enter after dictation" is on |
 | Pad 1 (A, Slipstream) | The reset pad is available. The light goes off when you press it. |
 | Pad 3 (A, Slipstream) | You hold the pad to dive. |
-| Pads 1-8 and 13-16 (A, The Last Foundry) | The lock is on. Each pad goes dark while you hold it. Pads 9-12 have no action and stay dark. |
-| Pads 1 and 3-8 and 13-16 (A, template game) | The lock is on. Each pad goes dark while you hold it. Pads 2 and 9-12 have no action and stay dark. |
+| Bank A (Godot game) | The pads in the layout of the game, A4 and A7 have lights. A pad in the layout goes dark while you hold it. |
 | Pad 7 (A) | Bank A is locked on a window |
 | Pad 4 (A, B, C) | The light stays on until you press the pad. It comes on again when you release it. |
 | Pad 14, 15, 16 (A) | A browser, Discord or Spotify window is open |

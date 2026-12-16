@@ -5,8 +5,14 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 
 ShellRoot {
-  // The digits select the pads and knobs. Layouts 4 to 7 use bank A.
-  readonly property string layouts: "ABCRSGF"
+  // The digits select the pads and knobs. Layouts 4 to 6 use bank A.
+  // G is a locked Godot game: bin/akai-focus draws its pictures in $XDG_RUNTIME_DIR/akai-help at each show.
+  readonly property string layouts: "ABCRSG"
+  function picture(kind, digit) {
+    const name = layouts[digit - 1]
+    const dir = name === "G" ? "file://" + Quickshell.env("XDG_RUNTIME_DIR") + "/akai-help/" : win.dir
+    return dir + kind + "-" + name + ".svg"
+  }
   id: root
   FileView {
     id: bankFile
@@ -40,12 +46,14 @@ ShellRoot {
       Image {
         width: 240 * win.k; height: 492 * win.k
         sourceSize: Qt.size(width, height)
-        source: win.visible ? win.dir + "knobs-" + root.layouts[win.mode[1] - 1] + ".svg" : ""
+        cache: false // the G pictures change with the game
+        source: win.visible ? root.picture("knobs", win.mode[1]) : ""
       }
       Image {
         width: 452 * win.k; height: 492 * win.k
         sourceSize: Qt.size(width, height)
-        source: win.visible ? win.dir + "pads-" + root.layouts[win.mode[0] - 1] + ".svg" : ""
+        cache: false
+        source: win.visible ? root.picture("pads", win.mode[0]) : ""
       }
     }
   }

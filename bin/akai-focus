@@ -110,8 +110,10 @@ help_start() {
 }
 help_update() {
   local p=$pad_bank k=$knob_bank
-  (( p == 1 )) && p=${page:-$layout}
-  (( k == 1 )) && k=${page:-$layout}
+  (( p == 1 )) && p=$layout
+  (( k == 1 )) && k=$layout
+  # A locked Godot game writes its own layout and changes it with the scene, so draw it at each update.
+  (( p == 6 || k == 6 )) && mkdir -p "$rt/akai-help" && akai-layout --game "$endpoint.layout" "$rt/akai-help"
   echo "$p$k" > "$help_file"
 }
 help_press() {
@@ -138,11 +140,13 @@ lights_sync() {
   [[ -e $rt/akai-anim ]] && return # lock_anim owns the lights
   port=$(amidi -l | awk '/MPD218/ {print $2; exit}')
   [[ -n $port ]] || return
-  local address mode lock_page
+  local address mode game_layout game_on=" 39 42 "
   if [[ -s $rt/akai-lock ]]; then
-    read -r address mode lock_page < "$rt/akai-lock"
+    read -r address mode game_layout < "$rt/akai-lock"
     on+="42 "
   fi
+  # A locked Godot game lights the pads that its layout names, and the help and unlock pads.
+  [[ $mode == 6 ]] && game_on+=$(jq -r '.pads | keys[] | tonumber + 35' "$game_layout" 2>/dev/null | tr '\n' ' ')
   [[ -e $rt/akai-dictating ]] && on+="52 "
   if [[ $mode == 5 ]]; then
     on+="36 "
@@ -161,8 +165,7 @@ lights_sync() {
     grep -q Playing && on+="45 "
   for n in {36..68} 70 71; do
     if [[ $mode == 6 && $n -le 51 ]]; then
-      # Template games light the tuning console, report, help and unlock pads. A9-A12 stay dark. Only The Last Foundry uses A2.
-      if (( (n < 44 || n > 47) && (n != 37 || lock_page == 7) )); then msg+=$(printf '99 %02X 7F ' "$n"); else msg+=$(printf '89 %02X 00 ' "$n"); fi
+      if [[ $game_on == *" $n "* ]]; then msg+=$(printf '99 %02X 7F ' "$n"); else msg+=$(printf '89 %02X 00 ' "$n"); fi
       continue
     fi
     if [[ $on == *" $n "* || $on == "$n "* || $on == *" $n" ]]; then msg+=$(printf '99 %02X 7F ' "$n"); else msg+=$(printf '89 %02X 00 ' "$n"); fi
@@ -342,9 +345,8 @@ tap2() {
   taps[$1]=$now; return 1
 }
 
-# The help overlay uses 1 for the desktop, 4 for Rex Rune, 5 for Slipstream and 6 for template games.
-# page selects a game's own help page (7 = The Last Foundry). Empty = the page of the layout.
-lock= layout=1 page=
+# The help overlay uses 1 for the desktop, 4 for Rex Rune, 5 for Slipstream and 6 for Godot games (their own layout).
+lock= layout=1
 # lock_anim <ok|denied>: ok sweeps a column of bank A pads left and back once (Knight Rider), denied flashes all pads 3 times.
 lock_anim() {
   (
@@ -391,6 +393,8 @@ game_send() {
   game_endpoint || { lock_off; return 1; }
   printf '%s %s %d %d' "$game_token" "$1" "$2" "$3" > "/dev/udp/127.0.0.1/$game_port"
 }
+# game_pad <note>: succeeds when the layout of the game names this pad.
+game_pad() { jq -e --arg n "$(($1 - 35))" '.pads | has($n)' "$endpoint.layout" >/dev/null 2>&1; }
 lock_on() {
   local addr class title name hash
   IFS=$'\t' read -r addr class title < <(hyprctl activewindow -j | jq -r '[.address, .class, .title] | @tsv')
@@ -402,15 +406,14 @@ lock_on() {
   elif [[ $class == Godot && $title == Test2 || $class == Test2 ]]; then
     layout=5 name=Slipstream
   elif [[ $class == Godot || $class == "$name" ]] && game_endpoint; then
-    layout=6 page=
-    [[ $name == Rush2 ]] && page=7 name="The Last Foundry"
+    layout=6
   else
     lock_anim denied
     omarchy-osd -i "󰌾" -m "No locked layout for ${class:-this window}" &
     return
   fi
   lock_anim ok
-  lock=$addr; echo "$lock $layout $page" > "$rt/akai-lock"
+  lock=$addr; echo "$lock $layout $endpoint.layout" > "$rt/akai-lock"
   lock_border "$lock" on
   omarchy-osd -i "󰌾" -m "Locked on $name" &
   (( help_shown )) && help_update
@@ -418,7 +421,7 @@ lock_on() {
 lock_off() {
   rm -f "$game_file-dive" "$rt/akai-lock"
   lock_border "$lock" off
-  lock= layout=1 page=
+  lock= layout=1
   omarchy-osd -i "󰌿" -m "Unlocked" &
   (( help_shown )) && help_update
 }
@@ -433,7 +436,7 @@ lock_pad() {
     game_down[$1]=1
     if lock_focus; then
       game_send pad "$(($1 - 35))" 1
-      (( ($1 < 44 || $1 > 47) && ($1 != 37 || page == 7) )) && pad_set "$1" off # dark while pressed
+      game_pad "$1" && pad_set "$1" off # dark while pressed
     fi
     return 0
   fi
@@ -563,7 +566,7 @@ while true; do
         unset 'game_down[$n]'
         if (( layout == 6 )); then
           game_send pad "$((n - 35))" 0
-          (( (n < 44 || n > 47) && (n != 37 || page == 7) )) && pad_set "$n" on
+          game_pad "$n" && pad_set "$n" on
         fi
         continue
       fi
