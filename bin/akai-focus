@@ -161,15 +161,8 @@ lights_sync() {
     grep -q Playing && on+="45 "
   for n in {36..68} 70 71; do
     if [[ $mode == 6 && $n -le 51 ]]; then
-      # The Last Foundry lights all pads except A9-A12, which it does not use. Other games light only report, help and unlock.
-      if [[ $lock_page == 7 ]]; then
-        if (( n < 44 || n > 47 )); then msg+=$(printf '99 %02X 7F ' "$n"); else msg+=$(printf '89 %02X 00 ' "$n"); fi
-        continue
-      fi
-      case $n in
-        38|39|42) msg+=$(printf '99 %02X 7F ' "$n") ;;
-        *) msg+=$(printf '89 %02X 00 ' "$n") ;;
-      esac
+      # Template games light the tuning console, report, help and unlock pads. A9-A12 stay dark. Only The Last Foundry uses A2.
+      if (( (n < 44 || n > 47) && (n != 37 || lock_page == 7) )); then msg+=$(printf '99 %02X 7F ' "$n"); else msg+=$(printf '89 %02X 00 ' "$n"); fi
       continue
     fi
     if [[ $on == *" $n "* || $on == "$n "* || $on == *" $n" ]]; then msg+=$(printf '99 %02X 7F ' "$n"); else msg+=$(printf '89 %02X 00 ' "$n"); fi
@@ -440,7 +433,7 @@ lock_pad() {
     game_down[$1]=1
     if lock_focus; then
       game_send pad "$(($1 - 35))" 1
-      (( $1 == 38 || (page == 7 && ($1 < 44 || $1 > 47)) )) && pad_set "$1" off # dark while pressed
+      (( ($1 < 44 || $1 > 47) && ($1 != 37 || page == 7) )) && pad_set "$1" off # dark while pressed
     fi
     return 0
   fi
@@ -570,7 +563,7 @@ while true; do
         unset 'game_down[$n]'
         if (( layout == 6 )); then
           game_send pad "$((n - 35))" 0
-          (( n == 38 || (page == 7 && (n < 44 || n > 47)) )) && pad_set "$n" on
+          (( (n < 44 || n > 47) && (n != 37 || page == 7) )) && pad_set "$n" on
         fi
         continue
       fi

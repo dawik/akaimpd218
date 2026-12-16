@@ -29,10 +29,11 @@ PADS["S"] = [row.copy() for row in PADS["A"]]
 PADS["S"][2][2] = ("UNLOCK", "rex")
 PADS["S"][3][0] = ("RESET ALL", "sys")
 PADS["S"][3][2] = ("HOLD TO|DIVE", "sys")
-PADS["G"] = [[None] * 4 for _ in range(4)]
-PADS["G"][2][2] = ("UNLOCK", "rex")
-PADS["G"][3][2] = ("BUG REPORT|DEV", "sys")
-PADS["G"][3][3] = ("HELP", "sys")
+# Bank A while locked on a template game: the tuning console (autoload/tuning.gd in the template). Not checked against the script.
+PADS["G"] = [[("PREV|ENTITY", "game"), ("NEXT|ENTITY", "game"), ("RESET|CATEGORY", "game"), ("SAVE|VALUES", "game")],
+             [None] * 4,
+             [("NEXT|VALUES", "game"), ("HOLD:|FINE", "game"), ("UNLOCK", "rex"), ("SHOW / HIDE|CONSOLE", "game")],
+             [("SLOW|MOTION", "game"), None, ("BUG REPORT|DEV", "sys"), ("HELP", "sys")]]
 # Bank A while locked on The Last Foundry (Rush2). The game reads these pads. Not checked against the script.
 PADS["F"] = [[("PREV|TARGET", "game"), ("NEXT|TARGET", "game"), ("RESET|CATEGORY", "game"), ("SAVE|BALANCE", "game")],
              [None] * 4,
@@ -48,7 +49,7 @@ KNOBS = {
     "A": {1: "Focus window|prev/next", 2: "Move window|MOD: next screen", 3: "Workspace|active screen", 4: "Opacity|focused window", 5: "TV volume|Live level", 6: "Volume|ring: pick|Spotify: seek"},
     "B": {1: "Brightness", 2: "Night light", 3: "Theme|prev/next", 4: "Prev / next|track", 5: "Mic volume", 6: "Volume"},
     "C": {},
-    "G": {6: "Game volume"},
+    "G": {1: "Category", 2: "Entity", 3: "Game speed|0-200%", 4: "Value 1|A5: next set", 5: "Value 2|A5: next set", 6: "Value 3|no console:|game volume"},
     "F": {1: "Category", 2: "Target", 3: "Game speed|0-200%", 4: "Value 1|A5: next set", 5: "Value 2|A5: next set", 6: "Value 3|A5: next set"},
     "S": {1: "Air resistance|above 15 m/s", 2: "Gravity|normal jumps", 3: "Gravity|gold ramps", 4: "Dive strength|Space", 5: "Speed boost|perfect contact", 6: "Angle tolerance|perfect contact"},
     "R": {1: "Rex session|all hosts|MOD: move tab", 2: "Rex tab|MOD: move tab", 3: "Workspace|active screen", 4: "Opacity|focused window", 5: "TV volume|Live level", 6: "Volume|Spotify: seek"},

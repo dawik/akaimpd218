@@ -122,14 +122,25 @@ Until you turn a knob, help shows knob bank A.
 ### Bank A: Godot template games
 
 Select bank A for the pads and knobs. Focus the game and press A7. The lock selects that game's controls.
-The other bank A controls have no default action. Banks B and C keep their desktop actions.
+The knobs and pads control the tuning console of the game (`autoload/tuning.gd` in the template). Banks B and C keep their desktop actions.
 
 | Control | Action |
 | --- | --- |
+| Knob 1 | Select the category. |
+| Knob 2 | Select the entity in the category. |
+| Knob 3 | Set the game speed, from 0% to 200%. |
+| Knobs 4-6 | Change three values of the entity. |
+| Knob 6 | If the scene has no console, set the master volume for this game, from 0 to 100%. |
+| Pad 1 | Turn slow motion (10% speed) on or off. |
 | Pad 3 | Open a bug report in `make dev`. |
-| Pad 4 | Show the default game layout. |
+| Pad 4 | Show the game layout. |
+| Pad 5 | Show the next three values. |
+| Pad 6 | Hold for small steps. |
 | Pad 7 | Release the lock. |
-| Knob 6 | Set the master volume for this game, from 0 to 100%. |
+| Pad 8 | Show or hide the console. |
+| Pads 13 and 14 | Select the previous or next entity. |
+| Pad 15 | Reset the category. |
+| Pad 16 | Save the values. |
 
 ### Bank A: The Last Foundry
 
@@ -304,7 +315,7 @@ The pad lights show state (`lights_sync` in `bin/akai-focus`). Pads that have no
 | Pad 1 (A, Slipstream) | The reset pad is available. The light goes off when you press it. |
 | Pad 3 (A, Slipstream) | You hold the pad to dive. |
 | Pads 1-8 and 13-16 (A, The Last Foundry) | The lock is on. Each pad goes dark while you hold it. Pads 9-12 have no action and stay dark. |
-| Pads 3, 4 and 7 (A, template game) | The report, help and unlock pads have lights. The other bank A pads stay dark. |
+| Pads 1 and 3-8 and 13-16 (A, template game) | The lock is on. Each pad goes dark while you hold it. Pads 2 and 9-12 have no action and stay dark. |
 | Pad 7 (A) | Bank A is locked on a window |
 | Pad 4 (A, B, C) | The light stays on until you press the pad. It comes on again when you release it. |
 | Pad 14, 15, 16 (A) | A browser, Discord or Spotify window is open |
