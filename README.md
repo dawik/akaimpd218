@@ -31,7 +31,7 @@ Ergonomics:
 | --- | --- |
 | 1 (36) | Push to talk. Hold it to dictate with Superwhisper, release it to stop and paste. It presses Enter after the paste when the "enter" setting is on. |
 | 2 (37) | Switch between Swedish and English (`keyboard-layout-next`). |
-| 3 (38) | Turn "enter after dictation" on or off. Lit while on. |
+| 3 (38) | Tap to turn "enter after dictation" on or off. Lit while on. Hold it for 0.5 s or more to press Enter. |
 | 4 (39) | Hold it to see only the current pad and knob banks. Release it to hide help. Tap it for less than 0.3 s to keep help open. Tap it again to close help. |
 | 5 (40) | Show or hide the Quake console terminal. |
 | 6 (41) | Hold MOD to change the action of knob 2 or pad 15 in bank A, or of the locked Rex controls. A tap alone does nothing. |

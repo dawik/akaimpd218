@@ -521,7 +521,7 @@ while true; do
         36|52) touch "$rt/akai-dictating"; pad_set "$n" on # push to talk: stop on release; pad 52 always presses Enter after the paste
             [[ $n == 52 ]] && force_enter=1 || force_enter=
             superwhisper start >/dev/null 2>&1 & ;;
-        38) klim-dictate toggle enter >/dev/null 2>&1 & ;; # the bar's "enter after dictation" setting
+        38) enter_down=${EPOCHREALTIME/./} ;; # release: a tap toggles the bar's "enter after dictation" setting, a hold presses Enter
         37) keyboard-layout-next >/dev/null 2>&1 & ;; # same as Alt+Right Shift: sv <-> en
         39|55|71) help_press ;;
         40) hyprctl dispatch 'hl.dsp.workspace.toggle_special("qconsole")' >/dev/null & ;; # Quake console
@@ -576,7 +576,12 @@ while true; do
         continue
       fi
       case ${cc%,} in
-        38) if [[ -e $game_file-dive ]]; then rm -f "$game_file-dive"; pad_set 38 off; continue; fi ;;
+        38) if [[ -e $game_file-dive ]]; then rm -f "$game_file-dive"; pad_set 38 off; continue; fi
+            if [[ -n $enter_down ]]; then
+              if (( ${EPOCHREALTIME/./} - enter_down < 500000 )); then klim-dictate toggle enter >/dev/null 2>&1 &
+              else wtype -k Return & fi
+              enter_down=
+            fi ;;
         36|52) rm -f "$rt/akai-dictating"; pad_set "${cc%,}" off; dictation_stop & ;;
         41) mod=0; acc[9]=0 ;;
         51) if [[ $spotify_pad == tap ]]; then omarchy-launch-or-focus spotify >/dev/null 2>&1 & fi
