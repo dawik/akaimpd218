@@ -31,6 +31,7 @@ PADS = {"A": [[("TERM", "app"), ("BROWSER", "app"), ("DISCORD / IRSSI|MOD: irssi
               [("PALETTE", "rex"), ("MOD", "win"), ("UNLOCK", "rex"), ("NEEDS YOU", "rex")],
               [("TALK", "voice"), ("LANG", "voice"), ("SIDEBAR", "rex"), ("HELP", "sys")]]}
 PADS["S"] = [row.copy() for row in PADS["A"]]
+PADS["S"][1][0] = ("PAUSE|RESUME", "game")
 PADS["S"][2][2] = ("UNLOCK", "rex")
 PADS["S"][3][0] = ("RESET ALL", "sys")
 PADS["S"][3][2] = ("HOLD TO|DIVE", "sys")

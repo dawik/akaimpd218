@@ -76,7 +76,7 @@ The keys go to the window that has focus. If the wrong window has focus, the tex
 Pad 7 locks bank A on the active Rex Rune, Slipstream or Godot template game window.
 If the lock succeeds, a light sweeps across the bank A pads to the right and back once, and the window border turns red and black. If the window has no locked layout, all pads flash three times and the OSD shows the window class.
 Pad 7 stays lit until you unlock the window. Press pad 7 again to unlock.
-For Rex Rune, the lock changes the pads and knobs 1 and 2. For Slipstream, it changes pads 1 and 3 and all six knobs.
+For Rex Rune, the lock changes the pads and knobs 1 and 2. For Slipstream, it changes pads 1, 3 and 9 and all six knobs.
 If the locked window closes, the next locked action unlocks. Banks B and C do not change. Help (pad 4) shows the locked layout.
 The unlock sets the border back to the `general:col.active_border` and `general:col.inactive_border` values of that time. After a theme change, that window keeps the old border until it closes.
 
@@ -139,6 +139,7 @@ In a game, call `Akai.show_controls(owner, knobs, pads)` and `Akai.hide_controls
 
 Select bank A for the pads and knobs. Focus the game and press A7. Press A4 for the layout.
 Hold A3 to dive downhill. Release it uphill. Press A1 to restore all six defaults.
+Press A9 to pause or resume.
 Turn a knob or press F1 to compare the live values with the values at course start.
 Each knob sends an absolute position.
 

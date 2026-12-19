@@ -431,7 +431,7 @@ lock_focus() {
   hyprctl dispatch "hl.dsp.focus({ window = \"address:$lock\" })" >/dev/null
 }
 lock_pad() {
-  if (( layout == 6 )); then
+  if (( layout == 6 || (layout == 5 && $1 == 44) )); then
     (( $1 == 39 || $1 == 42 )) && return 1
     game_down[$1]=1
     if lock_focus; then
@@ -564,7 +564,7 @@ while true; do
       n=${cc%,}
       if [[ -n ${game_down[$n]} ]]; then
         unset 'game_down[$n]'
-        if (( layout == 6 )); then
+        if (( layout == 6 || (layout == 5 && n == 44) )); then
           game_send pad "$((n - 35))" 0
           game_pad "$n" && pad_set "$n" on
         fi
