@@ -29,15 +29,18 @@ try { key = readFileSync(keyFile, 'utf8').trim(); } catch {}
 
 let osdBusy = false, nextOsd;
 // Run one OSD command at a time and keep only the newest message.
-function show(message, percent) {
-  nextOsd = ['-i', '\u{f0335}', '-m', message, ...(percent === undefined ? [] : ['-p', String(percent)])];
+// The OSD hides the bar when there is a message, and omarchy-osd cannot set the text next to the bar. So send that text directly.
+function show(text, level) {
+  const payload = { icon: '\u{f0335}', message: '', value: String(level), progressText: text };
+  nextOsd = level === undefined ? ['omarchy-osd', ['-i', payload.icon, '-m', text]]
+    : ['omarchy-shell', ['-q', 'osd', 'show', JSON.stringify(payload)]];
   if (!osdBusy) runOsd();
 }
 function runOsd() {
   const args = nextOsd;
   nextOsd = undefined;
   osdBusy = true;
-  execFile('omarchy-osd', args, error => {
+  execFile(...args, error => {
     if (error) console.error(error.message);
     osdBusy = false;
     if (nextOsd) runOsd();
@@ -76,11 +79,42 @@ function writeLights() {
   writeFileSync(lightsFile, lit.map(note => `${note} `).join(''));
 }
 
+const toLevel = bri => Math.max(1, Math.round(bri / 2.54));
+const white = ct => `${Math.round(1e6 / ct)} K`;
+const color = (hue, sat) => `color ${Math.round(hue * 360 / 65535)}°, saturation ${Math.round(sat / 2.54)}%`;
+
+// The room values for the OSD. The bridge gives the values of only one lamp for a room, so read all lamps.
+function readings(group, lamps) {
+  const all = group.lights.map(id => lamps[id]?.state).filter(state => state?.reachable && state.bri !== undefined);
+  const lit = all.filter(state => state.on);
+  const states = lit.length ? lit : all;
+  const looks = new Set(states.filter(state => state.colormode)
+    .map(state => state.colormode === 'ct' ? white(state.ct) : color(state.hue, state.sat)));
+  return {
+    level: states.length ? toLevel(states.reduce((sum, state) => sum + state.bri, 0) / states.length) : 100,
+    look: looks.size > 1 ? 'mixed colors' : [...looks][0],
+  };
+}
+
+function apply(room, action) {
+  room.on = action.on;
+  if (action.bri) room.level = toLevel(action.bri);
+  if (action.ct) room.look = white(action.ct);
+  if (action.hue !== undefined) room.look = color(action.hue, action.sat);
+}
+
+// Show the room with its brightness and its color or white temperature.
+function showRoom(room, label) {
+  if (!room.on) return show(`${room.name} off`);
+  show([label ? `${room.name}: ${label}` : room.name, `${room.level}%`, room.look].filter(Boolean).join(' · '), room.level);
+}
+
 async function refresh() {
-  const groups = await api('GET', '/groups');
+  // Send both requests together, so that no command runs between them.
+  const [groups, lamps] = await Promise.all([api('GET', '/groups'), api('GET', '/lights')]);
   rooms = Object.entries(groups)
     .filter(([, group]) => group.type === 'Room' && group.lights.length)
-    .map(([id, group]) => ({ id, name: group.name, on: group.state.any_on, level: Math.max(1, Math.round((group.action.bri ?? 254) / 2.54)) }))
+    .map(([id, group]) => ({ id, name: group.name, on: group.state.any_on, ...readings(group, lamps) }))
     .sort((a, b) => a.name.localeCompare(b.name))
     .slice(0, roomNotes.length);
   if (!rooms.some(room => room.id === selected)) selected = (rooms.find(room => room.on) ?? rooms[0])?.id;
@@ -119,13 +153,12 @@ async function pair() {
   }
 }
 
-async function setRoom({ id }, action) {
-  await api('PUT', `/groups/${id}/action`, action);
-  const room = rooms.find(item => item.id === id); // a poll can replace the list during the request
-  if (!room) return;
-  room.on = action.on;
-  if (action.bri) room.level = Math.max(1, Math.round(action.bri / 2.54));
+async function setRoom(old, action) {
+  await api('PUT', `/groups/${old.id}/action`, action);
+  const room = rooms.find(item => item.id === old.id) ?? old; // a poll can replace the list during the request
+  apply(room, action);
   writeLights();
+  return room;
 }
 
 async function pad(note) {
@@ -140,16 +173,13 @@ async function pad(note) {
     const room = rooms[roomNotes.indexOf(note)];
     if (!room) return;
     selected = room.id;
-    const on = !room.on;
-    await setRoom(room, { on });
-    return show(`${room.name} ${on ? 'on' : 'off'}`);
+    return showRoom(await setRoom(room, { on: !room.on }));
   }
   const room = rooms.find(item => item.id === selected);
   if (!room) return show('Hue: no rooms');
   if (presets[note]) {
     const [name, action] = presets[note];
-    await setRoom(room, action);
-    return show(`${room.name}: ${name}`);
+    return showRoom(await setRoom(room, action), name);
   }
   if (note === 75) {
     const scenes = Object.entries(await api('GET', '/scenes'))
@@ -160,7 +190,11 @@ async function pad(note) {
     const [id, scene] = scenes[sceneAt[room.id]];
     await api('PUT', `/groups/${room.id}/action`, { scene: id });
     show(`${room.name}: ${scene.name}`);
+    if (pads.length) return; // the next press waits: skip the values of this scene
+    await sleep(500); // let the lamps report the new values
     await refresh();
+    const current = rooms.find(item => item.id === room.id);
+    if (current) showRoom(current, scene.name);
   }
 }
 
@@ -174,16 +208,11 @@ async function adjust(moves) {
     const level = Math.min(100, Math.max(1, (room.on ? room.level : 0) + moves.diff));
     if (!room.on && moves.diff <= 0) return;
     action.bri = Math.round(level * 2.54);
-    show(room.name, level);
   }
-  if (moves.white !== undefined) {
-    action.ct = Math.round(500 - moves.white * 347 / 127); // 2000 K to 6500 K
-    show(`${room.name}: ${Math.round(1e6 / action.ct)} K`);
-  }
-  if (moves.color !== undefined) {
-    Object.assign(action, { hue: Math.round(moves.color * 65535 / 127), sat: 254 });
-    show(`${room.name}: color`, Math.round(moves.color * 100 / 127));
-  }
+  if (moves.white !== undefined) action.ct = Math.round(500 - moves.white * 347 / 127); // 2000 K to 6500 K
+  if (moves.color !== undefined) Object.assign(action, { hue: Math.round(moves.color * 65535 / 127), sat: 254 });
+  apply(room, action);
+  showRoom(room); // before the request, so that the OSD follows the hand
   await setRoom(room, action);
 }
 

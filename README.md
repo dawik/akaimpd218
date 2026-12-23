@@ -281,6 +281,9 @@ Bank C controls the Philips Hue lights.
 | 2 (CC23) | White temperature, 2000 K to 6500 K. The knob position is the temperature. |
 | 3 (CC24) | Color. The knob position is the color. |
 
+Each change shows the room on the OSD: the brightness and the white temperature or the color.
+The brightness is the average of the lamps that are on. If the lamps have different colors, for example in a scene, the OSD shows "mixed colors".
+
 The rooms are the first eight rooms of the Hue app, in alphabetical order. Help shows their names.
 Before the first room press, the selected room is the first room that is on.
 
