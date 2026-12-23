@@ -1,0 +1,240 @@
+#!/usr/bin/env node
+// Philips Hue control for bank C. bin/akai-focus writes one event per line to stdin:
+//   pad <note>             a pad press, 68-83
+//   knob <cc> <val> <diff> a knob move, CC 22-27: the position (0-127) and the change
+// It writes the notes of the pads that must be lit to $XDG_RUNTIME_DIR/akai-hue.
+const { execFile } = require('node:child_process');
+const { mkdirSync, readFileSync, writeFileSync } = require('node:fs');
+const https = require('node:https');
+const { createInterface } = require('node:readline');
+
+const bridge = process.env.AKAI_HUE_BRIDGE || 'https://ecb5fa8209c9.local';
+const stateDir = `${process.env.HOME}/.local/state`;
+const keyFile = `${stateDir}/akai-hue-key`;
+const lightsFile = `${process.env.XDG_RUNTIME_DIR || '/tmp'}/akai-hue`;
+const roomNotes = [80, 81, 82, 83, 76, 77, 78, 79]; // pads 13-16, then pads 9-12
+const presets = {
+  72: ['Bright', { on: true, bri: 254, ct: 233 }],
+  73: ['Relax', { on: true, bri: 143, ct: 447 }],
+  74: ['Night', { on: true, bri: 1, ct: 447 }],
+};
+// The bridge has a self-signed certificate.
+const agent = new https.Agent({ keepAlive: true, maxSockets: 1, rejectUnauthorized: false });
+const sleep = ms => new Promise(done => setTimeout(done, ms));
+
+let key, rooms = [], selected, names, pairing = false;
+const sceneAt = {};
+try { key = readFileSync(keyFile, 'utf8').trim(); } catch {}
+
+let osdBusy = false, nextOsd;
+// Run one OSD command at a time and keep only the newest message.
+function show(message, percent) {
+  nextOsd = ['-i', '\u{f0335}', '-m', message, ...(percent === undefined ? [] : ['-p', String(percent)])];
+  if (!osdBusy) runOsd();
+}
+function runOsd() {
+  const args = nextOsd;
+  nextOsd = undefined;
+  osdBusy = true;
+  execFile('omarchy-osd', args, error => {
+    if (error) console.error(error.message);
+    osdBusy = false;
+    if (nextOsd) runOsd();
+  });
+}
+
+function request(method, path, body) {
+  return new Promise((resolve, reject) => {
+    const req = https.request(`${bridge}/api${path}`, { method, agent, timeout: 4000 }, res => {
+      let data = '';
+      res.setEncoding('utf8');
+      res.on('data', part => { data += part; });
+      res.on('error', reject);
+      res.on('end', () => {
+        try { resolve(JSON.parse(data)); } catch (error) { reject(error); }
+      });
+    });
+    req.on('timeout', () => req.destroy(new Error('timeout')));
+    req.on('error', error => reject(new Error(`no answer from the bridge (${error.code ?? error.message})`)));
+    req.end(body && JSON.stringify(body));
+  });
+}
+
+async function api(method, path, body) {
+  const answer = await request(method, `/${key}${path}`, body);
+  const error = Array.isArray(answer) && answer.find(item => item.error)?.error;
+  if (error?.type === 1) key = undefined; // the bridge removed the key: the next pad press pairs again
+  // A room can have lights without color or white temperature. The bridge skips those lights.
+  if (error) throw new Error(error.description);
+  return answer;
+}
+
+function writeLights() {
+  const lit = rooms.flatMap((room, i) => room.on ? [roomNotes[i]] : []);
+  if (lit.length) lit.push(68);
+  writeFileSync(lightsFile, lit.map(note => `${note} `).join(''));
+}
+
+async function refresh() {
+  const groups = await api('GET', '/groups');
+  rooms = Object.entries(groups)
+    .filter(([, group]) => group.type === 'Room' && group.lights.length)
+    .map(([id, group]) => ({ id, name: group.name, on: group.state.any_on, level: Math.max(1, Math.round((group.action.bri ?? 254) / 2.54)) }))
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .slice(0, roomNotes.length);
+  if (!rooms.some(room => room.id === selected)) selected = (rooms.find(room => room.on) ?? rooms[0])?.id;
+  writeLights();
+  // Show the room names in the help picture.
+  const list = JSON.stringify(rooms.map(room => room.name));
+  if (list !== names) {
+    names = list;
+    execFile('akai-layout', ['--hue', list, `${process.env.HOME}/.config/akai-ring`], error => {
+      if (error) console.error(error.message);
+    });
+  }
+}
+
+async function pair() {
+  if (pairing) return;
+  pairing = true;
+  try {
+    for (let i = 0; i < 60; i++) {
+      if (i % 3 === 0) show('Press the button on the Hue bridge');
+      const [answer] = await request('POST', '', { devicetype: 'akai#mpd218' });
+      if (answer.success) {
+        key = answer.success.username;
+        mkdirSync(stateDir, { recursive: true });
+        writeFileSync(keyFile, `${key}\n`, { mode: 0o600 });
+        await refresh();
+        show(`Hue connected: ${rooms.length} rooms`);
+        return;
+      }
+      if (answer.error.type !== 101) throw new Error(answer.error.description); // 101: button not pressed
+      await sleep(1000);
+    }
+    show('Hue: no button press');
+  } finally {
+    pairing = false;
+  }
+}
+
+async function setRoom({ id }, action) {
+  await api('PUT', `/groups/${id}/action`, action);
+  const room = rooms.find(item => item.id === id); // a poll can replace the list during the request
+  if (!room) return;
+  room.on = action.on;
+  if (action.bri) room.level = Math.max(1, Math.round(action.bri / 2.54));
+  writeLights();
+}
+
+async function pad(note) {
+  if (!rooms.length) await refresh();
+  if (note === 68) {
+    await api('PUT', '/groups/0/action', { on: false }); // group 0 is all lights
+    for (const room of rooms) room.on = false;
+    writeLights();
+    return show('All lights off');
+  }
+  if (roomNotes.includes(note)) {
+    const room = rooms[roomNotes.indexOf(note)];
+    if (!room) return;
+    selected = room.id;
+    const on = !room.on;
+    await setRoom(room, { on });
+    return show(`${room.name} ${on ? 'on' : 'off'}`);
+  }
+  const room = rooms.find(item => item.id === selected);
+  if (!room) return show('Hue: no rooms');
+  if (presets[note]) {
+    const [name, action] = presets[note];
+    await setRoom(room, action);
+    return show(`${room.name}: ${name}`);
+  }
+  if (note === 75) {
+    const scenes = Object.entries(await api('GET', '/scenes'))
+      .filter(([, scene]) => scene.type === 'GroupScene' && scene.group === room.id)
+      .sort(([, a], [, b]) => a.name.localeCompare(b.name));
+    if (!scenes.length) return show(`${room.name}: no scenes`);
+    sceneAt[room.id] = ((sceneAt[room.id] ?? -1) + 1) % scenes.length;
+    const [id, scene] = scenes[sceneAt[room.id]];
+    await api('PUT', `/groups/${room.id}/action`, { scene: id });
+    show(`${room.name}: ${scene.name}`);
+    await refresh();
+  }
+}
+
+async function knobs(moves) {
+  if (!rooms.length) await refresh();
+  const room = rooms.find(item => item.id === selected);
+  if (!room) return;
+  const action = { on: true, transitiontime: 2 };
+  if (moves.diff) {
+    // A room that is off starts from dark, so that the knob does not flash the old level.
+    const level = Math.min(100, Math.max(1, (room.on ? room.level : 0) + moves.diff));
+    if (!room.on && moves.diff < 0) return;
+    action.bri = Math.round(level * 2.54);
+    show(room.name, level);
+  }
+  if (moves.white !== undefined) {
+    action.ct = Math.round(500 - moves.white * 347 / 127); // 2000 K to 6500 K
+    show(`${room.name}: ${Math.round(1e6 / action.ct)} K`);
+  }
+  if (moves.color !== undefined) {
+    Object.assign(action, { hue: Math.round(moves.color * 65535 / 127), sat: 254 });
+    show(`${room.name}: color`, Math.round(moves.color * 100 / 127));
+  }
+  await setRoom(room, action);
+}
+
+// One command at a time. Knob moves that arrive during a command add up, so a fast turn goes directly to the last level.
+const pads = [];
+let moves, busy = false;
+async function run() {
+  if (busy) return;
+  busy = true;
+  while (pads.length || moves) {
+    try {
+      if (pads.length) {
+        await pad(pads.shift());
+      } else {
+        const last = moves;
+        moves = undefined;
+        await knobs(last);
+        await sleep(200); // the bridge drops room commands that come too fast
+      }
+    } catch (error) {
+      console.error(error.message);
+      show(`Hue: ${error.message}`);
+    }
+  }
+  busy = false;
+}
+
+createInterface({ input: process.stdin }).on('line', line => {
+  const [kind, id, value, diff] = line.split(' ').map((word, i) => i ? Number(word) : word);
+  if (!key) {
+    if (kind === 'pad') pair().catch(error => { console.error(error.message); show(`Hue: ${error.message}`); });
+    return;
+  }
+  if (kind === 'pad') pads.push(id);
+  else if (id === 22 && diff) moves = { ...moves, diff: (moves?.diff ?? 0) + diff };
+  else if (id === 23) moves = { ...moves, white: value, color: undefined };
+  else if (id === 24) moves = { ...moves, color: value, white: undefined };
+  run();
+}).on('close', () => process.exit());
+
+// Poll for changes from the Hue app and the wall switches.
+writeLights();
+(async () => {
+  let failed = false;
+  while (true) {
+    try {
+      if (key && !busy) await refresh();
+      failed = false;
+    } catch (error) {
+      if (!failed) console.error(error.message);
+      failed = true;
+    }
+    await sleep(5000);
+  }
+})();

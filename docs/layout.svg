@@ -64,18 +64,19 @@
 <text x="456" y="496" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Volume</text>
 <text x="654" y="78" font-size="22" fill="#fff" text-anchor="middle" font-weight="bold">KNOB BANK C</text>
 <rect x="534" y="90" width="240" height="452" rx="14" fill="#0c0c0c"/>
-<circle cx="600" cy="162" r="32" fill="#242424" stroke="#333" stroke-width="3"/>
+<circle cx="600" cy="162" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
 <circle cx="600" cy="162" r="22" fill="#171717"/>
-<line x1="600" y1="162" x2="611" y2="144" stroke="#444" stroke-width="4" stroke-linecap="round"/>
-<text x="600" y="216" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold"></text>
-<circle cx="708" cy="162" r="32" fill="#242424" stroke="#333" stroke-width="3"/>
+<line x1="600" y1="162" x2="611" y2="144" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
+<text x="600" y="216" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Room brightness</text>
+<circle cx="708" cy="162" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
 <circle cx="708" cy="162" r="22" fill="#171717"/>
-<line x1="708" y1="162" x2="719" y2="144" stroke="#444" stroke-width="4" stroke-linecap="round"/>
-<text x="708" y="216" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold"></text>
-<circle cx="600" cy="302" r="32" fill="#242424" stroke="#333" stroke-width="3"/>
+<line x1="708" y1="162" x2="719" y2="144" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
+<text x="708" y="216" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">White</text>
+<text x="708" y="230" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">warm / cool</text>
+<circle cx="600" cy="302" r="32" fill="#242424" stroke="#666" stroke-width="3"/>
 <circle cx="600" cy="302" r="22" fill="#171717"/>
-<line x1="600" y1="302" x2="611" y2="284" stroke="#444" stroke-width="4" stroke-linecap="round"/>
-<text x="600" y="356" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold"></text>
+<line x1="600" y1="302" x2="611" y2="284" stroke="#eee" stroke-width="4" stroke-linecap="round"/>
+<text x="600" y="356" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Color</text>
 <circle cx="708" cy="302" r="32" fill="#242424" stroke="#333" stroke-width="3"/>
 <circle cx="708" cy="302" r="22" fill="#171717"/>
 <line x1="708" y1="302" x2="719" y2="284" stroke="#444" stroke-width="4" stroke-linecap="round"/>
@@ -225,19 +226,33 @@
 <text x="1662" y="483.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">HELP</text>
 <text x="1976" y="78" font-size="22" fill="#fff" text-anchor="middle" font-weight="bold">PAD BANK C</text>
 <rect x="1750" y="90" width="452" height="452" rx="14" fill="#0c0c0c"/>
-<rect x="1766" y="106" width="96" height="96" rx="8" fill="#222"/>
-<rect x="1874" y="106" width="96" height="96" rx="8" fill="#222"/>
-<rect x="1982" y="106" width="96" height="96" rx="8" fill="#222"/>
-<rect x="2090" y="106" width="96" height="96" rx="8" fill="#222"/>
-<rect x="1766" y="214" width="96" height="96" rx="8" fill="#222"/>
-<rect x="1874" y="214" width="96" height="96" rx="8" fill="#222"/>
-<rect x="1982" y="214" width="96" height="96" rx="8" fill="#222"/>
-<rect x="2090" y="214" width="96" height="96" rx="8" fill="#222"/>
-<rect x="1766" y="322" width="96" height="96" rx="8" fill="#222"/>
-<rect x="1874" y="322" width="96" height="96" rx="8" fill="#222"/>
-<rect x="1982" y="322" width="96" height="96" rx="8" fill="#222"/>
-<rect x="2090" y="322" width="96" height="96" rx="8" fill="#222"/>
-<rect x="1766" y="430" width="96" height="96" rx="8" fill="#222"/>
+<rect x="1766" y="106" width="96" height="96" rx="8" fill="#b8860b"/>
+<text x="1814" y="159.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">ROOM 1</text>
+<rect x="1874" y="106" width="96" height="96" rx="8" fill="#b8860b"/>
+<text x="1922" y="159.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">ROOM 2</text>
+<rect x="1982" y="106" width="96" height="96" rx="8" fill="#b8860b"/>
+<text x="2030" y="159.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">ROOM 3</text>
+<rect x="2090" y="106" width="96" height="96" rx="8" fill="#b8860b"/>
+<text x="2138" y="159.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">ROOM 4</text>
+<rect x="1766" y="214" width="96" height="96" rx="8" fill="#b8860b"/>
+<text x="1814" y="267.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">ROOM 5</text>
+<rect x="1874" y="214" width="96" height="96" rx="8" fill="#b8860b"/>
+<text x="1922" y="267.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">ROOM 6</text>
+<rect x="1982" y="214" width="96" height="96" rx="8" fill="#b8860b"/>
+<text x="2030" y="267.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">ROOM 7</text>
+<rect x="2090" y="214" width="96" height="96" rx="8" fill="#b8860b"/>
+<text x="2138" y="267.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">ROOM 8</text>
+<rect x="1766" y="322" width="96" height="96" rx="8" fill="#b8860b"/>
+<text x="1814" y="375.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">BRIGHT</text>
+<rect x="1874" y="322" width="96" height="96" rx="8" fill="#b8860b"/>
+<text x="1922" y="375.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">RELAX</text>
+<rect x="1982" y="322" width="96" height="96" rx="8" fill="#b8860b"/>
+<text x="2030" y="375.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">NIGHT</text>
+<rect x="2090" y="322" width="96" height="96" rx="8" fill="#b8860b"/>
+<text x="2138" y="367.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">NEXT</text>
+<text x="2138" y="383.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">SCENE</text>
+<rect x="1766" y="430" width="96" height="96" rx="8" fill="#b8860b"/>
+<text x="1814" y="483.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">ALL OFF</text>
 <rect x="1874" y="430" width="96" height="96" rx="8" fill="#222"/>
 <rect x="1982" y="430" width="96" height="96" rx="8" fill="#222"/>
 <rect x="2090" y="430" width="96" height="96" rx="8" fill="#8e4ec6"/>
@@ -333,6 +348,8 @@
 <text x="58" y="637" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">Rex (locked)</text>
 <rect x="230" y="622" width="20" height="20" rx="5" fill="#1f8a9e"/>
 <text x="258" y="637" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">Game (locked)</text>
-<rect x="430" y="622" width="20" height="20" rx="5" fill="#222"/>
-<text x="458" y="637" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">Not used</text>
+<rect x="430" y="622" width="20" height="20" rx="5" fill="#b8860b"/>
+<text x="458" y="637" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">Hue lights</text>
+<rect x="30" y="652" width="20" height="20" rx="5" fill="#222"/>
+<text x="58" y="667" font-size="13" fill="#eee" text-anchor="start" font-weight="normal">Not used</text>
 </svg>

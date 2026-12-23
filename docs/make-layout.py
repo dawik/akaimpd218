@@ -6,14 +6,17 @@ It fails when the pads below differ from the pads that bin/akai-focus handles.
 
 A locked Godot game writes its own layout (<endpoint>.layout, autoload/akai.gd in the template):
   make-layout.py --game LAYOUT DIR  writes DIR/knobs-G.svg and DIR/pads-G.svg for the help overlay.
-  A missing or bad LAYOUT gives the router pads only."""
+  A missing or bad LAYOUT gives the router pads only.
+
+scripts/akai-hue puts the names of the Hue rooms in the bank C picture:
+  make-layout.py --hue NAMES DIR  writes DIR/pads-C.svg. NAMES is a JSON list."""
 import json
 import re
 import sys
 from html import escape
 
-COLORS = dict(voice="#e5484d", win="#3e63dd", app="#30a46c", media="#f5a524", sys="#8e4ec6", agent="#12a594", rex="#e5732e", game="#1f8a9e", off="#222")
-NAMES = dict(voice="Voice", win="Windows", app="Apps", media="Media and audio", sys="System", agent="Agent", rex="Rex (locked)", game="Game (locked)", off="Not used")
+COLORS = dict(voice="#e5484d", win="#3e63dd", app="#30a46c", media="#f5a524", sys="#8e4ec6", agent="#12a594", rex="#e5732e", game="#1f8a9e", hue="#b8860b", off="#222")
+NAMES = dict(voice="Voice", win="Windows", app="Apps", media="Media and audio", sys="System", agent="Agent", rex="Rex (locked)", game="Game (locked)", hue="Hue lights", off="Not used")
 
 # Pads from the top row (pads 13-16) to the bottom row (pads 1-4); None = not used.
 PADS = {"A": [[("TERM", "app"), ("BROWSER", "app"), ("DISCORD / IRSSI|MOD: irssi", "app"), ("SPOTIFY", "app")],
@@ -24,7 +27,10 @@ PADS = {"A": [[("TERM", "app"), ("BROWSER", "app"), ("DISCORD / IRSSI|MOD: irssi
               [("SCROLL UP", "sys"), ("SCROLL DOWN", "sys"), ("BACKGROUND", "sys"), ("SCREENSAVER", "sys")],
               [("NEW", "agent"), ("COMPACT", "agent"), ("CONTINUE", "agent"), ("STOP", "win")],
               [("TALK+SEND", "voice"), ("YES", "agent"), ("NO", "agent"), ("HELP", "sys")]],
-        "C": [[None] * 4 for _ in range(3)] + [[None, None, None, ("HELP", "sys")]],
+        "C": [[(f"ROOM {n}", "hue") for n in range(1, 5)],
+              [(f"ROOM {n}", "hue") for n in range(5, 9)],
+              [("BRIGHT", "hue"), ("RELAX", "hue"), ("NIGHT", "hue"), ("NEXT|SCENE", "hue")],
+              [("ALL OFF", "hue"), None, None, ("HELP", "sys")]],
         # Bank A while pad 7 locks it on Rex Rune (lock_pad in bin/akai-focus). Not checked against the script.
         "R": [[("NEW TAB|MOD: session", "rex"), ("BROWSER", "app"), ("DISCORD / IRSSI|MOD: irssi", "app"), ("SPOTIFY", "app")],
               [("PROMPT UP", "rex"), ("ZOOM PANE|MOD: float", "rex"), ("PROMPT DOWN", "rex"), ("CLOSE PANE|x2", "rex")],
@@ -39,7 +45,7 @@ PADS["S"][3][2] = ("HOLD TO|DIVE", "sys")
 KNOBS = {
     "A": {1: "Focus window|prev/next", 2: "Move window|MOD: next screen", 3: "Workspace|active screen", 4: "Opacity|focused window", 5: "TV volume|Live level", 6: "Volume|ring: pick|Spotify: seek"},
     "B": {1: "Brightness", 2: "Night light", 3: "Theme|prev/next", 4: "Prev / next|track", 5: "Mic volume", 6: "Volume"},
-    "C": {},
+    "C": {1: "Room brightness", 2: "White|warm / cool", 3: "Color"},
     "S": {1: "Air resistance|above 15 m/s", 2: "Gravity|normal jumps", 3: "Gravity|gold ramps", 4: "Dive strength|Space", 5: "Speed boost|perfect contact", 6: "Angle tolerance|perfect contact"},
     "R": {1: "Rex session|all hosts|MOD: move tab", 2: "Rex tab|MOD: move tab", 3: "Workspace|active screen", 4: "Opacity|focused window", 5: "TV volume|Live level", 6: "Volume|Spotify: seek"},
 }
@@ -103,8 +109,19 @@ def game(path, folder):
     open(f"{folder}/pads-G.svg", "w").write(svg(0, 50, SIZE, 492))
 
 
+def hue(names, folder):
+    names = [name.upper().replace("|", " ") for name in json.loads(names)]
+    names = [name if len(name) <= 13 else name[:12] + "…" for name in names]
+    pads = [(name, "hue") for name in names] + [None] * (8 - len(names))
+    pad_panel(0, TITLES["C"], [pads[:4], pads[4:], *PADS["C"][2:]])
+    open(f"{folder}/pads-C.svg", "w").write(svg(0, 50, SIZE, 492))
+
+
 if sys.argv[1:2] == ["--game"]:
     game(*sys.argv[2:4])
+    sys.exit()
+if sys.argv[1:2] == ["--hue"]:
+    hue(*sys.argv[2:4])
     sys.exit()
 
 press = open("bin/akai-focus").read().split("$kind == on", 1)[1].split("esac", 1)[0]

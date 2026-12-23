@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The MPD218 uses pad banks A (notes 36-51), B (52-67) and C (68-83).
-# A7 locks bank A on Rex Rune, Slipstream or a template game. Bank B uses CC 16-21. Bank C uses CC 22-27.
+# A7 locks bank A on Rex Rune, Slipstream or a template game. Bank B uses CC 16-21. Bank C (Philips Hue) uses CC 22-27.
 # Pad lights follow state (lights_sync).
 STEP=2 # knob clicks per move (a smaller number gives more moves per turn, so the knob stop is reached less often)
 declare -A last acc
@@ -131,10 +131,10 @@ help_release() {
 
 # Live pad lights (red, on/off only). Pads in $stateless are always lit and go dark while pressed. The others are lit while active:
 #   A1 dictating, A2 Swedish, A3 enter after dictation on, A7 locked, A14-16 browser/Discord/Spotify open,
-#   pad 10 playing.
+#   pad 10 playing, C1 and C9-16 Hue lights on (akai-hue writes these notes).
 # lights_sync sets all of them.
 rt=${XDG_RUNTIME_DIR:-/tmp}
-stateless=" 39 40 41 43 44 46 47 48 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 71 "
+stateless=" 39 40 41 43 44 46 47 48 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 71 72 73 74 75 "
 lights_sync() {
   local port clients on=$stateless msg= n
   [[ -e $rt/akai-anim ]] && return # lock_anim owns the lights
@@ -156,6 +156,7 @@ lights_sync() {
     klim-dictate status | jq -e .enter >/dev/null && on+="38 "
   fi
   [[ $(cat "$rt/keyboard-layout-index" 2>/dev/null) == 1 ]] && on+="37 "
+  on+=$(cat "$rt/akai-hue" 2>/dev/null)" "
   clients=$(hyprctl clients -j | jq -r '[.[].class] | join(" ")')
   [[ $clients == *chromium* ]] && on+="49 "
   [[ $clients == *discord* ]] && on+="50 "
@@ -163,7 +164,7 @@ lights_sync() {
   busctl --user list --no-legend | awk '/org.mpris.MediaPlayer2/ {print $1}' |
     while read -r name; do busctl --user get-property "$name" /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player PlaybackStatus; done |
     grep -q Playing && on+="45 "
-  for n in {36..68} 70 71; do
+  for n in {36..83}; do
     if [[ $mode == 6 && $n -le 51 ]]; then
       if [[ $game_on == *" $n "* ]]; then msg+=$(printf '99 %02X 7F ' "$n"); else msg+=$(printf '89 %02X 00 ' "$n"); fi
       continue
@@ -522,6 +523,7 @@ save_knobs() {
 mod=0
 rm -f "$rt/akai-lock" "$rt/akai-anim"
 help_start
+exec {hue_fd}> >(exec akai-hue) # one Hue client for the life of the script
 lights_poll &
 clear_lock() {
   local addr mode
@@ -595,6 +597,7 @@ while true; do
         65) agent_send "show the git diff and summarize it" & ;;
         66) tap2 66 && { agent_send "commit the changes" & } ;; # double tap
         67) tap2 67 && { agent_send "push the commits" & } ;;
+        68|72|73|74|75|76|77|78|79|80|81|82|83) echo "pad $n" >&"$hue_fd" ;; # bank C: Philips Hue
       esac
       continue
     fi
@@ -642,8 +645,8 @@ while true; do
       knob_bank=$bank
       if (( help_shown )); then help_update; fi
     fi
-    (( bank == 3 )) && continue
     prev=${last[$cc]:-$val}; last[$cc]=$val
+    if (( bank == 3 )); then echo "knob $cc $val $((val - prev))" >&"$hue_fd"; continue; fi
     game_control=0
     if (( bank == 1 && (layout == 5 || layout == 6) )); then
       game_control=1

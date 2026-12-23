@@ -9,7 +9,7 @@ A small bash script reads the MIDI events and sends commands to Hyprland.
 
 The MPD218 has 3 pad banks (PAD BANK button) and 3 knob banks (KNOB BANK button).
 Pad notes (channel 10): bank A 36-51, bank B 52-67, bank C 68-83. Pad 1 is at the bottom left.
-Knob controllers (CC): bank A 3, 9, 12, 13, 14, 15. Bank B 16-21. The CC numbers of bank B are [INFERENCE] from the MPD218 default preset: check them with `aseqdump -p MPD218`. Bank C (22-27) is free.
+Knob controllers (CC): bank A 3, 9, 12, 13, 14, 15. Bank B 16-21. The CC numbers of banks B and C are [INFERENCE] from the MPD218 default preset: check them with `aseqdump -p MPD218`. Bank C (22-27) controls the Philips Hue lights.
 
 Ergonomics:
 - Push to talk is pad 1, in the corner.
@@ -229,6 +229,7 @@ It does not take mouse input or keyboard focus. There is no cancel action.
 | `akai-ring/help.qml` | The overlay reads `$XDG_RUNTIME_DIR/akai-bank`. The first digit selects pads and the second selects knobs. 1 = A, 2 = B, 3 = C, 4 = Rex Rune, 5 = Slipstream, 6 = Godot game (the pictures in `$XDG_RUNTIME_DIR/akai-help`). `off` hides the overlay. |
 | `scripts/rex-terminal` | Opens the Rex Rune terminal for a window's directory (pad 13). |
 | `scripts/akai-rex` | Rex actions for the locked layout: session, tab move, float, and the next pane that waits for you. |
+| `scripts/akai-hue` | Philips Hue client for bank C. `bin/akai-focus` starts it and sends it the pad and knob events. |
 | `scripts/keyboard-layout-next` | Switches the keyboard layout, Swedish and English (pad 2). |
 | `scripts/superwhisper-follow-layout` | Sets the Superwhisper language to match the keyboard layout. |
 | `scripts/superwhisper-kb-sync` | Sets the Superwhisper mode from the language. |
@@ -257,9 +258,35 @@ Press PAD BANK to select a bank. The computer cannot select a bank.
 
 ### Pads, bank C
 
-| Pad | Action |
+Bank C controls the Philips Hue lights.
+
+```
+| 13 ROOM 1    | 14 ROOM 2    | 15 ROOM 3    | 16 ROOM 4    |
+| 9 ROOM 5     | 10 ROOM 6    | 11 ROOM 7    | 12 ROOM 8    |
+| 5 BRIGHT     | 6 RELAX      | 7 NIGHT      | 8 NEXT SCENE |
+| 1 ALL OFF    | 2 -          | 3 -          | 4 HELP       |
+```
+
+| Pad (note) | Action |
 | --- | --- |
-| 4 (note 71) | Hold it to show help. Tap it to keep help open. Tap it again to close help. |
+| 1 (68) | Turn off all lights in the home. |
+| 4 (71) | Hold it to show help. Tap it to keep help open. Tap it again to close help. |
+| 5, 6, 7 (72, 73, 74) | Set the selected room to bright white, dim warm white, or the lowest warm white. |
+| 8 (75) | Go to the next Hue scene of the selected room. |
+| 13-16, 9-12 (80-83, 76-79) | Turn the room on or off, and select it for the knobs and for pads 5 to 8. |
+
+| Knob | Action |
+| --- | --- |
+| 1 (CC22) | Brightness of the selected room, 1% for each click. If the room is off, it turns on from dark. |
+| 2 (CC23) | White temperature, 2000 K to 6500 K. The knob position is the temperature. |
+| 3 (CC24) | Color. The knob position is the color. |
+
+The rooms are the first eight rooms of the Hue app, in alphabetical order. Help shows their names.
+Before the first room press, the selected room is the first room that is on.
+
+To connect the bridge, press any bank C pad except pad 4. Then press the button on the Hue bridge in 60 seconds.
+The script saves the key in `~/.local/state/akai-hue-key` with mode `600`. To connect again, delete this file and restart the service.
+The bridge address is `ecb5fa8209c9.local`. If you replace the bridge, change it in `scripts/akai-hue`.
 
 ## Pad lights
 
@@ -296,6 +323,8 @@ The pad lights show state (`lights_sync` in `bin/akai-focus`). Pads that have no
 | Pad 4 (A, B, C) | The light stays on until you press the pad. It comes on again when you release it. |
 | Pad 14, 15, 16 (A) | A browser, Discord or Spotify window is open |
 | Pad 10 (A) | A media player is playing |
+| Pad 1 (C) | A light in one of the rooms is on |
+| Pads 9 to 16 (C) | A light in the room is on. The script reads the bridge every 5 seconds. |
 | All other used pads | Always |
 
 A background loop checks the state every 2 seconds. Pad presses update the lights at once.
