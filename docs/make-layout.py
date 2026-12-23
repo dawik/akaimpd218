@@ -30,7 +30,7 @@ PADS = {"A": [[("TERM", "app"), ("BROWSER", "app"), ("DISCORD / IRSSI|MOD: irssi
         "C": [[(f"ROOM {n}", "hue") for n in range(1, 5)],
               [(f"ROOM {n}", "hue") for n in range(5, 9)],
               [("BRIGHT", "hue"), ("RELAX", "hue"), ("NIGHT", "hue"), ("NEXT|SCENE", "hue")],
-              [("ALL OFF", "hue"), None, None, ("HELP", "sys")]],
+              [("ALL OFF", "hue"), ("DIMMER", "hue"), ("BRIGHTER", "hue"), ("HELP", "sys")]],
         # Bank A while pad 7 locks it on Rex Rune (lock_pad in bin/akai-focus). Not checked against the script.
         "R": [[("NEW TAB|MOD: session", "rex"), ("BROWSER", "app"), ("DISCORD / IRSSI|MOD: irssi", "app"), ("SPOTIFY", "app")],
               [("PROMPT UP", "rex"), ("ZOOM PANE|MOD: float", "rex"), ("PROMPT DOWN", "rex"), ("CLOSE PANE|x2", "rex")],
@@ -45,7 +45,7 @@ PADS["S"][3][2] = ("HOLD TO|DIVE", "sys")
 KNOBS = {
     "A": {1: "Focus window|prev/next", 2: "Move window|MOD: next screen", 3: "Workspace|active screen", 4: "Opacity|focused window", 5: "TV volume|Live level", 6: "Volume|ring: pick|Spotify: seek"},
     "B": {1: "Brightness", 2: "Night light", 3: "Theme|prev/next", 4: "Prev / next|track", 5: "Mic volume", 6: "Volume"},
-    "C": {1: "Room brightness", 2: "White|warm / cool", 3: "Color"},
+    "C": {2: "White|warm / cool", 3: "Color"},
     "S": {1: "Air resistance|above 15 m/s", 2: "Gravity|normal jumps", 3: "Gravity|gold ramps", 4: "Dive strength|Space", 5: "Speed boost|perfect contact", 6: "Angle tolerance|perfect contact"},
     "R": {1: "Rex session|all hosts|MOD: move tab", 2: "Rex tab|MOD: move tab", 3: "Workspace|active screen", 4: "Opacity|focused window", 5: "TV volume|Live level", 6: "Volume|Spotify: seek"},
 }

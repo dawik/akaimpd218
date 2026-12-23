@@ -134,7 +134,7 @@ help_release() {
 #   pad 10 playing, C1 and C9-16 Hue lights on (akai-hue writes these notes).
 # lights_sync sets all of them.
 rt=${XDG_RUNTIME_DIR:-/tmp}
-stateless=" 39 40 41 43 44 46 47 48 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 71 72 73 74 75 "
+stateless=" 39 40 41 43 44 46 47 48 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 69 70 71 72 73 74 75 "
 lights_sync() {
   local port clients on=$stateless msg= n
   [[ -e $rt/akai-anim ]] && return # lock_anim owns the lights
@@ -597,7 +597,7 @@ while true; do
         65) agent_send "show the git diff and summarize it" & ;;
         66) tap2 66 && { agent_send "commit the changes" & } ;; # double tap
         67) tap2 67 && { agent_send "push the commits" & } ;;
-        68|72|73|74|75|76|77|78|79|80|81|82|83) echo "pad $n" >&"$hue_fd" ;; # bank C: Philips Hue
+        68|69|70|72|73|74|75|76|77|78|79|80|81|82|83) echo "pad $n" >&"$hue_fd" ;; # bank C: Philips Hue
       esac
       continue
     fi
@@ -645,8 +645,8 @@ while true; do
       knob_bank=$bank
       if (( help_shown )); then help_update; fi
     fi
+    if (( bank == 3 )); then echo "knob $cc $val" >&"$hue_fd"; continue; fi
     prev=${last[$cc]:-$val}; last[$cc]=$val
-    if (( bank == 3 )); then echo "knob $cc $val $((val - prev))" >&"$hue_fd"; continue; fi
     game_control=0
     if (( bank == 1 && (layout == 5 || layout == 6) )); then
       game_control=1

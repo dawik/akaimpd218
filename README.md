@@ -264,20 +264,20 @@ Bank C controls the Philips Hue lights.
 | 13 ROOM 1    | 14 ROOM 2    | 15 ROOM 3    | 16 ROOM 4    |
 | 9 ROOM 5     | 10 ROOM 6    | 11 ROOM 7    | 12 ROOM 8    |
 | 5 BRIGHT     | 6 RELAX      | 7 NIGHT      | 8 NEXT SCENE |
-| 1 ALL OFF    | 2 -          | 3 -          | 4 HELP       |
+| 1 ALL OFF    | 2 DIMMER     | 3 BRIGHTER   | 4 HELP       |
 ```
 
 | Pad (note) | Action |
 | --- | --- |
 | 1 (68) | Turn off all lights in the home. |
+| 2, 3 (69, 70) | Decrease or increase the brightness of the selected room by 10%. The lowest level is 1%. If the room is off, pad 3 turns it on at 10%. |
 | 4 (71) | Hold it to show help. Tap it to keep help open. Tap it again to close help. |
 | 5, 6, 7 (72, 73, 74) | Set the selected room to bright white, dim warm white, or the lowest warm white. |
 | 8 (75) | Go to the next Hue scene of the selected room. |
-| 13-16, 9-12 (80-83, 76-79) | Turn the room on or off, and select it for the knobs and for pads 5 to 8. |
+| 13-16, 9-12 (80-83, 76-79) | Turn the room on or off, and select it for the knobs and for pads 2, 3 and 5 to 8. |
 
 | Knob | Action |
 | --- | --- |
-| 1 (CC22) | Brightness of the selected room, 1% for each click. If the room is off, it turns on from dark. |
 | 2 (CC23) | White temperature, 2000 K to 6500 K. The knob position is the temperature. |
 | 3 (CC24) | Color. The knob position is the color. |
 

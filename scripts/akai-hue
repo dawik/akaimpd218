@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Philips Hue control for bank C. bin/akai-focus writes one event per line to stdin:
 //   pad <note>             a pad press, 68-83
-//   knob <cc> <val> <diff> a knob move, CC 22-27: the position (0-127) and the change
+//   knob <cc> <val>        a knob position (0-127), CC 22-27
 // It writes the notes of the pads that must be lit to $XDG_RUNTIME_DIR/akai-hue.
 const { execFile } = require('node:child_process');
 const { mkdirSync, readFileSync, writeFileSync } = require('node:fs');
@@ -13,6 +13,7 @@ const stateDir = `${process.env.HOME}/.local/state`;
 const keyFile = `${stateDir}/akai-hue-key`;
 const lightsFile = `${process.env.XDG_RUNTIME_DIR || '/tmp'}/akai-hue`;
 const roomNotes = [80, 81, 82, 83, 76, 77, 78, 79]; // pads 13-16, then pads 9-12
+const dimSteps = { 69: -10, 70: 10 }; // pads 2 and 3: brightness change in percent
 const presets = {
   72: ['Bright', { on: true, bri: 254, ct: 233 }],
   73: ['Relax', { on: true, bri: 143, ct: 447 }],
@@ -163,15 +164,15 @@ async function pad(note) {
   }
 }
 
-async function knobs(moves) {
+async function adjust(moves) {
   if (!rooms.length) await refresh();
   const room = rooms.find(item => item.id === selected);
   if (!room) return;
   const action = { on: true, transitiontime: 2 };
-  if (moves.diff) {
-    // A room that is off starts from dark, so that the knob does not flash the old level.
+  if (moves.diff !== undefined) {
+    // A room that is off starts from dark, so that the pad does not flash the old level.
     const level = Math.min(100, Math.max(1, (room.on ? room.level : 0) + moves.diff));
-    if (!room.on && moves.diff < 0) return;
+    if (!room.on && moves.diff <= 0) return;
     action.bri = Math.round(level * 2.54);
     show(room.name, level);
   }
@@ -186,7 +187,7 @@ async function knobs(moves) {
   await setRoom(room, action);
 }
 
-// One command at a time. Knob moves that arrive during a command add up, so a fast turn goes directly to the last level.
+// One command at a time. Brightness steps and knob moves that arrive during a command add up, so fast taps go directly to the last level.
 const pads = [];
 let moves, busy = false;
 async function run() {
@@ -199,7 +200,7 @@ async function run() {
       } else {
         const last = moves;
         moves = undefined;
-        await knobs(last);
+        await adjust(last);
         await sleep(200); // the bridge drops room commands that come too fast
       }
     } catch (error) {
@@ -211,13 +212,13 @@ async function run() {
 }
 
 createInterface({ input: process.stdin }).on('line', line => {
-  const [kind, id, value, diff] = line.split(' ').map((word, i) => i ? Number(word) : word);
+  const [kind, id, value] = line.split(' ').map((word, i) => i ? Number(word) : word);
   if (!key) {
     if (kind === 'pad') pair().catch(error => { console.error(error.message); show(`Hue: ${error.message}`); });
     return;
   }
-  if (kind === 'pad') pads.push(id);
-  else if (id === 22 && diff) moves = { ...moves, diff: (moves?.diff ?? 0) + diff };
+  if (kind === 'pad' && dimSteps[id]) moves = { ...moves, diff: (moves?.diff ?? 0) + dimSteps[id] };
+  else if (kind === 'pad') pads.push(id);
   else if (id === 23) moves = { ...moves, white: value, color: undefined };
   else if (id === 24) moves = { ...moves, color: value, white: undefined };
   run();
