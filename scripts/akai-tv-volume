@@ -8,12 +8,20 @@ const tv = '192.168.0.176';
 const feedback = createSocket('udp4');
 feedback.unref();
 let control, remote, timer, pressTimer, pending = 0, halfStep = 0;
-let lastStep = 0, lastReport = 0;
+let lastStep = 0, arc = true, arcTimer, arcPresses = 0;
 let volumeTimer, lastButton, lastDisplay = 0, request = 0;
+let osdBusy = false, nextMessage;
 
+// Run one OSD command at a time and keep only the newest message, so that an old level cannot replace a new one.
 function show(message) {
+  nextMessage = message;
+  if (osdBusy) return;
+  osdBusy = true;
+  nextMessage = undefined;
   execFile('omarchy-osd', ['-i', 'volume-high', '-m', message], error => {
     if (error) console.error(error.message);
+    osdBusy = false;
+    if (nextMessage !== undefined) show(nextMessage);
   });
 }
 
@@ -21,11 +29,24 @@ feedback.on('error', error => console.error(error.message));
 feedback.on('message', (data, source) => {
   if (source.address !== tv || source.port !== 41218 || Date.now() - lastStep > 2000) return;
   const text = data.toString();
-  if (!/^(?:100|[1-9]?[0-9])%$|^Muted$/.test(text)) return;
-  lastReport = Date.now();
-  clearTimeout(volumeTimer);
-  show(`TV ${text}`);
+  if (text === 'none') return useButtons();
+  if (text !== 'ok' && !/^(?:100|[1-9]?[0-9])%$|^Muted$/.test(text)) return;
+  clearTimeout(arcTimer);
+  arcTimer = null;
+  arcPresses = 0;
+  if (text !== 'ok') show(`TV ${text}`);
 });
+
+// No ARC device answers: send TV remote buttons until the connection is idle for 30 seconds.
+function useButtons() {
+  if (!arc) return;
+  arc = false;
+  clearTimeout(arcTimer);
+  arcTimer = null;
+  const presses = arcPresses;
+  arcPresses = 0;
+  if (presses) pressButtons(presses);
+}
 
 function disconnect() {
   clearTimeout(timer);
@@ -35,6 +56,7 @@ function disconnect() {
   if (pending) show('TV unavailable');
   lastButton = null;
   pending = 0;
+  arc = true;
   for (const socket of [remote, control]) {
     if (!socket) continue;
     socket.onclose = socket.onmessage = socket.onopen = null;
@@ -48,8 +70,6 @@ function sendButtons() {
   if (pending) {
     const direction = Math.sign(pending);
     const name = direction > 0 ? 'VOLUMEUP' : 'VOLUMEDOWN';
-    lastStep = Date.now();
-    feedback.send('volume', 41218, tv);
     remote.send(`type:button\nname:${name}\n\n`);
     pending -= direction;
     // The TV can combine volume presses that arrive too close together.
@@ -57,12 +77,12 @@ function sendButtons() {
       pressTimer = null;
       if (pending) sendButtons();
     }, 350);
-    if (lastStep - lastReport > 1500 && (name !== lastButton || lastStep - lastDisplay > 500)) {
+    if (name !== lastButton || Date.now() - lastDisplay > 500) {
       show(direction > 0 ? 'TV volume +' : 'TV volume −');
       lastButton = name;
       lastDisplay = Date.now();
     }
-    // Use SSAP for the TV speakers if no ARC report arrives.
+    // Read the level of the TV speakers.
     const id = `volume-${++request}`;
     clearTimeout(volumeTimer);
     volumeTimer = setTimeout(() => {
@@ -106,15 +126,29 @@ function connect() {
   };
 }
 
-createInterface({ input: process.stdin }).on('line', step => {
-  // Five points need two and a half CEC presses. Keep the remainder so a reversal cancels the last step.
-  const total = halfStep + 5 * Number(step);
-  const presses = Math.floor(total / 2);
-  halfStep = total - 2 * presses;
-  pending += presses;
+// Drop old presses: the volume must stop soon after the knob stops, and a reversal must act at once.
+function addPresses(queue, presses, limit) {
+  if (queue * presses < 0) queue = 0;
+  return Math.max(-limit, Math.min(limit, queue + presses));
+}
+
+function pressButtons(presses) {
+  pending = addPresses(pending, presses, 1);
   if (remote?.readyState === WebSocket.OPEN) sendButtons();
   else if (!control) {
     try { connect(); }
     catch (error) { console.error(error.message); disconnect(); }
   }
+}
+
+createInterface({ input: process.stdin }).on('line', step => {
+  // Five points need two and a half CEC presses. Keep the remainder so a reversal cancels the last step.
+  const total = halfStep + 5 * Number(step);
+  const presses = Math.floor(total / 2);
+  halfStep = total - 2 * presses;
+  lastStep = Date.now();
+  if (!arc) return pressButtons(presses);
+  arcPresses = addPresses(arcPresses, presses, 3);
+  feedback.send(String(presses), 41218, tv);
+  arcTimer ??= setTimeout(useButtons, 400);
 }).on('close', disconnect);

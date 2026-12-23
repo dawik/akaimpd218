@@ -201,9 +201,10 @@ dictation_stop() {
 }
 
 # Knob levels (volume, mic, brightness) are tracked here: the OSD shows at once and the hardware call needs no read.
-# A knob flushes at each click. Clicks that arrive during a flush add up in *_pending for the next one.
+# The event loop calls knobs_flush only when no event waits. Clicks that arrive during a flush add up in *_pending, so a
+# fast turn goes directly to the last level. Each flush waits for its OSD, so that an old level cannot replace a new one.
 declare -A lvl lvl_at
-vol_pending=0 mic_pending=0 bright_pending=0 vol_sink= mic_icon=microphone
+vol_pending=0 mic_pending=0 bright_pending=0 seek_pending=0 opacity_pending= night_pending= vol_sink= mic_icon=microphone
 
 # knob_level <vol|mic|bright> <clicks>: sets the new level (0-100, brightness 1-100) in lvl[]. It reads the system again
 # after 2 s without a click, because the level may have changed elsewhere.
@@ -226,6 +227,12 @@ knob_level() {
   lvl[$k]=$v lvl_at[$k]=${EPOCHREALTIME/./}
 }
 
+seek_flush() {
+  (( seek_pending == 0 )) && return
+  local clicks=$seek_pending; seek_pending=0
+  spotify_seek "$clicks"
+}
+
 spotify_seek() {
   local player=(org.mpris.MediaPlayer2.spotify /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player)
   local now=${EPOCHREALTIME/./} metadata position
@@ -242,30 +249,60 @@ spotify_seek() {
   (( target >= duration )) && target=$(( duration - 1 ))
   busctl --user call "${player[@]}" SetPosition ox "$track" "$target" || return
   seek_at=$now
-  omarchy-osd -i "󰓇" -m "$(printf 'Spotify %d:%02d' $((target / 60000000)) $((target / 1000000 % 60)))" -p "$((target * 100 / duration))" &
+  omarchy-osd -i "󰓇" -m "$(printf 'Spotify %d:%02d' $((target / 60000000)) $((target / 1000000 % 60)))" -p "$((target * 100 / duration))"
 }
 
 volume_flush() {
   (( vol_pending == 0 )) && return
   knob_level vol $vol_pending; vol_pending=0
   omarchy-osd -i "$([[ ${lvl[vol]} -eq 0 ]] && echo volume-muted || echo volume-high)" -p "${lvl[vol]}" &
-  pactl set-sink-mute "$vol_sink" 0
+  local osd=$!
+  pactl set-sink-mute "$vol_sink" 0 &
+  local mute=$!
   pactl set-sink-volume "$vol_sink" "${lvl[vol]}%"
+  wait "$osd" "$mute"
 }
 
 mic_flush() {
   (( mic_pending == 0 )) && return
   knob_level mic $mic_pending; mic_pending=0
   omarchy-osd -i "$mic_icon" -p "${lvl[mic]}" &
+  local osd=$!
   wpctl set-volume @DEFAULT_AUDIO_SOURCE@ "${lvl[mic]}%"
+  wait "$osd"
 }
 
 bright_flush() {
   (( bright_pending == 0 )) && return
   knob_level bright $bright_pending; bright_pending=0
   omarchy-osd -i brightness -p "${lvl[bright]}" &
+  local osd=$!
   omarchy-brightness-display --no-osd "${lvl[bright]}%" >/dev/null 2>&1
+  wait "$osd"
 }
+
+# Opacity of the focused window, 30% to 100% (the knob position is the level).
+opacity_flush() {
+  [[ -n $opacity_pending ]] || return
+  local pct=$(( 30 + opacity_pending * 70 / 127 )); opacity_pending=
+  omarchy-osd -i "󰗌" -p "$pct" &
+  local osd=$!
+  hyprctl dispatch "hl.dsp.window.set_prop({ prop = \"opacity\", value = \"$(( pct / 100 )).$(printf %02d $(( pct % 100 )))\" })" >/dev/null
+  wait "$osd"
+}
+
+# Night light, 3000 K to 6500 K (the knob position is the temperature); the top is off.
+night_flush() {
+  [[ -n $night_pending ]] || return
+  local val=$night_pending osd; night_pending=
+  omarchy-osd -i "󰖔" -p $(( val * 100 / 127 )) &
+  osd=$!
+  pgrep -x hyprsunset >/dev/null || { setsid uwsm-app -- hyprsunset >/dev/null 2>&1 & sleep 1; }
+  if (( val == 127 )); then hyprctl hyprsunset identity >/dev/null 2>&1; else hyprctl hyprsunset temperature $(( 3000 + val * 3500 / 127 )) >/dev/null 2>&1; fi
+  wait "$osd"
+}
+
+knobs_flush() { volume_flush; mic_flush; bright_flush; seek_flush; opacity_flush; night_flush; }
 
 # theme_step <+1|-1>: apply the next or previous theme. A click that comes while a theme is being applied is skipped.
 theme_step() {
@@ -503,6 +540,7 @@ while true; do
   lights_sync
   if [[ -f $game_file ]]; then read -ra knobs < "$game_file"; fi
   aseqdump -p MPD218 2>/dev/null | while true; do
+    read -t 0 || knobs_flush # no event waits
     read -r -t 0.05 _ ev kind _ _ cc _ val; rc=$?
     (( rc == 1 )) && break # device gone
     if (( rc > 128 )); then continue; fi # idle
@@ -627,35 +665,21 @@ while true; do
     fi
     if [[ $cc == 15 && -n $spotify_pad ]]; then
       spotify_pad=seek
-      (( val != prev )) && spotify_seek "$(( val - prev ))"
+      seek_pending=$(( seek_pending + val - prev ))
       continue
     fi
     if [[ $cc == 21 ]] || { [[ $cc == 15 ]] && ! ring_alive; }; then # 1% volume per click
       vol_pending=$(( vol_pending + val - prev ))
-      # Flush at once; clicks that arrive during the flush add up.
-      volume_flush
       continue
     fi
-    if [[ $cc == 13 ]]; then # knob 4, bank A: opacity of the focused window, 30% to 100% (the knob position is the level)
-      pct=$(( 30 + val * 70 / 127 ))
-      omarchy-osd -i "󰗌" -p "$pct" &
-      hyprctl dispatch "hl.dsp.window.set_prop({ prop = \"opacity\", value = \"$(( pct / 100 )).$(printf %02d $(( pct % 100 )))\" })" >/dev/null
-      continue
-    fi
-    if [[ $cc == 17 ]]; then # knob 2, bank B: night light, 3000 K to 6500 K (the knob position is the temperature); the top is off
-      omarchy-osd -i "󰖔" -p $(( val * 100 / 127 )) &
-      pgrep -x hyprsunset >/dev/null || { setsid uwsm-app -- hyprsunset >/dev/null 2>&1 & sleep 1; }
-      if (( val == 127 )); then hyprctl hyprsunset identity >/dev/null 2>&1; else hyprctl hyprsunset temperature $(( 3000 + val * 3500 / 127 )) >/dev/null 2>&1; fi
-      continue
-    fi
+    if [[ $cc == 13 ]]; then opacity_pending=$val; continue; fi # knob 4, bank A
+    if [[ $cc == 17 ]]; then night_pending=$val; continue; fi # knob 2, bank B
     if [[ $cc == 16 ]]; then # knob 1, bank B: display brightness
       bright_pending=$(( bright_pending + val - prev ))
-      bright_flush
       continue
     fi
     if [[ $cc == 20 ]]; then # knob 5, bank B: microphone volume, 1% per click, maximum 100%
       mic_pending=$(( mic_pending + val - prev ))
-      mic_flush
       continue
     fi
     a=$(( ${acc[$cc]:-0} + val - prev ))

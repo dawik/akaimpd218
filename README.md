@@ -173,16 +173,19 @@ Set both banks to A. Hold the Spotify pad (16) and turn knob 6 to move through t
 Each click moves two seconds. Turn clockwise to go forward or counterclockwise to go back.
 The desktop OSD shows the target time. Release the pad to restore volume control. Tap the pad to open Spotify.
 
-Knob 5 in bank A sends two or three volume button presses per step to the LG TV at `192.168.0.176`.
+Knob 5 in bank A sends two or three volume presses per step to the LG TV at `192.168.0.176`.
 On the SDK-A802 ARC extractor, this alternates 4- and 6-point steps for an average of 5 percentage points per step.
-The desktop OSD shows the ARC volume as you turn the knob.
-The TV script `webos/70-arc-volume` accepts requests from `192.168.0.190` on UDP port `41218`.
-If no ARC report arrives, the OSD shows the direction and any adjustable level from the TV.
+The desktop OSD shows the new ARC volume at once, and then the level that the soundbar reports.
+The TV script `webos/70-arc-volume` accepts the presses from `192.168.0.190` on UDP port `41218` and sends them through HDMI-CEC.
+HDMI-CEC sends about nine presses (18 points) each second. The TV keeps three presses at most, so the volume stops about half a second after the knob.
+A very fast turn thus changes the volume less than a slow turn. For a large change, continue to turn the knob.
+If no ARC device answers, the script sends TV remote buttons. The OSD then shows the direction and any adjustable level from the TV.
 For this control, install Node.js 22.4 or later. Save the TV SSAP client key in `~/.local/state/akai-tv-key` with mode `600`.
 For an external ARC device, enable SIMPLINK (HDMI-CEC) on the TV. The device must support CEC volume control.
 
 Knob 6 of bank A (when the ring is closed) and knob 6 of bank B change the volume relative to its last position, so it does not make the volume jump.
-The script sums the clicks and sends them about every 100 ms, so a fast turn does not queue many slow volume commands.
+The script adds the clicks that arrive during a volume command, so a fast turn goes directly to the last level.
+The microphone, brightness, night light, opacity and Spotify seek knobs do the same.
 
 Knob 1 goes through the visible windows in a fixed order: screen by screen from left to right, then window by window from left to right and top to bottom. Clockwise goes to the next window and counter-clockwise to the previous one. It continues on the next screen and stops at the first and the last window.
 Knob 2 uses the same order. It swaps the focused window with the previous or next window, also across screens. At the first or last window it moves the window to the screen on that side, also when that screen has no windows. Hyprland does not swap a fullscreen window.
