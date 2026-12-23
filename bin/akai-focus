@@ -171,6 +171,7 @@ lights_sync() {
     fi
     if [[ $on == *" $n "* || $on == "$n "* || $on == *" $n" ]]; then msg+=$(printf '99 %02X 7F ' "$n"); else msg+=$(printf '89 %02X 00 ' "$n"); fi
   done
+  echo "$msg" > "$rt/akai-lights" # the Pad page of Mainframe reads this
   amidi -p "$port" -S "$msg"
 }
 
@@ -543,7 +544,7 @@ while true; do
   if [[ -f $game_file ]]; then read -ra knobs < "$game_file"; fi
   aseqdump -p MPD218 2>/dev/null | while true; do
     read -t 0 || knobs_flush # no event waits
-    read -r -t 0.05 _ ev kind _ _ cc _ val; rc=$?
+    read -r -t 0.05 _ ev kind ch _ cc _ val; rc=$?
     (( rc == 1 )) && break # device gone
     if (( rc > 128 )); then continue; fi # idle
     # pad 12 (note 47) closes the window on a double tap
@@ -646,7 +647,8 @@ while true; do
       if (( help_shown )); then help_update; fi
     fi
     if (( bank == 3 )); then echo "knob $cc $val" >&"$hue_fd"; continue; fi
-    prev=${last[$cc]:-$val}; last[$cc]=$val
+    # The virtual MPD218 of Mainframe sends its knobs on another channel, so its positions do not mix with the real knobs.
+    prev=${last[$ch$cc]:-$val}; last[$ch$cc]=$val
     game_control=0
     if (( bank == 1 && (layout == 5 || layout == 6) )); then
       game_control=1

@@ -341,6 +341,13 @@ Run `aseqdump -p MPD218` and press a pad or turn a knob.
 The output shows the note number or the controller number.
 Add the number to the `case` statements in `bin/akai-focus`.
 
+## Virtual MPD218
+
+The **Pad** page of Mainframe (`../mainframe`, `pad.js`) sends the same MIDI events to `aseqdump` as the MPD218.
+It uses the notes of the device. Its knobs send on channel 16, so the script keeps their last positions apart from the real knobs.
+The script writes the light messages to `$XDG_RUNTIME_DIR/akai-lights`. The page also reads `akai-lock` and the overlay pictures in `~/.config/akai-ring`.
+If you change these files or the position of a pad or a knob in `docs/make-layout.py`, also change `pad.js` in Mainframe.
+
 ## Known limits
 
 - The script waits for the MPD218. If it is not connected, the script tries again every 2 seconds.
