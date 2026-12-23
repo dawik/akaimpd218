@@ -12,7 +12,8 @@ const bridge = process.env.AKAI_HUE_BRIDGE || 'https://ecb5fa8209c9.local';
 const stateDir = `${process.env.HOME}/.local/state`;
 const keyFile = `${stateDir}/akai-hue-key`;
 const lightsFile = `${process.env.XDG_RUNTIME_DIR || '/tmp'}/akai-hue`;
-const roomNotes = [80, 81, 82, 83, 76, 77, 78, 79]; // pads 13-16, then pads 9-12
+const roomNotes = [80, 81, 82, 83, 77, 78, 79]; // pads 13-16, then pads 10-12
+const cozy = { bri: 254, ct: 370 }; // pad 9: full brightness, 2700 K
 const dimSteps = { 69: -10, 70: 10 }; // pads 2 and 3: brightness change in percent
 const presets = {
   72: ['Bright', { on: true, bri: 254, ct: 233 }],
@@ -161,6 +162,34 @@ async function setRoom(old, action) {
   return room;
 }
 
+async function roomScenes(room) {
+  return Object.entries(await api('GET', '/scenes'))
+    .filter(([, scene]) => scene.type === 'GroupScene' && scene.group === room.id)
+    .map(([id, scene]) => ({ id, name: scene.name }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+async function recall(room, scene) {
+  await api('PUT', `/groups/${room.id}/action`, { scene: scene.id });
+  show(`${room.name}: ${scene.name}`);
+  if (pads.length) return; // the next press waits: skip the values of this scene
+  await sleep(500); // let the lamps report the new values
+  await refresh();
+  const current = rooms.find(item => item.id === room.id);
+  if (current) showRoom(current, scene.name);
+}
+
+// Create the Hue scene "Cozy" for the room. After that, the Hue app can change it.
+async function createCozy(room) {
+  const [group, lamps] = await Promise.all([api('GET', `/groups/${room.id}`), api('GET', '/lights')]);
+  const lightstates = Object.fromEntries(group.lights.map(id => {
+    const supported = Object.entries(cozy).filter(([name]) => name in lamps[id].state);
+    return [id, { on: true, ...Object.fromEntries(supported) }];
+  }));
+  const [answer] = await api('POST', '/scenes', { name: 'Cozy', type: 'GroupScene', group: room.id, recycle: false, lightstates });
+  return { id: answer.success.id, name: 'Cozy' };
+}
+
 async function pad(note) {
   if (!rooms.length) await refresh();
   if (note === 68) {
@@ -181,20 +210,12 @@ async function pad(note) {
     const [name, action] = presets[note];
     return showRoom(await setRoom(room, action), name);
   }
+  const scenes = await roomScenes(room);
+  if (note === 76) return recall(room, scenes.find(scene => scene.name === 'Cozy') ?? await createCozy(room));
   if (note === 75) {
-    const scenes = Object.entries(await api('GET', '/scenes'))
-      .filter(([, scene]) => scene.type === 'GroupScene' && scene.group === room.id)
-      .sort(([, a], [, b]) => a.name.localeCompare(b.name));
     if (!scenes.length) return show(`${room.name}: no scenes`);
     sceneAt[room.id] = ((sceneAt[room.id] ?? -1) + 1) % scenes.length;
-    const [id, scene] = scenes[sceneAt[room.id]];
-    await api('PUT', `/groups/${room.id}/action`, { scene: id });
-    show(`${room.name}: ${scene.name}`);
-    if (pads.length) return; // the next press waits: skip the values of this scene
-    await sleep(500); // let the lamps report the new values
-    await refresh();
-    const current = rooms.find(item => item.id === room.id);
-    if (current) showRoom(current, scene.name);
+    return recall(room, scenes[sceneAt[room.id]]);
   }
 }
 
@@ -203,11 +224,11 @@ async function adjust(moves) {
   const room = rooms.find(item => item.id === selected);
   if (!room) return;
   const action = { on: true, transitiontime: 2 };
-  if (moves.diff !== undefined) {
+  if (moves.level !== undefined || moves.diff !== undefined) {
+    if (moves.level === undefined && !room.on && moves.diff <= 0) return;
     // A room that is off starts from dark, so that the pad does not flash the old level.
-    const level = Math.min(100, Math.max(1, (room.on ? room.level : 0) + moves.diff));
-    if (!room.on && moves.diff <= 0) return;
-    action.bri = Math.round(level * 2.54);
+    const from = moves.level ?? (room.on ? room.level : 0);
+    action.bri = Math.round(Math.min(100, Math.max(1, from + (moves.diff ?? 0))) * 2.54);
   }
   if (moves.white !== undefined) action.ct = Math.round(500 - moves.white * 347 / 127); // 2000 K to 6500 K
   if (moves.color !== undefined) Object.assign(action, { hue: Math.round(moves.color * 65535 / 127), sat: 254 });
@@ -248,6 +269,7 @@ createInterface({ input: process.stdin }).on('line', line => {
   }
   if (kind === 'pad' && dimSteps[id]) moves = { ...moves, diff: (moves?.diff ?? 0) + dimSteps[id] };
   else if (kind === 'pad') pads.push(id);
+  else if (id === 22) moves = { ...moves, level: Math.round(value * 100 / 127), diff: undefined };
   else if (id === 23) moves = { ...moves, white: value, color: undefined };
   else if (id === 24) moves = { ...moves, color: value, white: undefined };
   run();

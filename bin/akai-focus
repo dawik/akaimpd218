@@ -131,10 +131,10 @@ help_release() {
 
 # Live pad lights (red, on/off only). Pads in $stateless are always lit and go dark while pressed. The others are lit while active:
 #   A1 dictating, A2 Swedish, A3 enter after dictation on, A7 locked, A14-16 browser/Discord/Spotify open,
-#   pad 10 playing, C1 and C9-16 Hue lights on (akai-hue writes these notes).
+#   pad 10 playing, C1, C10-16 Hue lights on (akai-hue writes these notes).
 # lights_sync sets all of them.
 rt=${XDG_RUNTIME_DIR:-/tmp}
-stateless=" 39 40 41 43 44 46 47 48 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 69 70 71 72 73 74 75 "
+stateless=" 39 40 41 43 44 46 47 48 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 69 70 71 72 73 74 75 76 "
 lights_sync() {
   local port clients on=$stateless msg= n
   [[ -e $rt/akai-anim ]] && return # lock_anim owns the lights

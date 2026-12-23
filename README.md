@@ -262,7 +262,7 @@ Bank C controls the Philips Hue lights.
 
 ```
 | 13 ROOM 1    | 14 ROOM 2    | 15 ROOM 3    | 16 ROOM 4    |
-| 9 ROOM 5     | 10 ROOM 6    | 11 ROOM 7    | 12 ROOM 8    |
+| 9 COZY       | 10 ROOM 5    | 11 ROOM 6    | 12 ROOM 7    |
 | 5 BRIGHT     | 6 RELAX      | 7 NIGHT      | 8 NEXT SCENE |
 | 1 ALL OFF    | 2 DIMMER     | 3 BRIGHTER   | 4 HELP       |
 ```
@@ -274,17 +274,19 @@ Bank C controls the Philips Hue lights.
 | 4 (71) | Hold it to show help. Tap it to keep help open. Tap it again to close help. |
 | 5, 6, 7 (72, 73, 74) | Set the selected room to bright white, dim warm white, or the lowest warm white. |
 | 8 (75) | Go to the next Hue scene of the selected room. |
-| 13-16, 9-12 (80-83, 76-79) | Turn the room on or off, and select it for the knobs and for pads 2, 3 and 5 to 8. |
+| 9 (76) | Start the Hue scene "Cozy" of the selected room: full brightness, warm white (2700 K). If the room does not have this scene, the script creates it. You can change the scene in the Hue app. |
+| 13-16, 10-12 (80-83, 77-79) | Turn the room on or off, and select it for the knobs and for pads 2, 3 and 5 to 9. |
 
 | Knob | Action |
 | --- | --- |
+| 1 (CC22) | Brightness of the selected room, 1% to 100%. The knob position is the brightness. If the room is off, it turns on. |
 | 2 (CC23) | White temperature, 2000 K to 6500 K. The knob position is the temperature. |
 | 3 (CC24) | Color. The knob position is the color. |
 
 Each change shows the room on the OSD: the brightness and the white temperature or the color.
 The brightness is the average of the lamps that are on. If the lamps have different colors, for example in a scene, the OSD shows "mixed colors".
 
-The rooms are the first eight rooms of the Hue app, in alphabetical order. Help shows their names.
+The rooms are the first seven rooms of the Hue app, in alphabetical order. Help shows their names.
 Before the first room press, the selected room is the first room that is on.
 
 To connect the bridge, press any bank C pad except pad 4. Then press the button on the Hue bridge in 60 seconds.
@@ -327,7 +329,7 @@ The pad lights show state (`lights_sync` in `bin/akai-focus`). Pads that have no
 | Pad 14, 15, 16 (A) | A browser, Discord or Spotify window is open |
 | Pad 10 (A) | A media player is playing |
 | Pad 1 (C) | A light in one of the rooms is on |
-| Pads 9 to 16 (C) | A light in the room is on. The script reads the bridge every 5 seconds. |
+| Pads 10 to 16 (C) | A light in the room is on. The script reads the bridge every 5 seconds. |
 | All other used pads | Always |
 
 A background loop checks the state every 2 seconds. Pad presses update the lights at once.
