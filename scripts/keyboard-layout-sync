@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Keep all keyboards on one layout, and set the Superwhisper language to match it.
-# superwhisper-kb-sync then sets the mode: sv uses KB-Whisper, en uses Cohere.
+# Keep all keyboards on one layout. The Superwhisper language does not depend on it (see superwhisper-language-next).
 # keyboard-layout-next writes the wanted layout index (0 us, 1 se) to $state.
 # A keyboard that connects again (for example after sleep) starts on us.
 # Hyprland then sends an activelayout event, and this script moves that keyboard to the wanted layout.
@@ -9,8 +8,6 @@ set -u
 
 sock="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock"
 state="$XDG_RUNTIME_DIR/keyboard-layout-index"
-langs=(en sv)
-current=""
 
 ignored() {
   case "$1" in
@@ -31,12 +28,6 @@ wanted() {
   cat "$state" 2>/dev/null || echo 0
 }
 
-set_language() {
-  local lang=${langs[$1]}
-  [ "$lang" = "$current" ] && return
-  superwhisper general set language "\"$lang\"" >/dev/null && current=$lang
-}
-
 # If no state exists, use Swedish when a real keyboard uses it.
 if [ ! -s "$state" ]; then
   initial=0
@@ -47,7 +38,6 @@ if [ ! -s "$state" ]; then
   echo "$initial" >"$state"
 fi
 hyprctl switchxkblayout all "$(wanted)" >/dev/null
-set_language "$(wanted)"
 
 # Event format: activelayout>>KEYBOARD,LAYOUT_NAME
 socat -u "UNIX-CONNECT:$sock" - | while IFS= read -r line; do
@@ -62,7 +52,6 @@ socat -u "UNIX-CONNECT:$sock" - | while IFS= read -r line; do
       if [ "$index" != "$want" ]; then
         hyprctl switchxkblayout "$name" "$want" >/dev/null
       fi
-      set_language "$want"
       ;;
   esac
 done

@@ -30,7 +30,7 @@ Ergonomics:
 | Pad (note) | Action |
 | --- | --- |
 | 1 (36) | Push to talk. Hold it to dictate with Superwhisper, release it to stop and paste. It presses Enter after the paste when the "enter" setting is on. |
-| 2 (37) | Switch between Swedish and English (`keyboard-layout-next`). |
+| 2 (37) | Switch the dictation language between Swedish and English (`superwhisper-language-next`). The keyboard layout does not change. |
 | 3 (38) | Tap to press Enter. Hold it for 0.5 s or more to turn "enter after dictation" on or off. Lit while on. |
 | 4 (39) | Hold it to see only the current pad and knob banks. Release it to hide help. Tap it for less than 0.3 s to keep help open. Tap it again to close help. |
 | 5 (40) | Show or hide the Quake console terminal. |
@@ -159,7 +159,8 @@ The script writes all six positions to `$XDG_RUNTIME_DIR/akai-slipstream`. New c
 Pad 1 starts Superwhisper (`superwhisper start`) on press and stops it (`superwhisper stop`) on release.
 The pad is dark while you hold it.
 After the text is pasted, the script presses Enter if the "enter" setting is on. This is the same setting as the toggle in the Omarchy bar (`klim-dictate status`).
-Pad 2 changes the keyboard layout. The scripts `superwhisper-follow-layout` and `superwhisper-kb-sync` then set the Superwhisper language and mode to match.
+Pad 2 changes the Superwhisper language. The script `superwhisper-kb-sync` then sets the mode to match.
+The keyboard layout is separate. Change it with Super+Right Shift, Alt+Right Shift or the keyboard icon in the bar.
 If Superwhisper is still loading, a press can fail with "Not ready: warming". Press again after a moment.
 
 ## Knob behavior
@@ -230,11 +231,14 @@ It does not take mouse input or keyboard focus. There is no cancel action.
 | `scripts/rex-terminal` | Opens the Rex Rune terminal for a window's directory (pad 13). |
 | `scripts/akai-rex` | Rex actions for the locked layout: session, tab move, float, and the next pane that waits for you. |
 | `scripts/akai-hue` | Philips Hue client for bank C. `bin/akai-focus` starts it and sends it the pad and knob events. |
-| `scripts/keyboard-layout-next` | Switches the keyboard layout, Swedish and English (pad 2). |
-| `scripts/superwhisper-follow-layout` | Sets the Superwhisper language to match the keyboard layout. |
+| `scripts/keyboard-layout-next` | Switches the keyboard layout, Swedish and US. |
+| `scripts/keyboard-layout-sync` | Keeps all keyboards on the same layout. |
+| `scripts/superwhisper-language-next` | Switches the dictation language, Swedish and English (pad 2). |
 | `scripts/superwhisper-kb-sync` | Sets the Superwhisper mode from the language. |
 | `scripts/klim-dictate` | Holds the "enter after dictation" setting (pad 3) and dictates with the KLIM microphone. |
 | `plugins/klim-dictate/` | Omarchy bar widget for the klim-dictate settings. |
+| `plugins/keyboard-layout/` | Omarchy bar widget that shows and changes the keyboard layout. |
+| `plugins/voice-language/` | Omarchy bar widget that shows and changes the dictation language. |
 | `systemd/` | User units for `klim-dictate` and `superwhisper-kb-sync`. |
 | `install.sh` | Copies the files to their run locations, enables the units and adds the autostart lines. |
 
@@ -319,7 +323,7 @@ The pad lights show state (`lights_sync` in `bin/akai-focus`). Pads that have no
 | Pad | Lit when |
 | --- | --- |
 | Pad 1 (A and B) | Dictation is recording (you hold the pad) |
-| Pad 2 | The language is Swedish |
+| Pad 2 | The dictation language is Swedish |
 | Pad 3 (A) | "Enter after dictation" is on |
 | Pad 1 (A, Slipstream) | The reset pad is available. The light goes off when you press it. |
 | Pad 3 (A, Slipstream) | You hold the pad to dive. |

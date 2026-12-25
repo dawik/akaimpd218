@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Change the Superwhisper language: sv <-> en. The keyboard layout stays as it is.
+# superwhisper-kb-sync then sets the mode to match the language.
+set -eu
+
+prefs=${XDG_CONFIG_HOME:-$HOME/.config}/superwhisper/preferences.json
+next=sv
+[ "$(jq -r .language "$prefs")" = sv ] && next=en
+superwhisper general set language "\"$next\"" >/dev/null

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "davve.keyboard-layout",
+  "name": "Keyboard language",
+  "version": "1.0.0",
+  "author": "davve",
+  "description": "Shows and changes the keyboard layout.",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "Panel.qml" },
+  "barWidget": {
+    "displayName": "Keyboard language",
+    "description": "Shows and changes the keyboard layout.",
+    "category": "Status",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

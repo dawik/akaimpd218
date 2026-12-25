@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "davve.voice-language",
+  "name": "Voice language",
+  "version": "1.0.0",
+  "author": "davve",
+  "description": "Shows and changes the Superwhisper dictation language.",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "Panel.qml" },
+  "barWidget": {
+    "displayName": "Voice language",
+    "description": "Shows and changes the Superwhisper dictation language.",
+    "category": "Status",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

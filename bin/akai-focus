@@ -130,7 +130,7 @@ help_release() {
 }
 
 # Live pad lights (red, on/off only). Pads in $stateless are always lit and go dark while pressed. The others are lit while active:
-#   A1 dictating, A2 Swedish, A3 enter after dictation on, A7 locked, A14-16 browser/Discord/Spotify open,
+#   A1 dictating, A2 Swedish dictation, A3 enter after dictation on, A7 locked, A14-16 browser/Discord/Spotify open,
 #   pad 10 playing, C1, C10-16 Hue lights on (akai-hue writes these notes).
 # lights_sync sets all of them.
 rt=${XDG_RUNTIME_DIR:-/tmp}
@@ -155,7 +155,7 @@ lights_sync() {
     [[ -e $rt/akai-dictating ]] && on+="36 "
     klim-dictate status | jq -e .enter >/dev/null && on+="38 "
   fi
-  [[ $(cat "$rt/keyboard-layout-index" 2>/dev/null) == 1 ]] && on+="37 "
+  [[ $(jq -r .language ~/.config/superwhisper/preferences.json 2>/dev/null) == sv ]] && on+="37 "
   on+=$(cat "$rt/akai-hue" 2>/dev/null)" "
   clients=$(hyprctl clients -j | jq -r '[.[].class] | join(" ")')
   [[ $clients == *chromium* ]] && on+="49 "
@@ -563,7 +563,7 @@ while true; do
             [[ $n == 52 ]] && force_enter=1 || force_enter=
             superwhisper start >/dev/null 2>&1 & ;;
         38) enter_down=${EPOCHREALTIME/./} ;; # release: a tap presses Enter, a hold toggles the bar's "enter after dictation" setting
-        37) keyboard-layout-next >/dev/null 2>&1 & ;; # same as Alt+Right Shift: sv <-> en
+        37) superwhisper-language-next >/dev/null 2>&1 & ;; # dictation language only: sv <-> en
         39|55|71) help_press ;;
         40) hyprctl dispatch 'hl.dsp.workspace.toggle_special("qconsole")' >/dev/null & ;; # Quake console
         41) mod=1; acc[9]=0 ;;

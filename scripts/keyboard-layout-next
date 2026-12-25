@@ -3,7 +3,7 @@
 # "hyprctl switchxkblayout all next" moves each keyboard one step from its own layout.
 # A keyboard that connects again (for example after sleep) starts on us,
 # so "next" keeps the keyboards on different layouts. This script sets one index for all.
-# superwhisper-follow-layout reads the same state file.
+# keyboard-layout-sync reads the same state file.
 set -u
 
 state="$XDG_RUNTIME_DIR/keyboard-layout-index"
